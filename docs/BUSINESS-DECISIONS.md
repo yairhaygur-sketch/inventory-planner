@@ -1109,6 +1109,16 @@ Details, numbers and open items: `docs/PROJECT-STATUS.md`.
   columns too (same value and cell; sort and filter in the header). The search
   box has a ✕. The topic CSV does not change.
 
+- **29.11 — TP_ZERO_SPARSE: zero stock with sparse demand joins «מלאי 0
+  עכשיו» (4-topics view only).** Chosen (three questions): a stock-managed
+  item with an empty shelf, fewer than 3 units in the last 12 months (11
+  months plus the current one), 3 units or more in 3 years and no open PO
+  joins «מלאי 0 עכשיו», after the urgent items, with «להחליט אם לחדש מלאי».
+  It has no rate, so the full tool's «חוסר» does not list it, and that stays.
+  The card also shows consumption by year (this year, last year, two years
+  ago) for every item with yearly columns. Measured (report of 25.11):
+  «מלאי 0 עכשיו» 82 → 87, the topic 106 → 111.
+
 ---
 
 # Summary

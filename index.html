@@ -15136,7 +15136,25 @@ const TP_HEAD=[
    אין רכש פתוח → לקוח ממתין ויש ETA → רכש בלי ETA → ETA מאוחר מדי → Back Order.
    «מאוחר מדי» = המדף כבר ריק, או שגם אחרי האספקות שבדוח ה-ETA יחסר החודש,
    או שהמלאי ייגמר לפני האספקה הבאה. ההמלצות של המנוע עצמן לא משתנות. */
+/* ============ TP_ZERO_SPARSE — מלאי 0 עם צריכה דלילה (בקשת המעתד 29.11, אושר) ============
+   פריט מנוהל מלאי שהמדף שלו ריק, עם פחות מ-3 יח׳ ב-12 החודשים האחרונים (11 החודשים והחודש הנוכחי),
+   3 יח׳ ומעלה ב-3 השנים, ובלי רכש פתוח — לא הגיע ל«חוסר» (אין לו קצב), אבל המעתד רוצה להחליט
+   אם לחדש את המלאי. נכנס ל«מלאי 0 עכשיו» בתצוגת 4 הנושאים, אחרי הדחופים. הכלי המלא לא משתנה.
+   נמדד לפני השינוי (דוח 25.11): 67 פריטים במלאי 0 עם פחות מ-3 יח׳ בשנה וצריכה קודמת; 13 בלי רכש פתוח. */
+function tpZeroSparse(r){if(!r||r.isPDItem||r.isOD||r.noStock)return false;if(shelfQty(r)>0||r.po>0)return false;
+ const y=(r.d12||0)+Math.max(0,r.curMonth||0);return y<3&&(r.cons3y||0)>=3&&!inToday(r)}
+/* TP_YEARS (29.11): הצריכה לפי שנה בכרטיס — מהעמודות השנתיות של הדוח (צר.השנה, צר.שנה-1, צר.שנה-2) */
+let TP_YRAW=null;
+function tpYears(r){if(!r||!r.has3y||typeof ALL_RAW==='undefined'||!ALL_RAW)return null;
+ if(!TP_YRAW||TP_YRAW.raw!==ALL_RAW){const m=mapCols(ALL_RAW.hdr),mp=new Map();
+  if(m.pn>=0&&[m.y0,m.y1,m.y2].every(i=>i>=0))for(const row of ALL_RAW.rows){const pn=CLEAN(row[m.pn]);if(!mp.has(pn))mp.set(pn,[m.y0,m.y1,m.y2].map(i=>Math.max(0,NUM(row[i]))))}
+  TP_YRAW={raw:ALL_RAW,mp}}
+ return TP_YRAW.mp.get(r.pn)||null}
+function tpYearsTxt(r){const y=tpYears(r),Y=ANCHOR.getFullYear();
+ if(!y)return `צריכה ב-3 שנים ${tpN(r.cons3y)}`;
+ return `צריכה לפי שנה: ${Y} — ${tpN(y[0])} · ${Y-1} — ${tpN(y[1])} · ${Y-2} — ${tpN(y[2])} (סה״כ ${tpN(r.cons3y)})`}
 function tpShortAct(r){
+ if(tpZeroSparse(r))return 'להחליט אם לחדש מלאי';
  if(!(r.po>0))return 'לפתוח הזמנת רכש';
  const eta=!!(ETA&&r.etaHas&&r.etaFirst);
  if(r.cust>0&&eta)return `למסור ללקוח תאריך: ${tpdDate(r.etaFirst)}`;
@@ -15245,8 +15263,8 @@ const TOPICS={
    tpActCol('trend')]},
  short:{t:'מלאי 0 / צפוי להיגמר',short:'מדף ריק, או מלאי שלא יחזיק עד סוף החודש או עד האספקה הבאה.',
   lead:'אותה רשימת «חוסר» של הכלי המלא — פריטים מנוהלי מלאי. «מלאי 0 עכשיו»: המדף ריק, ויש לקוח ממתין או צריכה שלא תכוסה החודש. «צפוי להיגמר החודש»: יש מלאי, אבל הקצב החודשי גדול מהמלאי הפנוי ומהאספקה המתוארכת שתגיע עד סוף החודש. רכש בלי תאריך אינו נספר. «ייגמר לפני האספקה הבאה» (דורש דוח ETA): יש מלאי, אבל לפי הקצב החודשי הוא ייגמר לפני התאריך של האספקה הקרובה בדוח ה-ETA — גם אם זה אחרי סוף החודש. פריט יכול להופיע בשתי קטגוריות.',
-  rows:()=>tpUniq([decisionList('short'),((QF&&QF.all)||[]).filter(r=>passColFilters(r)&&tpBeforeEta(r))]),
-  cats:[['zero','מלאי 0 עכשיו','red',r=>shelfQty(r)<=0&&inToday(r)],['month','צפוי להיגמר החודש','amb',r=>shelfQty(r)>0&&(r.unsQty||0)>0&&inToday(r)],
+  rows:()=>tpUniq([decisionList('short'),((QF&&QF.all)||[]).filter(r=>passColFilters(r)&&tpBeforeEta(r)),((QF&&QF.all)||[]).filter(r=>passColFilters(r)&&tpZeroSparse(r))]),
+  cats:[['zero','מלאי 0 עכשיו','red',r=>shelfQty(r)<=0&&(inToday(r)||tpZeroSparse(r))],['month','צפוי להיגמר החודש','amb',r=>shelfQty(r)>0&&(r.unsQty||0)>0&&inToday(r)],
    ['eta','ייגמר לפני האספקה הבאה','amb',r=>tpBeforeEta(r)]],
   cols:[
    {k:'kind',l:'מצב',kind:1,v:r=>tpKind(r)[1],h:r=>tpP(tpKind(r)[2],tpKind(r)[1])},
@@ -15441,6 +15459,8 @@ function tpdProblem(t,r){const N=tpN;
   if(r.burn)return `לקוח ממתין ל-${N(r.cust)} יח׳. במלאי הפנוי ${N(Math.max(0,r.free))}, ואין הזמנת רכש פתוחה.`;
   if(r.custGap)return `לקוח ממתין ל-${N(r.cust)} יח׳. מלאי פנוי ${N(Math.max(0,r.free))} ורכש פתוח ${N(r.po)} — חסרות ${N(tpdGap(r))} יח׳.`;
   return `המדף ריק והלקוח ממתין ל-${N(r.cust)} יח׳. הרכש הפתוח (${N(r.po)}) מכסה בכמות${r.etaHas&&r.etaFirst?`, אספקה ראשונה ${tpdDate(r.etaFirst)}`:', אבל אין לו תאריך הגעה בדוח'}.`}
+ if(tpZeroSparse(r)){const y=(r.d12||0)+Math.max(0,r.curMonth||0);
+  return `מלאי 0, וצריכה דלילה: ${N(y)} יח׳ ב-12 החודשים האחרונים, ${N(r.cons3y)} יח׳ ב-3 שנים, ואין רכש פתוח — להחליט אם לחדש מלאי.`}
  if(shelfQty(r)<=0)return `אין מלאי פנוי (${N(r.free)}). קצב הצריכה ${N(r.rate)} יח׳ לחודש.`;
  if(isM1(r)&&!(r.unsQty>0))return `צריכה של ${N(r.c3)} יח׳ ב-3 החודשים האחרונים (${N(r.r3)} לחודש), ומלאי פנוי ${N(r.free)} — לא מכסה חודש.`;
  return `מלאי פנוי ${N(r.free)} מול קצב ${N(r.rate)} יח׳ לחודש — ${N(Math.ceil(r.unsQty||0))} יח׳ לא יסופקו החודש.`}
@@ -15553,7 +15573,7 @@ function tpdBody(t,r){
  const fob=r.priceMissing||!(r.price>0)?`<span class="tpfob miss">מחיר FOB חסר</span>`
   :`<span class="tpfob" title="מחיר FOB ליחידה (BZ)${fobK?' · '+esc(fobK):''}">מחיר FOB ${tpFobCell(r)}${fobK&&CURSYM[fobK]?` <small>${esc(fobK)}</small>`:''}</span>`;
  return `${tpPrevNote(r)}<section class="tpstock"><h3>מצב המלאי ${TPD_SRC.sap}${fob}</h3>${coverStrip(r)}
-   <p class="note">סה״כ מלאי ${tpN(r.stock)}${r.blockedCust>0?` · ${tpN(r.blockedCust)} יח׳ חסומות למשלוח (לא נספרות בהזמנת הלקוח)`:''}${r.has3y?` · צריכה ב-3 שנים ${tpN(r.cons3y)}`:''}</p></section>
+   <p class="note">סה״כ מלאי ${tpN(r.stock)}${r.blockedCust>0?` · ${tpN(r.blockedCust)} יח׳ חסומות למשלוח (לא נספרות בהזמנת הלקוח)`:''}${r.has3y?` · ${tpYearsTxt(r)}`:''}</p></section>
   <section class="q3 ${tone}">
    <div class="qa"><h3>מה הבעיה</h3><div class="big">${tpdProblem(t,r)}</div>
     ${why.length?`<ul>${why.map(([c,m])=>`<li class="${esc(c)}">${esc(m)}</li>`).join('')}</ul>`:''}</div>
