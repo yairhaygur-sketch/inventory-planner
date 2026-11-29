@@ -1129,6 +1129,16 @@ Details, numbers and open items: `docs/PROJECT-STATUS.md`.
   from about 350px to 284px at 1440×900). No money totals, as in the rest of
   the view.
 
+- **29.11 — stock in transfer is already inside free stock (TRANSFER_IN_FREE).**
+  In our SAP report «מלאי פנוי» already includes the stock in transfer (in the
+  25.11 report, every one of the 19 items with transfer has free ≥ transfer).
+  The tool added the two, so the same units were counted twice. Coverage is now
+  free + open PO: `avail = max(0,free) + max(0,po)`, and `covA` follows. «בהעברה»
+  stays visible as «מתוך הפנוי» and is no longer «בדרך» or a purchase. Real
+  report impact: 19 items change «זמין לכיסוי», 2 of them also «כיסוי»; no
+  queue, screen, counter or SAP file changes. Approved by the planner:
+  «כן, לתקן (מומלץ)».
+
 ---
 
 # Summary

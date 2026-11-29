@@ -4803,14 +4803,14 @@ function shortAct(r){
  const cut=full.split(' — ')[0].split(' כדי ')[0].trim();
  return cut.length>34?cut.slice(0,33)+'…':cut}
 function stuckCell(r){
- const st=r.stuck||0,tr=r.transfer>0?` · ${r.transfer} יח׳ בהעברה פנימית (לא נספרות כאן)`:'';
+ const st=r.stuck||0,tr=r.transfer>0?` · ${r.transfer} יח׳ בהעברה פנימית (כבר בתוך המלאי הפנוי)`:'';
  return `<td class="num stk" title="${esc((st>0
    ?`${st} יח׳ ברכש פתוח בלי שום אספקה משובצת — אין להן תאריך`
    :(r.po>0?'כל הרכש הפתוח משובץ לאספקה':'אין רכש פתוח'))+tr)}">`
   +(st>0?st.toLocaleString('he-IL'):'<span class="mut">—</span>')+'</td>'}
 function etaCells(r){
- const po=(r.po||0)+(r.transfer||0);
- if(!ETA)return `<td class="num otw">${po>0?`<span title="${r.po} יח׳ ברכש פתוח${r.transfer>0?` · ${r.transfer} בהעברה`:''} — לא נטען דוח ETA, ולכן אין תאריך הגעה ואינו נספר ככיסוי">${po.toLocaleString('he-IL')}<i>⌛</i></span>`:'<span class="mut">—</span>'}</td>`;
+ const po=(r.po||0);   /* TRANSFER_IN_FREE: בהעברה כבר בתוך הפנוי — אינו «בדרך» */
+ if(!ETA)return `<td class="num otw">${po>0?`<span title="${r.po} יח׳ ברכש פתוח${r.transfer>0?` · ${r.transfer} בהעברה (כבר בתוך המלאי הפנוי)`:''} — לא נטען דוח ETA, ולכן אין תאריך הגעה ואינו נספר ככיסוי">${po.toLocaleString('he-IL')}<i>⌛</i></span>`:'<span class="mut">—</span>'}</td>`;
  const q=r.etaQty||0,st=r.stuck||0,past=r.etaPast||0;
  const tSched=q>0
   ?`${etaSchedTxt(r,'שובצו')}`+(past>0?` · ${past} יח׳ היו אמורות להגיע ועברו — לבדוק אם כבר נכנסו למלאי`:'')
@@ -4818,7 +4818,7 @@ function etaCells(r){
            :'הפריט אינו מופיע בדוח ה-ETA');
  /* «בהעברה» הוא מלאי שכבר שלנו ונע בין מחסנים — לא הזמנה מול ספק,
     ולכן אינו נכנס ל«תקוע». הוא גם לא נעלם בשקט: אם יש כזה, הוא נאמר. */
- const tr=r.transfer>0?` · ${r.transfer} יח׳ בהעברה פנימית (לא נספרות כאן)`:'';
+ const tr=r.transfer>0?` · ${r.transfer} יח׳ בהעברה פנימית (כבר בתוך המלאי הפנוי)`:'';
  const tStuck=(st>0
   ?`${st.toLocaleString('he-IL')} יח׳ ברכש פתוח בלי שום אספקה משובצת — אין להן תאריך`
   :(r.po>0?'כל הרכש הפתוח משובץ לאספקה':'אין רכש פתוח'))+tr;
@@ -5646,7 +5646,11 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
        תצוגה בלבד — הכיסוי ממשיך להתנהג בדיוק כמו קודם. */
     const transferKnown=m.transfer>=0;
     const transfer=transferKnown?Math.max(0,NUM(r[m.transfer])):0;
-    const avail=Math.max(0,free)+Math.max(0,po)+transfer;
+    /* ============ TRANSFER_IN_FREE — מלאי בהעברה כבר בתוך «מלאי פנוי» (המעתד, 29.11) ============
+       ב-SAP אצלנו «מלאי פנוי» כולל את המלאי שבהעברה (בדוח 25.11: בכל 19 הפריטים עם העברה הפנוי ≥ ההעברה,
+       וסה״כ המלאי אף פעם לא פנוי + העברה). החיבור פנוי + רכש + בהעברה ספר אותו פעמיים. הכיסוי הוא פנוי + רכש
+       פתוח; «בהעברה» מוצג כ«מתוך הפנוי». */
+    const avail=Math.max(0,free)+Math.max(0,po);
     const covA=rate>0?avail/rate:null;
     const mkt1=CLEAN(r[m.mkt1]),mkt2=CLEAN(r[m.mkt2]),hier3=TXT(r,m.hier3);
     /* אביזר מזוהה מתיאור היררכייה3 (U); הדוח אינו כולל עמודת "אביזרים" נפרדת */
@@ -10230,10 +10234,10 @@ function custTotals(rows){const cur={};let units=0;
 /* קבוצה אחת ל"אין רכש", ואז קבוצה לכל ספק. רמה אחת בלבד — כותרת בתוך
    כותרת הייתה מחזירה בדיוק את הרעש שהורדנו מהמסך. */
 function custGroups(rows){
- const none=rows.filter(r=>r.po<=0&&(r.transfer||0)<=0)
+ const none=rows.filter(r=>r.po<=0)   /* TRANSFER_IN_FREE: בהעברה כבר בתוך הפנוי — אינו רכש */
    .sort((a,b)=>custVal(b)-custVal(a));
  const by=new Map();
- for(const r of rows){if(r.po<=0&&(r.transfer||0)<=0)continue;
+ for(const r of rows){if(r.po<=0)continue;
   const k=r.supplier||'ללא ספק';if(!by.has(k))by.set(k,[]);by.get(k).push(r)}
  for(const l of by.values())l.sort((a,b)=>custVal(b)-custVal(a));
  const sup=[...by.entries()].sort((a,b)=>b[1].length-a[1].length);
@@ -10257,7 +10261,7 @@ function covParts(r){
  const g=Math.max(0,r.unsGross!=null?r.unsGross:(r.unsQty||0)),u=Math.max(0,r.unsQty||0);
  if(!(g>0))return null;
  const shelf=Math.max(0,r.free||0),dated=Math.max(0,g-u),tot=shelf+g;
- const und=Math.min(u,Math.max(0,(r.po||0)+(r.transfer||0)-dated));
+ const und=Math.min(u,Math.max(0,(r.po||0)-dated));   /* TRANSFER_IN_FREE */
  return {shelf,dated,gap:u,und,open:u-und,tot,pct:Math.round((shelf+dated)/tot*100)}}
 function covBarCell(r){const c=covParts(r);
  if(!c)return '<td class="covc"><span class="mut">—</span></td>';
@@ -10471,7 +10475,7 @@ const SCOL={
   cell:r=>shortCovered(r)},
  stuck:{t:'רכש בלי תאריך',val:r=>r.stuck||0,eta:1,ttl:'רכש פתוח שלא שובץ לשום אספקה — עובדה מהדוח, לא תחזית. אינו נספר ככיסוי',
   cell:r=>stuckCell(r)},
- otw:{t:'בדרך',val:r=>(r.po||0)+(r.transfer||0),noeta:1,ttl:'רכש פתוח. לא נטען דוח ETA, ולכן אין תאריך הגעה ואינו נספר ככיסוי — מוצג כדי שלא תזמין כפול',
+ otw:{t:'בדרך',val:r=>(r.po||0),noeta:1,ttl:'רכש פתוח. לא נטען דוח ETA, ולכן אין תאריך הגעה ואינו נספר ככיסוי — מוצג כדי שלא תזמין כפול',
   cell:r=>etaCells(r)},
  eta:{t:'הגעה',val:r=>r.etaFirst||'',ttl:()=>doorEtaHead(),cell:r=>doorEtaCell(r)},
  /* שני מספרי חוסר, ושניהם של המנוע: «חסר» הוא r.miss הגולמי,
@@ -10484,7 +10488,7 @@ const SCOL={
  buy:{t:'כמות להזמנה',val:r=>{const b=actQty(r);return b==null?-1:b},xval:r=>{const b=actQty(r);return b==null?'':b},ttl:'הכמות שההמלצה נוקבת בה, כשהיא שונה מהחוסר עצמו',
   cell:r=>{const b=actQty(r);
    return `<td class="num">${(b==null||b===(r.miss||0))?'<span class="mut">—</span>':b.toLocaleString('he-IL')}</td>`}},
- cova:{t:'חודשי כיסוי',val:r=>r.covA==null?-1:r.covA,xval:r=>r.covA==null?'':+r.covA.toFixed(1),ttl:'מלאי פנוי, רכש פתוח ומלאי בהעברה יחד, חלקי הקצב החודשי',
+ cova:{t:'חודשי כיסוי',val:r=>r.covA==null?-1:r.covA,xval:r=>r.covA==null?'':+r.covA.toFixed(1),ttl:'מלאי פנוי (כולל מה שבהעברה) ורכש פתוח יחד, חלקי הקצב החודשי',
   cell:r=>`<td class="num">${r.covA==null?'<span class="mut">—</span>':r.covA.toFixed(1)}</td>`},
  val:{t:'שווי',val:r=>r.unsVal||0,xval:r=>Math.round(r.unsVal||0),ttl:'היחידות שנשארו חסרות כפול המחיר. הדירוג הוא בתוך המטבע בלבד',
   /* DESIGN-A (21.11): «$0» נקרא כאילו הפריט שווה אפס — כשבפועל אין לו מחיר FOB, או שאין יחידות חסרות */
@@ -12220,7 +12224,7 @@ function coverStrip(r){
   ['לקוח',n(r.cust),(r.cust||0)>0?'c':''],
   ['פנוי',n(r.free),(r.free||0)<=0?'z':''],
   ['רכש פתוח',n(r.po),''],
-  ['בהעברה',r.transferKnown?n(r.transfer):'לא ידוע',r.transferKnown?'':'u'],
+  ['בהעברה (מתוך הפנוי)',r.transferKnown?n(r.transfer):'לא ידוע',r.transferKnown?'':'u'],
   ['פער',n(r.miss),(r.miss||0)>0?'g':'']];
  return `<div class="cstrip">${cells.map(([l,v,c])=>
   `<span class="cs ${c}"><b>${v}</b><i>${l}</i></span>`).join('')}</div>`}
@@ -12423,7 +12427,7 @@ function detail(r){CURRENT_DETAIL=r;openDetail();const A=r.A;const ic={err:'✖'
   <div class="sec wide" data-dt="why data"><h3>נתוני מקור — מה שהוביל להחלטה</h3><div class="kv">
     <div class="box"><b>${r.free}</b><span>מלאי פנוי</span></div><div class="box"><b>${r.stock}</b><span>סה״כ מלאי</span></div>
     <div class="box"><b>${r.cust}</b><span>הזמנות לקוח פעילות</span></div><div class="box"><b>${r.po}</b><span>הזמנות רכש פתוחות</span></div>
-    <div class="box"><b>${r.transfer||0}</b><span>מלאי בהעברה</span></div><div class="box"><b>${r.avail}</b><span>זמין לכיסוי</span></div>
+    <div class="box"><b>${r.transfer||0}</b><span>מלאי בהעברה (מתוך הפנוי)</span></div><div class="box"><b>${r.avail}</b><span>זמין לכיסוי (פנוי + רכש)</span></div>
     <div class="box"><b>${r.ltD}</b><span>זמן אספקה (ימים)</span></div><div class="box"><b>${r.rate.toFixed(1)}</b><span>${r.rateFrom3y?'קצב חודשי · חלון 3 שנים':'קצב חודשי מתוקן'}</span></div>${r.rateDecay?`<div class="box" title="הביקוש דעך — ROP ו-SS מחושבים על הקצב העדכני ולא על קצב 3 השנים"><b>${r.rateROP.toFixed(2)}</b><span>קצב ל-ROP · עדכני</span></div>`:''}
     <div class="box"><b>${r.d12}</b><span>צריכה 11 חו׳</span></div>
     <div class="box"><b>${r.has3y?r.cons3y:'—'}</b><span>צריכה 3 שנים</span></div>
@@ -15572,13 +15576,13 @@ function tpdRopBars(r){const q=tpRec(r);if(q.na)return '';
    <span><i style="background:var(--accent)"></i>מלאי ביטחון מוצע ${N(ss)} — ${esc(TP_SRC[q.ssSrc]||'—')}</span>${adj>=.5?`<span><i style="background:var(--high)"></i>עיגול כלפי מעלה ומדיניות ${N(adj)}</span>`:''}</div></section>`}
 /* גרף חדש: הזמנת הלקוח מול מה שמכסה אותה */
 function tpdCoverBars(r){const N=tpN,c=Math.max(0,r.cust||0),f=Math.max(0,r.free||0),p=Math.max(0,r.po||0),tr=Math.max(0,r.transfer||0),g=tpdGap(r);
- const mx=Math.max(c,f+p+tr,1),w=v=>(v/mx*100).toFixed(2)+'%';
+ const mx=Math.max(c,f+p,1),w=v=>(v/mx*100).toFixed(2)+'%';
  const seg=(cls,v,l)=>v>0?`<span class="${cls}" style="width:${w(v)}" title="${esc(l)} ${N(v)}">${v/mx>.08?N(v):''}</span>`:'';
  return `<section><h3>הזמנת הלקוח מול הכיסוי</h3><div class="bars">
   <span class="lb">הזמנת לקוח ${TPD_SRC.sap}</span><div class="bar">${seg('s-cust',c,'הזמנת לקוח')}</div>
-  <span class="lb">כיסוי ${TPD_SRC.sap}</span><div class="bar">${seg('s-free',f,'מלאי פנוי')}${seg('s-po',p,'רכש פתוח')}${seg('s-tr',tr,'בהעברה')}${seg('s-gap',g,'חסר')}</div></div>
+  <span class="lb">כיסוי ${TPD_SRC.sap}</span><div class="bar">${seg('s-free',f,tr>0?`מלאי פנוי (מתוכו ${N(tr)} בהעברה)`:'מלאי פנוי')}${seg('s-po',p,'רכש פתוח')}${seg('s-gap',g,'חסר')}</div></div>
   <div class="key"><span><i style="background:var(--capital)"></i>מלאי פנוי ${N(f)}</span><span><i style="background:var(--steady)"></i>רכש פתוח ${N(p)}</span>
-   ${r.transferKnown?`<span><i style="background:var(--calm)"></i>בהעברה ${N(tr)} (אינו נספר בפער)</span>`:'<span>בהעברה: לא ידוע</span>'}${g>0?`<span><i style="background:var(--critical-bg)"></i>חסר ${N(g)} ${TPD_SRC.calc}</span>`:''}</div></section>`}
+   ${r.transferKnown?(tr>0?`<span>מתוך הפנוי: ${N(tr)} בהעברה</span>`:''):'<span>בהעברה: לא ידוע</span>'}${g>0?`<span><i style="background:var(--critical-bg)"></i>חסר ${N(g)} ${TPD_SRC.calc}</span>`:''}</div></section>`}
 function tpdEta(r){
  if(!(r.po>0)&&!r.etaHas)return '';
  if(!ETA)return `<p class="note">רכש פתוח ${tpN(r.po)} — אין תאריך הגעה בדוח ZMRP. תאריכים מגיעים מדוח ETA, שנטען בכלי המלא.</p>`;
