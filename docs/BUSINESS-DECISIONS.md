@@ -1101,6 +1101,14 @@ Details, numbers and open items: `docs/PROJECT-STATUS.md`.
   excluding again takes a new date. Exclusions of other recommendations stay
   until undone by hand. Without stored exclusions nothing changes.
 
+- **29.11 — the 4-topics view: reset, no planner picker, more columns, a clear
+  button (screen only).** «⟲ איפוס סינונים» clears the search, the
+  sub-category, «סינון» and the header filters in every topic (shown only
+  when something is active). The planner picker is removed from the bar
+  (filter by the «מתכנן» header instead). «עמודות» offers the full tool's
+  columns too (same value and cell; sort and filter in the header). The search
+  box has a ✕. The topic CSV does not change.
+
 ---
 
 # Summary
