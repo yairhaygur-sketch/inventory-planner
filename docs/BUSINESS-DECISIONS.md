@@ -1152,6 +1152,13 @@ Details, numbers and open items: `docs/PROJECT-STATUS.md`.
   the excess value of one item drops slightly; no queue, screen counter or SAP
   file changes. Approved by the planner: «כן, למדוד ולפתוח PR».
 
+- **29.11 — four more neutralization reasons (NEU_REASONS).** Besides «כללי»,
+  «עונתיות» and «קמפיין», an item can be neutralized as «אביזרים», «כלי עבודה»,
+  «צריכה חד״פ» or «ערך גבוה». Same behavior as «כללי»: no expiry, out of all
+  queues, the four topics and the SAP update file in both tools until undone,
+  an optional note, listed under «מנוטרלים». Nothing changes for items that
+  are not marked with a new reason.
+
 ---
 
 # Summary
