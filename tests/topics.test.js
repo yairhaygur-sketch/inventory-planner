@@ -93,11 +93,12 @@ const CONTRAST=sel=>{const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
  /* ---- 2. ?topics — מצב ריק, ואז טעינה ---- */
  const p=await page(1440,900,'?topics');
  {const r=await p.evaluate(()=>({shell:getComputedStyle(document.getElementById('shell')).display,
-   empty:!!document.querySelector('#lite .empty'),load:!!document.querySelector('#lite [data-tp="load"]'),
+   /* TP_WELCOME (29.11): המצב הריק הוא מסך העלאה — אזור ZMRP (חובה) ואזור ETA (רשות) */
+   empty:!!document.querySelector('#lite .tpwel label.drop[for="f"]')&&!!document.querySelector('#lite .tpwel label.drop[for="fe"]'),load:!!document.querySelector('#lite [data-tp="load"]'),
    brief:!document.getElementById('brief')||getComputedStyle(document.getElementById('brief')).display==='none'}));
   ok('?topics לפני טעינה: מצב ריק עם כפתור העלאה, והכלי המלא מוסתר',r.shell==='none'&&r.empty&&r.load&&r.brief,JSON.stringify(r))}
  await load(p);
- await p.waitForSelector('#lite table');
+ await p.waitForSelector('#lite table');await p.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
 
  /* ---- 3א. העמוד הנפרד = הכלי המלא, שדה בשדה ---- */
  {const MINE=await p.evaluate(()=>Object.fromEntries(Object.keys(TOPICS).filter(k=>k!=='all').map(t=>[t,TOPICS[t].rows().map(r=>r.pn)])));
@@ -153,7 +154,9 @@ const CONTRAST=sel=>{const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
  {const r=await p.evaluate(()=>{const cat=(t,k)=>TOPICS[t].rows().filter(TOPICS[t].cats.find(c=>c[0]===k)[3]);
    const none=cat('cust','none'),part=cat('cust','part'),zero=cat('short','zero'),month=cat('short','month'),up=cat('trend','up'),down=cat('trend','down');
    const gap=r=>r.cust-(Math.max(0,r.free)+Math.max(0,r.po));
-   return {order:Object.keys(TOPICS).filter(k=>k!=='all'),tabs:[...document.querySelectorAll('#lite nav button')].map(b=>b.dataset.tpTab),
+   return {order:Object.keys(TOPICS).filter(k=>k!=='all'),tabs:[...document.querySelectorAll('#lite nav button[data-tp-tab]')].map(b=>b.dataset.tpTab),
+    /* TP_HOME (29.11): «סקירה» — לפני הנושאים */
+    home:(document.querySelector('#lite nav button')||{}).dataset?.tp,
     cats:Object.fromEntries(Object.keys(TOPICS).filter(k=>k!=='all').map(t=>[t,TOPICS[t].cats.map(c=>c[1])])),
     none:none.length,noneBad:none.filter(r=>!(r.po<=0&&gap(r)>0)).map(r=>r.pn),
     part:part.length,partBad:part.filter(r=>!(r.po>0&&gap(r)>0)).map(r=>r.pn),
@@ -164,7 +167,7 @@ const CONTRAST=sel=>{const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
     shortToday:TOPICS.short.rows().filter(inToday).length,
     both:up.filter(r=>down.includes(r)).map(r=>r.pn)}});
   ok('ארבעת הנושאים בסדר שנקבע: הזמנות לקוח · חריגת צריכה · מלאי 0/צפוי להיגמר · טיוב נתונים',
-   JSON.stringify(r.order)===JSON.stringify(['cust','trend','short','fix'])&&JSON.stringify(r.tabs)===JSON.stringify([...r.order,'all']),r.tabs.join(','));
+   JSON.stringify(r.order)===JSON.stringify(['cust','trend','short','fix'])&&JSON.stringify(r.tabs)===JSON.stringify([...r.order,'all'])&&r.home==='home',r.home+' · '+r.tabs.join(','));
   /* TP_ALL (23.11, אושר): אחרי ארבעת הנושאים — לשונית חמישית «כל הפריטים», שאינה נושא */
   /* (ארבעת הנושאים — בלי «כל הפריטים») TP_PARAM_SPLIT (23.11, אושר): «עדכון SS ו-ROP» פוצל ל«להעלות ROP/SS» · «להוריד ROP/SS» · «מעורב» */
   ok('תתי-הקטגוריות בדיוק כפי שנקבעו',JSON.stringify(r.cats)===JSON.stringify({cust:['אין רכש כלל','כיסוי חלקי'],trend:['ביקוש עולה','ביקוש יורד','צריכה ראשונה'],
@@ -329,7 +332,7 @@ const CONTRAST=sel=>{const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
 
  /* ---- 8. רוחב: אין גלילה אופקית לעמוד; ב-1366 גם הטבלה נכנסת ---- */
  for(const [w,h] of [[1366,768],[1440,900],[1920,1080]]){
-  const q=await page(w,h,'?topics');await load(q);await q.waitForSelector('#lite table');
+  const q=await page(w,h,'?topics');await load(q);await q.waitForSelector('#lite table');await q.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
   const bad1=[];
   for(const t of ['fix','trend','cust','short']){await q.click(`[data-tp-tab="${t}"]`);
    const m=await q.evaluate(()=>({page:document.documentElement.scrollWidth-innerWidth,
@@ -341,7 +344,7 @@ const CONTRAST=sel=>{const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
  /* ---- 9. בהיר וכהה: ניגודיות ו-RTL ----
     התצוגה מיועדת למחשב בלבד (החלטת המעתד, 27.10.2026) — אין כאן מדידות טלפון. */
  for(const [w,h] of [[1366,768],[1440,900],[1920,1080]])for(const dark of [false,true]){
-  const q=await page(w,h,'?topics');await load(q);await q.waitForSelector('#lite table');
+  const q=await page(w,h,'?topics');await load(q);await q.waitForSelector('#lite table');await q.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
   if(dark!==await q.evaluate(()=>document.body.classList.contains('dark')))await q.click('#lite [data-tp="dark"]');
   /* החלפת ערכת הצבעים מונפשת — מודדים אחרי שהמעבר הסתיים, לא באמצעו */
   await q.waitForTimeout(1500);
@@ -379,7 +382,7 @@ const CONTRAST=sel=>{const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
   if(col('מלאי מרלוג')>=0)row[col('מלאי מרלוג')]=0;
   const wb2=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb2,XLSX.utils.aoa_to_sheet(aoa),wb.SheetNames[0]);
   const f2=path.join(tmp,'odd.xlsx');XLSX.writeFile(wb2,f2);
-  const q=await page(1440,900,'?topics');await q.setInputFiles('#f',f2);await q.waitForSelector('#lite table');
+  const q=await page(1440,900,'?topics');await q.setInputFiles('#f',f2);await q.waitForSelector('#lite table');await q.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
   await q.click('[data-tp-tab="cust"]');await q.fill('#lite [data-tp="q"]',"O'K");await q.waitForTimeout(600);
   const r0=await q.evaluate(PN=>{const tr=[...document.querySelectorAll('#lite tr.r')].find(t=>(t.firstElementChild.querySelector("b")||{}).textContent===PN);
    return {found:!!tr,injected:!!document.querySelector('#lite td b b')}},PN);

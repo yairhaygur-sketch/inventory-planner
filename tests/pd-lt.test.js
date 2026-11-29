@@ -200,7 +200,7 @@ const ZMNOLT=['ZM-NOLT-SS','ZM-NOLT-ROP','ZM-NOLT-BOTH','ZM-NOLT-NONE','ZM-NOLT-
  await p.context().close();
 
  /* ================= ?topics — אותן החלטות ================= */
- const q=await page('?topics');await load(q,F1);await q.waitForSelector('#lite table');
+ const q=await page('?topics');await load(q,F1);await q.waitForSelector('#lite table');await q.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
  const L=await q.evaluate(()=>{const T=TOPICS.fix,rows=T.rows(),cat=k=>rows.filter(T.cats.find(c=>c[0]===k)[3]).map(r=>r.pn).sort();
   /* «שינוי פרופיל MRP» (1.11) = מה שמסך הפרופילים בכלי המלא מסמן לפעולה — PD ← ZM-C והורדות ZM */
   return {pd:rows.filter(T.cats.find(c=>c[0]==='prof')[3]).filter(pdUpgrade).map(r=>r.pn).sort(),

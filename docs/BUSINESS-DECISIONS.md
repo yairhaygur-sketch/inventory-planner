@@ -1119,6 +1119,16 @@ Details, numbers and open items: `docs/PROJECT-STATUS.md`.
   ago) for every item with yearly columns. Measured (report of 25.11):
   «מלאי 0 עכשיו» 82 → 87, the topic 106 → 111.
 
+- **29.11 — the 4-topics opening screen (screen only).** Before a report is
+  loaded: two upload areas, «ZMRP — required» and «ETA — optional» (click or
+  drop), what will appear, and the demo data. After loading, the view lands on
+  «סקירה»: per topic, the list length and its sub-categories with the same
+  numbers as the tab and the tiles; a click opens it. A link with a topic in
+  the address still opens that topic. Above the table, the topic line, the
+  ETA notice and the keyboard shortcuts share one row (the first row moved
+  from about 350px to 284px at 1440×900). No money totals, as in the rest of
+  the view.
+
 ---
 
 # Summary

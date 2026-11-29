@@ -14,7 +14,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  await p.goto('file://'+path.join(SD,'..','index.html')+'?topics');
  await p.evaluate(()=>{try{localStorage.clear()}catch(_){}});
  await p.setInputFiles('#f',XL);
- await p.waitForFunction(()=>QF&&QF.all&&QF.all.length&&!LOADJOB,null,{timeout:120000});await p.waitForSelector('#lite table');
+ await p.waitForFunction(()=>QF&&QF.all&&QF.all.length&&!LOADJOB,null,{timeout:120000});await p.waitForSelector('#lite table');await p.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
 
  /* 1 · הסימון שומר תמונת מצב */
  const S=await p.evaluate(()=>{TP.tab='cust';TP.cat={};tpRender();const r=TP.list[0],r2=TP.list[1],r3=TP.list[2];
