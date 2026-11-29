@@ -185,13 +185,14 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
    noAccCol:   !/n\.indexOf\('אביזרים'\)/.test(document.documentElement.innerHTML),
    accFromU:   smp.some(r=>r.isAcc),
    transfer:   smp.some(r=>r.transfer>0),
-   availSum:   smp.every(r=>r.avail===Math.max(0,r.free)+Math.max(0,r.po)+(r.transfer||0)),
+   /* TRANSFER_IN_FREE (29.11, המעתד): «מלאי פנוי» ב-SAP כבר כולל את מה שבהעברה — זמין = פנוי + רכש, בלי להוסיף שוב */
+   availSum:   smp.every(r=>r.avail===Math.max(0,r.free)+Math.max(0,r.po))&&smp.some(r=>(r.transfer||0)>0),
    matType:    [...new Set(smp.map(r=>r.matType))].sort().join(','),
    diag:       DIAG.warn.join(' | ')}});
  ok('אביזר מזוהה מהיררכייה3 (U)',map.accFromU);
  ok('החיפוש המת אחרי עמודת "אביזרים" הוסר',map.noAccCol);
  ok('מלאי בהעברה (CK) נקרא',map.transfer);
- ok('זמין = פנוי + רכש + בהעברה',map.availSum);
+ ok('זמין = פנוי + רכש (מלאי בהעברה כבר בתוך הפנוי — לא נספר פעמיים)',map.availSum);
  ok('סוג חומר ממופה ליבוא/מקומי',/יבוא/.test(map.matType)&&/רכש מקומי/.test(map.matType),map.matType);
  ok('אין אזהרת DIAG על עמודה חסרה',!/לא נמצאה/.test(map.diag),map.diag.slice(0,70)||'(נקי)');
  // ── Z: נבדק ישירות על הפונקציה, לא דרך הדוח. הדוח מכיל 50/80/95 בלבד,
@@ -775,8 +776,9 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
    isUnion:rows.length===QF.waiting.length+QF.immediate.filter(r=>!r.pdi).length&&!rows.some(r=>r.pdi),
    /* הפיצול מכסה את הכל בדיוק פעם אחת */
    split:G.none.length+G.sup.reduce((a,[,l])=>a+l.length,0)===rows.length,
-   noneOK:G.none.every(r=>r.po<=0&&(r.transfer||0)<=0),
-   supOK:G.sup.every(([,l])=>l.every(r=>r.po>0||r.transfer>0)),
+   /* TRANSFER_IN_FREE: בהעברה אינו רכש — פריט בלי רכש, גם עם העברה, ב«אין רכש» */
+   noneOK:G.none.every(r=>r.po<=0)&&G.none.length===rows.filter(r=>r.po<=0).length,
+   supOK:G.sup.every(([,l])=>l.every(r=>r.po>0)),   /* TRANSFER_IN_FREE: לפי ספק — רק מי שיש לו רכש */
    dupes:(()=>{const seen=new Set();let d=0;
      for(const r of [...G.none,...G.sup.flatMap(([,l])=>l)]){if(seen.has(r.pn))d++;seen.add(r.pn)}return d})(),
    /* מיון לפי שווי ההזמנה בתוך כל קבוצה */
@@ -792,7 +794,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
  ok('וכל הבוערים בפנים — היא לא מחמיצה אותם כמו ההגדרה הישנה',
    cw.holdsAllBurn&&cw.burnIn>0,`${cw.burnIn} בוערים מתוך ${cw.n}`);
  ok('הפיצול מכסה את כל הפריטים בדיוק פעם אחת',cw.split&&cw.dupes===0);
- ok('«אין רכש» מכיל רק פריטים ללא רכש ובלי מלאי בהעברה',cw.noneOK);
+ ok('«אין רכש» מכיל בדיוק את הפריטים בלי רכש פתוח (מלאי בהעברה אינו רכש)',cw.noneOK);
  ok('קבוצות הספקים מכילות רק פריטים עם רכש או העברה',cw.supOK);
  ok('בכל קבוצה המיון הוא לפי שווי ההזמנה',cw.sorted);
  ok('הרשימה חוצה יותר מתור עבודה אחד',cw.queues>=2,JSON.stringify(cw.qs));

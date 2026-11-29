@@ -187,7 +187,7 @@ render()                index.html:7944   מסך, טבלה, כרטיס, ייצו
 ## 7 · מלאי, ביקוש ורכש — מה נספר ואיך
 
 ```
-avail = free + po + transfer          זמינות מלאה
+avail = free + po                     זמינות (בהעברה כבר בתוך free — TRANSFER_IN_FREE 29.11)
 cov   = free / rate                   כיסוי מהמדף בלבד
 covA  = avail / rate                  כיסוי כולל מה שבדרך
 cust  = max(0, custRaw − blockedCust) ביקוש לקוח נטו

@@ -914,7 +914,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
  const dec=await p.evaluate(()=>{
   const h=[...document.querySelectorAll('#tbl thead th')].map(t=>t.textContent.trim());
   const tr=document.querySelector('#tbl tbody tr[data-i]');
-  const otw=document.querySelector('#tbl td.otw span');
+  const otw=document.querySelector('#tbl td.otw span[title]');   /* TRANSFER_IN_FREE (29.11): שורה עם רכש פתוח — בהעברה בלבד אינו «בדרך» ומוצג «—» */
   const zero=document.querySelector('#tbl td.zero');
   const gs=n=>{const e=document.querySelector(n);return e?getComputedStyle(e):null};
   const so=gs('#tbl td.otw'),sz=gs('#tbl td.zero'),sn=gs('#tbl tbody tr[data-i] td.num');
@@ -2216,7 +2216,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
      vals:`לקוח ${g('לקוח')} · פנוי ${g('פנוי')} · רכש ${g('רכש פתוח')} · פער ${g('פער')}`,
      unknown:coverStrip({cust:8,free:2,po:0,transfer:0,transferKnown:false,miss:6})}});
  ok('רצועת המספרים פותחת את הכרטיס בסדר שנקבע',
-   cst.seen&&cst.order==='לקוח|פנוי|רכש פתוח|בהעברה|פער',cst.order);
+   cst.seen&&cst.order==='לקוח|פנוי|רכש פתוח|בהעברה (מתוך הפנוי)|פער',cst.order);   /* TRANSFER_IN_FREE (29.11): בהעברה כבר בתוך הפנוי */
  ok('וכל מספר בה הוא שדה המנוע עצמו',
    cst.eq.cust&&cst.eq.free&&cst.eq.po&&cst.eq.miss,cst.vals);
  ok('«בהעברה» אומר «לא ידוע» כשאין עמודת CK — לא 0',

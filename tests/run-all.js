@@ -63,6 +63,7 @@ const FILES=['offline.test.js','engine.test.js','defects.test.js','bulk.test.js'
  'prof-note.test.js',
  'topics-ui4.test.js',
  'topics-home.test.js',
+ 'transfer-in-free.test.js',
  'topics-zero-sparse.test.js',
  'handled-worse.test.js',
  'rop3y-noraise.test.js',
