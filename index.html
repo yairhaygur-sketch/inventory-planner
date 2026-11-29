@@ -3475,6 +3475,53 @@ html.lite #tpd:not([hidden]){display:flex;flex-direction:column;position:fixed;t
 #lite .tpq .tpqx{position:absolute;inset-inline-end:4px;border:0;background:transparent;cursor:pointer;font-size:13px;color:var(--dim);padding:2px 5px}
 #lite .tpq .tpqx:hover{color:var(--red)}
 #lite .tpreset{border-color:var(--org);color:var(--org)}
+/* TP_WELCOME — מסך ההעלאה */
+#lite main.tpwel{max-width:880px;margin:40px auto;padding:0 24px;display:grid;gap:28px}
+#lite .tpup h2{font-size:22px;margin:0 0 16px;line-height:1.3}
+#lite .tpup .drops{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+#lite .tpup .drop{display:grid;gap:6px;align-content:start;padding:22px 20px;border:2px dashed var(--line);border-radius:8px;background:var(--panel);cursor:pointer;transition:border-color .15s,background .15s}
+#lite .tpup .drop:hover,#lite .tpup .drop.over,#lite .tpup .drop:focus-within{border-color:var(--acc);background:var(--accL)}
+#lite .tpup .drop b{font-size:18px}
+#lite .tpup .drop .req{justify-self:start;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;background:var(--acc);color:var(--bg)}
+#lite .tpup .drop .req.opt{background:var(--neutralL);color:var(--dim)}
+#lite .tpup .drop .d{font-size:14px;color:var(--dim);line-height:1.5}
+#lite .tpup .drop.opt{border-style:dotted}
+#lite .tpdemo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0}
+#lite .tpabout h3{font-size:15px;margin:0 0 10px}
+#lite .tpabout dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;margin:0}
+#lite .tpabout dt{font-weight:700}
+#lite .tpabout dd{margin:2px 0 0;color:var(--dim);font-size:14px;line-height:1.5}
+/* TP_HOME — «סקירה» */
+#lite nav button.home{font-weight:700}
+#lite main.tphome .tpboard{width:100%;border-collapse:collapse;margin-top:6px}
+#lite .tpboard caption{text-align:start;font-size:13px;color:var(--dim);padding:0 0 8px}
+#lite .tpboard thead th{font-size:12px;color:var(--dim);font-weight:600;text-align:start;padding:6px 10px;border-bottom:1px solid var(--line)}
+#lite .tpboard td,#lite .tpboard tbody th{padding:14px 10px;border-bottom:1px solid var(--line2);vertical-align:middle;text-align:start}
+#lite .tpboard tbody th{background:transparent;position:static;font-weight:inherit;color:inherit;font-size:inherit;letter-spacing:normal}
+#lite .tpboard tbody tr:hover{background:var(--panel2)}
+#lite .tpboard .ht{all:unset;cursor:pointer;display:grid;gap:3px}
+#lite .tpboard .ht .hn{font-size:17px;font-weight:700}
+#lite .tpboard .ht .hs{font-size:13px;color:var(--dim);font-weight:400;max-width:46ch}
+#lite .tpboard .ht:hover .hn,#lite .tpboard .ht:focus-visible .hn{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+#lite .tpboard .hcnt{width:1%;white-space:nowrap}
+#lite .tpboard .hcnt button{all:unset;cursor:pointer;font-family:var(--num);font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;padding:0 8px}
+#lite .tpboard .hcnt button:hover,#lite .tpboard .hcnt button:focus-visible{color:var(--acc)}
+#lite .tpboard .hcats{display:flex;flex-wrap:wrap;gap:8px}
+#lite .tpboard .hc{display:inline-flex;align-items:baseline;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;cursor:pointer;font:inherit;font-size:13px}
+#lite .tpboard .hc b{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:15px}
+#lite .tpboard .hc:hover:not(:disabled){border-color:var(--acc)}
+#lite .tpboard .hc:disabled{opacity:.55;cursor:default}
+#lite .tpboard .hc.urg{border-color:var(--red);color:var(--red)}
+#lite .tphome .hfoot{margin:16px 0 0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+#lite .lnk{all:unset;cursor:pointer;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+#lite .lnk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* פחות גובה מעל הטבלה: הסבר הנושא, ETA וקיצורי המקלדת בשורה אחת */
+#lite .tprow1{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 6px}
+#lite .tprow1 details.lead{flex:1 1 auto;margin:0}
+#lite .tprow1 .etab{display:inline-flex;align-items:center;gap:8px;padding:3px 10px;margin:0;border-radius:6px}
+#lite .tprow1 .etab .btn{padding:2px 10px;min-height:0}
+#lite .tprow1 details.keys summary{cursor:pointer;font-size:12px;color:var(--dim)}
+#lite .tprow1 details.keys[open]{flex-basis:100%}
 #tpd .tpstock h3 .tpfob{margin-inline-start:14px;padding:1px 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);font-size:14px;font-weight:700;color:inherit;white-space:nowrap}
 #tpd .tpstock h3 .tpfob.miss{color:var(--red);font-weight:600}
 #lite .tpnote.worse{color:var(--red)}
@@ -15029,7 +15076,8 @@ function tpColsPanel(t,plOne){const st=tpColsState(t),seen=x=>x.on&&(ETA||!x.c.e
 const TP_FILT=[['supplier','ספק','כל הספקים'],['brand','מותג','כל המותגים'],['model','דגם','כל הדגמים'],
  ['mkt1','קבוצת שיווק','כל קבוצות השיווק'],['grp','קבוצת חומרים','כל קבוצות החומרים'],['mrp','סוג MRP','כל סוגי ה-MRP'],['abc','ABC','כל ה-ABC']];
 const tpFilt=r=>TP_FILT.every(([k])=>!TP.f[k]||String(r[k]==null?'':r[k])===TP.f[k]);
-try{const h=location.hash.slice(1);if(['fix','trend','cust','short','all'].includes(h))TP.tab=h}catch(_){}
+/* TP_HOME (29.11): בלי נושא בכתובת — הכלי נוחת ב«סקירה» */
+try{const h=location.hash.slice(1);if(['fix','trend','cust','short','all'].includes(h))TP.tab=h;else TP.view='home'}catch(_){TP.view='home'}
 const TP_SRC={stat:'סטטיסטי',sap:'מינימום מ-SAP',policy:'מינימום לפי מחיר',none:'—',od:'לפי דרישה',nostock:'לא לחידוש'};
 const tpN=v=>v==null||v===''||isNaN(v)?'—':(+v).toLocaleString('he-IL',{maximumFractionDigits:1});
 const tpPair=(a,b)=>a===b?tpN(b):`<span class="old">${tpN(a)}</span> ← <b>${tpN(b)}</b>`;
@@ -15770,6 +15818,13 @@ function tpSugPick(r){tpSugClose();if(TP.open)tpdClose();TP.view='';TP.tab=tpSug
 function tpAnyFilter(){return !!(TP.q||TP.pl||Object.values(TP.f).some(Boolean)||Object.values(TP.cat).some(Boolean)||Object.values(TP.cf).some(o=>o&&Object.keys(o).length))}
 const tpResetBtn=()=>tpAnyFilter()?'<button class="btn tpreset" type="button" data-tp="resetall" title="ניקוי החיפוש, תת-הקטגוריה, «סינון» וסינוני הכותרות">⟲ איפוס סינונים</button>':'';
 const tpQBox=()=>`<span class="tpq"><input data-tp="q" placeholder="חיפוש מק״ט או תיאור" value="${esc(TP.q)}" aria-label="חיפוש"><button type="button" class="tpqx" data-tp="qclear" aria-label="ניקוי החיפוש" title="ניקוי" ${TP.q?'':'hidden'}>✕</button></span>`;
+/* TP_WELCOME: גרירת קובץ לאזור ההעלאה — אותו קלט (#f / #fe) ואותו אירוע change כמו בחירה בלחיצה */
+function tpDropWire(el){el.querySelectorAll('[data-drop]').forEach(z=>{
+ z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')});
+ z.addEventListener('dragleave',()=>z.classList.remove('over'));
+ z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;
+  const inp=document.getElementById(z.dataset.drop);if(!inp)return;try{const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files}catch(_){return}
+  inp.dispatchEvent(new Event('change',{bubbles:true}))})})}
 function tpRender(){const el=document.getElementById('lite');if(!el)return;
  const src=(document.getElementById('updated')||{}).textContent||'';
  const head=`<header class="tph"><h1>תכנון מלאי — 4 נושאים</h1><span class="src">${esc(src)}</span>
@@ -15781,9 +15836,18 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
   ${QF?'':'<button class="btn" type="button" data-tp="demo">נתוני הדגמה</button>'}
   <button class="btn" type="button" data-tp="dark">מצב כהה / בהיר</button>
   <a class="btn" href="${esc(location.pathname)}">לכלי המלא</a></header>`;
- if(!QF){el.innerHTML=head+`<main><div class="empty"><p><b>מעלים דוח ZMRP, והכלי מציג ארבעה נושאים:</b>
-  טיוב נתוני תכנון · חריגת צריכה · הזמנות לקוח ללא כיסוי · מלאי 0 או צפוי להיגמר.</p>
-  <p class="mini">הקובץ נקרא בדפדפן ולא נשלח לשום מקום. החישוב הוא של הכלי המלא — אותו מנוע, אותם כללים.</p></div></main>`;return}
+ /* TP_WELCOME (29.11): לפני טעינה — מה להעלות (ZMRP חובה, ETA רשות), גרירה או לחיצה, ומה יופיע */
+ if(!QF){el.innerHTML=head+`<main class="tpwel"><section class="tpup" aria-labelledby="tpupH">
+   <h2 id="tpupH">מעלים את דוח ה-ZMRP, ומקבלים את ארבעת הנושאים</h2>
+   <div class="drops">
+    <label class="drop" for="f" data-drop="f"><b>דוח ZMRP</b><span class="req">חובה</span><span class="d">קובץ xlsx מ-SAP. לחיצה לבחירה, או גרירה לכאן.</span></label>
+    <label class="drop opt" for="fe" data-drop="fe"><b>דוח ETA</b><span class="req opt">רשות</span><span class="d">${ETA?'נטען ונשמר מהפעם הקודמת.':'אספקות מתוכננות לפי תאריך. אפשר להעלות גם אחרי הדוח.'}</span></label>
+   </div>
+   <p class="tpdemo"><button class="btn" type="button" data-tp="demo">לנסות על נתוני הדגמה</button><span class="mini">הקובץ נקרא בדפדפן ולא נשלח לשום מקום. החישוב הוא של הכלי המלא — אותו מנוע, אותם כללים.</span></p>
+  </section>
+  <section class="tpabout" aria-labelledby="tpabH"><h3 id="tpabH">מה יופיע אחרי הטעינה</h3>
+   <dl>${TP_REAL.map(k=>`<div><dt>${esc(TOPICS[k].t)}</dt><dd>${esc(TOPICS[k].short||'')}</dd></div>`).join('')}</dl></section></main>`;
+  tpDropWire(el);return}
  const t=TP.tab,T=TOPICS[t],all=tpRows(t,true),list=tpSorted(t,tpRows(t,false)),s=TP.sort[t]||{};
  const pls=[...new Set(((QF&&QF.all)||[]).map(r=>r.planner).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));
  /* TOPICS_UX #10/#11: עמודה שערכה יחיד (מתכנן אחד, או מתכנן שנבחר) ועמודת «מצב» כשכבר סיננת
@@ -15795,10 +15859,27 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
  /* TOPICS_UX #11: בלשונית — גם החלק הדחוף, באדום */
  const URG_TAB={cust:['none','בלי רכש'],short:['zero','ב-0'],fix:['data','שבורים']};
  const nav=Object.keys(TOPICS).map((k,i)=>{const u=URG_TAB[k],c=u&&TOPICS[k].cats.find(x=>x[0]===u[0]),un=c?rowsBy[k].filter(c[3]).length:0;
-  return `<button type="button" class="${k===t&&TP.view!=='arr'?'on':''}" data-tp-tab="${k}">${i+1}. ${esc(TOPICS[k].t)}<span class="n">${rowsBy[k].length.toLocaleString('he-IL')}</span>${un?`<span class="u">${un.toLocaleString('he-IL')} ${u[1]}</span>`:''}</button>`}).join('');
+  return `<button type="button" class="${k===t&&TP.view!=='arr'&&TP.view!=='home'?'on':''}" data-tp-tab="${k}">${i+1}. ${esc(TOPICS[k].t)}<span class="n">${rowsBy[k].length.toLocaleString('he-IL')}</span>${un?`<span class="u">${un.toLocaleString('he-IL')} ${u[1]}</span>`:''}</button>`}).join('');
+ const navH=`<button type="button" class="home ${TP.view==='home'?'on':''}" data-tp="home" aria-pressed="${TP.view==='home'}">סקירה</button>`+nav;
+ /* TP_HOME (29.11): «סקירה» — לכל נושא: כמה פריטים, ותתי-הקטגוריות עם המספר שלהן. אותם מספרים בדיוק
+    כמו בלשונית ובאריחים (אותן פונקציות). לחיצה על נושא או על תת-קטגוריה נכנסת אליו. אין סכום כספי — כמו בשאר התצוגה */
+ if(TP.view==='home'){if(TP.open)tpdClose();
+  const rowsH=TP_REAL.map((k,i)=>{const T2=TOPICS[k],L=rowsBy[k],u=URG_TAB[k];
+   const cats=T2.cats.map(([ck,cl,cc,cf])=>{const n=L.filter(cf).length;
+    return `<button type="button" class="hc ${cc}${u&&u[0]===ck&&n?' urg':''}" data-tp-go="${k}" data-tp-gocat="${ck}" ${n?'':'disabled'}><span>${esc(cl)}</span><b>${n.toLocaleString('he-IL')}</b></button>`}).join('');
+   return `<tr><th scope="row"><button type="button" class="ht" data-tp-go="${k}"><span class="hn">${i+1}. ${esc(T2.t)}</span><span class="hs">${esc(T2.short||'')}</span></button></th>
+    <td class="hcnt"><button type="button" data-tp-go="${k}" aria-label="${esc(T2.t)}: ${L.length} פריטים">${L.length.toLocaleString('he-IL')}</button></td><td class="hcats">${cats}</td></tr>`}).join('');
+  const nAll=rowsBy.all?rowsBy.all.length:0,nDone=((QF&&QF.all)||[]).filter(tpDone).length,nNeu=tpNeuRows().length;
+  el.innerHTML=head+`<div class="tpstick">${tpBurn()}<nav aria-label="נושאים">${navH}</nav></div><main class="tphome">
+   <div class="bar">${tpQBox()}<span class="mini">${esc((document.getElementById('updated')||{}).textContent||'')}${ETA?' · דוח ETA נטען':' · <label class="lnk" for="fe">אין דוח ETA — העלאה</label>'}</span></div>
+   <table class="tpboard"><caption>מה מחכה בכל נושא — המספר הוא אורך הרשימה בלשונית</caption>
+    <thead><tr><th scope="col">נושא</th><th scope="col" class="n">פריטים</th><th scope="col">לפי תת-קטגוריה</th></tr></thead><tbody>${rowsH}</tbody></table>
+   <p class="hfoot"><button type="button" class="lnk" data-tp-go="all">כל הפריטים בדוח: ${nAll.toLocaleString('he-IL')}</button>
+    <span class="mini">· ${nDone.toLocaleString('he-IL')} סומנו «טופל» · ${nNeu.toLocaleString('he-IL')} מנוטרלים</span></p>
+   ${TP.neuOpen?tpNeuPanel():''}</main>`;return}
  /* ARRIVALS: לוח ההגעות במקום הטבלה — עם אותו מתכנן ואותו חיפוש */
  if(TP.view==='arr'){if(TP.open)tpdClose();
-  el.innerHTML=head+`<div class="tpstick">${tpBurn()}<nav aria-label="נושאים">${nav}</nav></div><main>
+  el.innerHTML=head+`<div class="tpstick">${tpBurn()}<nav aria-label="נושאים">${navH}</nav></div><main>
    <div class="bar">${tpQBox()}${tpResetBtn()}</div>
    ${TP.neuOpen?tpNeuPanel():''}${tpArrivals()}</main>`;return}
  const tiles=[['','הכול','gry',()=>true]].concat(T.cats).map(([k,l,c,f])=>
@@ -15814,9 +15895,10 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
  if(TP.open&&!(QF.all||[]).includes(TP.open))tpdClose();
  const body=shown.map((r,i)=>
   `<tr class="r${TP.open===r?' on':''}" tabindex="0" data-tp-row="${i}">${cols.map(c=>`<td class="${c.n?'n':''} ${c.c||''}">${c.h?c.h(r):(c.n?tpN(c.v(r)):esc(c.v(r)==null?'—':c.v(r)))}</td>`).join('')}</tr>`).join('');
- el.innerHTML=head+`<div class="tpstick">${tpBurn()}<nav aria-label="נושאים">${nav}</nav></div><main>
-  <details class="lead"><summary title="הסבר מלא">${esc(T.short||'')}<span class="i" aria-hidden="true">ⓘ</span></summary><p>${esc(T.lead)}</p></details>
-  ${ETA?'':`<div class="etab" role="status"><b>אין דוח ETA</b><span>אספקות מתוכננות לא מקוזזות, ועמודות ה-ETA מוסתרות.</span><label class="btn" for="fe">העלאת דוח ETA</label></div>`}
+ el.innerHTML=head+`<div class="tpstick">${tpBurn()}<nav aria-label="נושאים">${navH}</nav></div><main>
+  <div class="tprow1"><details class="lead"><summary title="הסבר מלא">${esc(T.short||'')}<span class="i" aria-hidden="true">ⓘ</span></summary><p>${esc(T.lead)}</p></details>
+  ${ETA?'':`<div class="etab" role="status" title="אספקות מתוכננות לא מקוזזות, ועמודות ה-ETA מוסתרות"><b>אין דוח ETA</b><label class="btn" for="fe">העלאה</label></div>`}
+  <details class="keys"><summary>קיצורי מקלדת</summary><p class="mini hint">לחיצה על שורה (או Enter) פותחת את כרטיס הפריט בצד · ↑↓ מעבר בין פריטים · C העתקת מק״ט · D «טופל» ומעבר לבא · Esc סגירה. מיון — לחיצה על כותרת העמודה.</p></details></div>
   <div class="bar">${tpQBox()}
    <div class="tiles" role="group" aria-label="תת-קטגוריה">${tiles}</div>
    <button class="btn ftog ${fOn.length?'on':''}" type="button" data-tp="ftog" aria-expanded="${fOpen}">סינון${fOn.length?` (${fOn.length})`:''} ${fOpen?'▴':'▾'}</button>${fchips}${cfChips}
@@ -15827,7 +15909,6 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
     return `<select data-tpf="${k}" aria-label="${esc(l)}" class="${TP.f[k]?'on':''}"><option value="">${esc(all)}</option>${vals.map(v=>`<option value="${esc(v)}" ${TP.f[k]===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`}).join('')}
    ${Object.values(TP.f).some(Boolean)?'<button class="btn" type="button" data-tp="fclear">נקה סינון</button>':''}</div>
   ${TP.neuOpen?tpNeuPanel():''}${TP.colsOpen?tpColsPanel(t,plOne):''}${t==='fix'?tpOffList():''}${tpDoneList()}
-  <p class="mini hint">לחיצה על שורה (או Enter) פותחת את כרטיס הפריט בצד · ↑↓ מעבר בין פריטים · C העתקת מק״ט · D «טופל» ומעבר לבא · Esc סגירה. מיון — לחיצה על כותרת העמודה.</p>
   ${list.length?`<div class="tw"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>${list.length>TP.lim?`<div class="more"><button class="btn" type="button" data-tp="more">הצג עוד 200</button><span class="mini">מוצגות ${TP.lim.toLocaleString('he-IL')} מתוך ${list.length.toLocaleString('he-IL')}</span></div>`:''}</div>`:'<p class="mini">אין שורות בסינון הנוכחי.</p>'}</main>`;
  TP.shown=shown;TP.list=list;
  {const st=el.querySelector('.tpstick');if(st)el.style.setProperty('--tpstick',Math.ceil(st.getBoundingClientRect().height)+'px')}
@@ -15853,9 +15934,13 @@ if(LITE){
  el.addEventListener('click',e=>{const fb=e.target.closest('[data-tp-fil]');if(fb){e.stopPropagation();e.preventDefault();tpOpenColPop(fb.closest('th'),fb.dataset.tpFil);return}
   const ab=e.target.closest('[data-tp-asort]');if(ab){const k=ab.dataset.tpAsort,o=TP.arrSort;TP.arrSort=o&&o.k===k?{k,dir:-o.dir}:{k,dir:k==='q'?-1:1};
    const op=[...el.querySelectorAll('details.arr[open]')].map(d=>d.dataset.d);tpRender();op.forEach(d=>{const x=el.querySelector(`details.arr[data-d="${d}"]`);if(x)x.open=true});return}
+  /* TP_HOME: נושא או תת-קטגוריה מתוך «סקירה» */
+  const gb=e.target.closest('[data-tp-go]');if(gb){if(gb.disabled)return;const k=gb.dataset.tpGo;if(TP.open)tpdClose();TP.view='';TP.tab=k;TP.cat={};
+   if(gb.dataset.tpGocat)TP.cat[k]=gb.dataset.tpGocat;TP.lim=200;try{history.replaceState(null,'','#'+k)}catch(_){}tpRender();window.scrollTo(0,0);return}
   const b=e.target.closest('[data-tp],[data-tp-tab],[data-tp-cat],[data-tp-sort],tr[data-tp-row]');if(!b)return;
   const a=b.dataset;
   if(a.tp==='load')document.getElementById('f').click();
+  else if(a.tp==='home'){if(TP.open)tpdClose();TP.view='home';try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}tpRender();window.scrollTo(0,0)}
   else if(a.tp==='demo')demoStart();
   else if(a.tp==='dark')document.getElementById('darkToggle').click();
   else if(a.tp==='csv')tpCsv();

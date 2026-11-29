@@ -13,7 +13,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  const open=async q=>{const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
   await p.goto('file://'+path.join(SD,'..','index.html')+q);await p.setInputFiles('#f',XL);
   await p.waitForFunction(()=>typeof QF!=='undefined'&&QF&&QF.all&&QF.all.length&&!LOADJOB,null,{timeout:120000});return p};
- const T=await open('?topics');await T.evaluate(()=>{try{localStorage.clear()}catch(_){}});await T.waitForSelector('#lite table');
+ const T=await open('?topics');await T.evaluate(()=>{try{localStorage.clear()}catch(_){}});await T.waitForSelector('#lite table');await T.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
 
  /* 1 · «ללא שינוי פרופיל» בתצוגת 4 הנושאים */
  const P0=await T.evaluate(()=>{TP.tab='fix';TP.cat={fix:'prof'};TP.sort={};tpRender();const L=TP.list;tpdShow(L[0]);return {pn:L[0].pn,k:markKey(L[0]),next:L[1]&&L[1].pn}});

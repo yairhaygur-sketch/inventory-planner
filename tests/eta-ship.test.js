@@ -108,7 +108,7 @@ const want=(()=>{const wb=XLSX.readFile(ETAX),a=XLSX.utils.sheet_to_json(wb.Shee
  /* 7 · תצוגת 4 הנושאים */
  const q=await ctx.newPage();q.on('pageerror',e=>errs.push(e.message));
  await q.goto('file://'+path.join(SD,'..','index.html')+'?topics');await q.setInputFiles('#f',XL);
- await q.waitForFunction(()=>QF&&QF.all&&QF.all.length&&!LOADJOB,null,{timeout:120000});await q.waitForSelector('#lite table');
+ await q.waitForFunction(()=>QF&&QF.all&&QF.all.length&&!LOADJOB,null,{timeout:120000});await q.waitForSelector('#lite table');await q.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
  await q.setInputFiles('#fe',ETAX);await q.waitForTimeout(2500);
  const Q=await q.evaluate(()=>{
   /* בועית בעמודה של נושא. בדוח ההדגמה לפריטי «הזמנות לקוח» אין שורות ETA, ותאריכי ה-ETA אחרי «סוף החודש»

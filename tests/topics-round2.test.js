@@ -20,7 +20,7 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
   await p.waitForTimeout(300);return p};
 
  /* ---- 1. חריגת צריכה: בדוח מול מנוקה ---- */
- const T=await open('?topics');await T.waitForSelector('#lite table');
+ const T=await open('?topics');await T.waitForSelector('#lite table');await T.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
  await T.click('[data-tp-tab="trend"]');
  const tr=await T.evaluate(()=>{const rows=TOPICS.trend.rows();
   const raw=(r,a)=>r.months.slice(a,a+3).reduce((x,y)=>x+y,0);
@@ -120,7 +120,7 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
   const w2=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w2,XLSX.utils.aoa_to_sheet(aoa),wb.SheetNames[0]);
   const f2=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'srv-')),'srv.xlsx');XLSX.writeFile(w2,f2);
   const S=await ctx.newPage();S.on('pageerror',e=>errs.push(e.message));await S.goto(HTML+'?topics');await S.waitForTimeout(400);
-  await S.setInputFiles('#f',f2);await S.waitForSelector('#lite table',{timeout:120000});
+  await S.setInputFiles('#f',f2);await S.waitForSelector('#lite table',{timeout:120000});await S.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
   const r=await S.evaluate(pk=>{const data=TOPICS.fix.rows().filter(TOPICS.fix.cats.find(c=>c[0]==='data')[3]).map(r=>r.pn);const by=pn=>ALL.find(x=>x.pn===pn);
    return {data,srv:[pk.mgd,pk.burn,pk.pd].map(pn=>by(pn).srvMissing),engBurn:!!by(pk.burn).serviceMissing,n:QF.all.filter(tpSrvMissing).length}},pk);
   ok('רמת שירות 0 → srvMissing בשלושת הפריטים (שדה המנוע)',r.srv.every(Boolean),JSON.stringify(r.srv));
@@ -134,7 +134,7 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
 
  /* ---- 5. ליד כל מק״ט: העתקה, «טופל», והדגם אחרי התיאור (11.11) ---- */
  {await ctx.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});
-  const P=await open('?topics');await P.waitForSelector('#lite table');await P.click('[data-tp-tab="cust"]');
+  const P=await open('?topics');await P.waitForSelector('#lite table');await P.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */await P.click('[data-tp-tab="cust"]');
   const row=await P.evaluate(()=>{const tr=document.querySelector('#lite tr.r'),r=TP.shown[0];
    return {pn:r.pn,model:r.model,key:markKey(r),n0:tpRows('cust',true).length,hasBtns:!!tr.querySelector('[data-tp="copy"]')&&!!tr.querySelector('[data-tp="done"]'),
     descCell:tr.children[1].textContent,heads:[...document.querySelectorAll('#lite th')].map(t=>t.textContent.trim())}});
@@ -162,7 +162,7 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
   await P.close()}
 
  /* ---- 6. סינון לפי ספק, מותג, דגם, קבוצת שיווק, קבוצת חומרים, סוג MRP, ABC (11.11) ---- */
- {const P=await open('?topics');await P.waitForSelector('#lite table');
+ {const P=await open('?topics');await P.waitForSelector('#lite table');await P.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
   /* TOPICS_UX (15.11): שורת המסננים מקופלת מאחורי «סינון»; מסנן פעיל נראה כתג עם ✕ */
   const f0=await P.evaluate(()=>({hidden:document.querySelector('#lite .bar.flt').hidden,exp:document.querySelector('#lite [data-tp="ftog"]').getAttribute('aria-expanded')}));
   await P.click('#lite [data-tp="ftog"]');
@@ -197,7 +197,7 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
 
  /* ---- 7. חריגת צריכה: ההמלצה מול המספר המייעץ (17.11) ----
     «ההמלצה לקובץ SAP» רק לפריט שבאמת בקובץ העדכון (tpInFix). לשאר — «ב-SAP היום» ו«לא בקובץ העדכון» */
- {const P=await open('?topics');await P.waitForSelector('#lite table');
+ {const P=await open('?topics');await P.waitForSelector('#lite table');await P.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
   /* 18.11: פריטי «צריכה ראשונה» בלבד אינם נושאים מספר מייעץ — נבדקים ב-topics-arrivals */
   const t=await P.evaluate(()=>{const rows=TOPICS.trend.rows().filter(r=>!tpRec(r).na&&(riseGap(r)>0||trendGap(r)>0)),act=r=>tpTopicAct('trend',r),adv=r=>riseGap(r)>0?r.sugROPU:r.sugROPT;
    const inF=rows.filter(tpInFix),out=rows.filter(r=>!tpInFix(r));
