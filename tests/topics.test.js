@@ -202,12 +202,13 @@ const CONTRAST=sel=>{const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
   const r=await p.evaluate(()=>({n:TP.shown.length,pn:TP.shown.map(x=>x.pn),focus:document.activeElement&&document.activeElement.dataset.tp}));
   ok('חיפוש מק״ט מוצא אותו, והמיקוד נשאר בתיבה',r.pn.includes(pn)&&r.n>=1&&r.focus==='q',`${r.n} · ${r.focus}`);
   await p.fill('#lite [data-tp="q"]','');await p.waitForTimeout(600)}
- {const pl=await p.evaluate(()=>[...document.querySelectorAll('#lite [data-tp="pl"] option')].map(o=>o.value).filter(Boolean)[0]);
-  await p.selectOption('#lite [data-tp="pl"]',pl);
-  const r=await p.evaluate(pl=>({all:TOPICS[TP.tab].rows().filter(r=>r.planner===pl).length,
-   lab:+String(document.querySelector('#lite .bar .mini').textContent).replace(/[^\d]/g,'')}),pl);
-  ok('סינון מתכנן = השורות של אותו מתכנן',r.all===r.lab,`${r.lab} · ${r.all}`);
-  await p.selectOption('#lite [data-tp="pl"]','')}
+ /* TP_RESET (29.11): בחירת המתכנן הוסרה מהסרגל לבקשת המעתד — הסינון לפי מתכנן נעשה בכותרת «מתכנן» */
+ {const r=await p.evaluate(()=>{const sel=!!document.querySelector('#lite [data-tp="pl"]');const t=TP.tab,pl=[...new Set(TOPICS[t].rows().map(r=>r.planner).filter(Boolean))][0];
+   TP.cf[t]={planner:{values:[pl]}};tpRender();
+   const v={sel,all:TOPICS[t].rows().filter(r=>r.planner===pl&&!tpDone(r)&&!isNeutral(r)).length,lab:+String(document.querySelector('#lite .bar .mini').textContent).replace(/[^\d]/g,''),reset:!!document.querySelector('#lite [data-tp="resetall"]')};
+   document.querySelector('#lite [data-tp="resetall"]').click();v.after=Object.keys(TP.cf[t]||{}).length;return v});
+  ok('אין בחירת מתכנן בסרגל; סינון «מתכנן» בכותרת = השורות של אותו מתכנן',!r.sel&&r.all===r.lab,`${r.lab} · ${r.all}`);
+  ok('«⟲ איפוס סינונים» מופיע כשיש סינון, ומנקה אותו',r.reset&&r.after===0)}
 
  /* ---- 5א. כרטיס הפריט (מגירה) ----
     הכרטיס נפתח בצד, והרשימה מתחתיו לא מצוירת מחדש: גלילה, סינון, מיון

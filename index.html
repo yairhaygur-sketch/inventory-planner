@@ -3470,6 +3470,11 @@ html.lite #tpd:not([hidden]){display:flex;flex-direction:column;position:fixed;t
 #tpd .tplift{padding:6px 9px;border-inline-start:4px solid var(--org);background:var(--orgL);font-weight:600}
 #tpd .tpnotel{font-size:15px}
 #tpsug{width:420px;max-height:min(60vh,520px)}
+#lite .tpq{position:relative;display:inline-flex;align-items:center}
+#lite .tpq input{padding-inline-end:26px}
+#lite .tpq .tpqx{position:absolute;inset-inline-end:4px;border:0;background:transparent;cursor:pointer;font-size:13px;color:var(--dim);padding:2px 5px}
+#lite .tpq .tpqx:hover{color:var(--red)}
+#lite .tpreset{border-color:var(--org);color:var(--org)}
 #tpd .tpstock h3 .tpfob{margin-inline-start:14px;padding:1px 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);font-size:14px;font-weight:700;color:inherit;white-space:nowrap}
 #tpd .tpstock h3 .tpfob.miss{color:var(--red);font-weight:600}
 #lite .tpnote.worse{color:var(--red)}
@@ -14992,7 +14997,7 @@ const TP={tab:'cust',cat:{},q:'',pl:'',f:{},sort:{},lim:200,open:null,colsOpen:f
    «מתכנן» רק כשיש יותר מאחד, «מצב» רק בלי תת-קטגוריה. ה-CSV אינו תלוי בסידור. */
 const TP_COLS_KEY='planner_tpcols_v1';
 function tpColsSaved(){try{const o=JSON.parse(localStorage.getItem(TP_COLS_KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(_){return {}}}
-function tpColsState(t){const pool=TP_HEAD.concat(TOPICS[t].cols),keys=pool.map(c=>c.k),sv=tpColsSaved()[t]||{};
+function tpColsState(t){const base=TP_HEAD.concat(TOPICS[t].cols),ls=new Set(base.map(c=>c.l)),pool=base.concat(tpXcols().filter(c=>!ls.has(c.l))),keys=pool.map(c=>c.k),sv=tpColsSaved()[t]||{};
  const vis=sv.vis&&typeof sv.vis==='object'?sv.vis:{};
  const out=(Array.isArray(sv.order)?sv.order:[]).filter((k,i,A)=>keys.includes(k)&&A.indexOf(k)===i);
  /* עמודה שנוספה אחרי שהסידור נשמר — ליד השכנה שלה בברירת המחדל */
@@ -15011,7 +15016,7 @@ function tpColsReset(t){const all=tpColsSaved();delete all[t];try{localStorage.s
 function tpColsPanel(t,plOne){const st=tpColsState(t),seen=x=>x.on&&(ETA||!x.c.eta);
  return `<div class="tpcols" role="region" aria-label="עמודות"><b>עמודות — ${esc(TOPICS[t].t)}</b>
   <ol>${st.map((x,i)=>{const c=x.c,why=c.eta&&!ETA?' <span class="mini">(רק עם דוח ETA)</span>'
-    :c.k==='planner'&&plOne?' <span class="mini">(כשיש יותר ממתכנן אחד)</span>':c.kind&&TP.cat[t]?' <span class="mini">(רק ב«הכול»)</span>':'';
+    :c.k==='planner'&&plOne?' <span class="mini">(כשיש יותר ממתכנן אחד)</span>':c.kind&&TP.cat[t]?' <span class="mini">(רק ב«הכול»)</span>':c.xc?' <span class="mini">(מהכלי המלא)</span>':'';
    return `<li class="${x.on?'':'off'}"><label><input type="checkbox" data-tpc-vis="${c.k}" ${x.on?'checked':''} ${c.k==='pn'?'disabled title="«מק״ט» נשאר תמיד"':''}>${esc(c.l)}${why}</label>
     <button type="button" class="mv" data-tp="colup" data-k="${c.k}" ${i<1||!st.slice(1,i).some(seen)?'disabled':''} aria-label="להזיז את ${esc(c.l)} מוקדם יותר">↑</button>
     <button type="button" class="mv" data-tp="coldn" data-k="${c.k}" ${i<1||!st.slice(i+1).some(seen)?'disabled':''} aria-label="להזיז את ${esc(c.l)} מאוחר יותר">↓</button></li>`}).join('')}</ol>
@@ -15331,7 +15336,26 @@ function tpRows(t,ignoreCat){const T=TOPICS[t],k=ignoreCat?'':TP.cat[t],Qy=TP.q?
    לחיצה על כותרת ממיינת (כמו קודם); ▾ פותח חלונית: מיון עולה/יורד, חיפוש בעמודה, רשימת ערכים לסימון
    (עמודת טקסט) או מ-עד (עמודת מספר). סינון לכל נושא בנפרד (TP.cf), על הערך של העמודה (c.v) — אותו
    ערך שהמיון וה-CSV קוראים. כפתור «סינון» (TP.f) נשאר. הייצוא ל-CSV — השורות שבטבלה, כמו עם «סינון». */
-const tpCol=(t,k)=>TOPICS[t].cols.concat(TP_HEAD).find(c=>c.k===k);
+/* ============ TP_XCOLS — עמודות נוספות מהכלי המלא (בקשת המעתד 29.11) ============
+   ב«עמודות» אפשר להוסיף כל עמודה רלוונטית של הכלי המלא (SCOL): אותו ערך ואותו תא. מוסתרות כברירת מחדל,
+   נשמרות לכל נושא בנפרד (TP_COLS), עם מיון וסינון בכותרת. במסך בלבד — ה-CSV של הנושא לא משתנה. */
+const TP_XKEYS=[['sup',0],['model',0],['desc2',0],['abc',0],['mrp',0],['cat',0],['act',0],['state',0],['stock',1],['cust',1],['po',1],['tr',1],
+ ['rop',1],['ss',1],['ssMin',1],['need',1],['dLT',1],['lt',1],['cons11',1],['c3',1],['r3',1],['cova',1],['val',1],['capVal',1],['fob',1],
+ ['profCur',0],['profTgt',0],['profSt',0],['sdate',2],['edate',2],['age',1]];
+const tpXInner=html=>String(html||'').replace(/^\s*<td[^>]*>/,'').replace(/<\/td>\s*$/,'');
+const tpIso=d=>d instanceof Date&&!isNaN(d)?d.toISOString().slice(0,10):'';
+let TP_XC=null;
+function tpXcols(){if(TP_XC)return TP_XC;
+ TP_XC=TP_XKEYS.filter(([k])=>typeof SCOL!=='undefined'&&SCOL[k]).map(([k,kind])=>{const d=SCOL[k];
+  const v=kind===2?(r=>tpIso(k==='sdate'?r.sales&&r.sales.date:r.entries&&r.entries.date))
+   :(d.xval&&kind===0?d.xval:d.val);
+  const h=d.fval?(r=>esc(d.fval(r))):d.cell?(r=>{try{return tpXInner(d.cell(r))}catch(_){return '—'}}):(r=>esc(String(v(r)==null?'—':v(r))));
+  return {k:'x_'+k,l:d.t,xc:1,hide:1,n:kind===1?1:0,v:r=>{try{return v(r)}catch(_){return null}},h}});
+ return TP_XC}
+/* הבריכה של נושא: עמודות הנושא, הכותרת המשותפת, והעמודות הנוספות שאינן כפולות בשם */
+function tpColPool(t){const base=TOPICS[t].cols.concat(TP_HEAD),ls=new Set(base.map(c=>c.l));
+ return base.concat(tpXcols().filter(c=>!ls.has(c.l)))}
+const tpCol=(t,k)=>tpColPool(t).find(c=>c.k===k);
 const tpCfStr=v=>v==null||v===''?'—':String(v);
 function tpCF(t,r,skip){const F=TP.cf[t];if(!F)return true;
  for(const k in F){if(k===skip)continue;const f=F[k],c=tpCol(t,k);if(!c)continue;const v=c.v(r);
@@ -15371,7 +15395,7 @@ function tpSorted(t,list){const s=TP.sort[t];
  if(!s){if(t==='fix'&&TP.cat.fix==='data')return list.map((r,i)=>[r,i]).sort((a,b)=>tpLtPrio(a[0])-tpLtPrio(b[0])||a[1]-b[1]).map(x=>x[0]);
   /* TOPICS_UX: ברירת המחדל — הדחוף למעלה; שוויון נשאר בסדר המנוע */
   const u=TP_URG[t];return u?list.map((r,i)=>[r,i]).sort((a,b)=>u.f(a[0],b[0])||a[1]-b[1]).map(x=>x[0]):list}
- const col=TOPICS[t].cols.concat(TP_HEAD).find(c=>c.k===s.k);if(!col)return list;
+ const col=tpCol(t,s.k);if(!col)return list;
  /* «—» (null) תמיד בסוף, בשני הכיוונים */
  return list.slice().sort((a,b)=>{const x=col.v(a),y=col.v(b);
   if(x==null||y==null)return (x==null)-(y==null);
@@ -15720,6 +15744,12 @@ function tpSugMark(){const p=document.getElementById('tpsug');if(!p)return;
  p.querySelectorAll('.sgi').forEach((x,i)=>{x.classList.toggle('on',i===TPSUG.i);x.setAttribute('aria-selected',i===TPSUG.i)});
  const on=p.querySelector('.sgi.on');if(on)on.scrollIntoView({block:'nearest'})}
 function tpSugPick(r){tpSugClose();if(TP.open)tpdClose();TP.view='';TP.tab=tpSugTopic(r);TP.cat={};tpRender();tpdShow(r)}
+/* ============ TP_RESET + TP_QCLEAR (בקשות המעתד 29.11) ============
+   «⟲ איפוס» — מנקה חיפוש, תת-קטגוריה, «סינון» וסינוני הכותרות בכל הנושאים (מופיע רק כשמשהו פעיל).
+   ✕ בשורת החיפוש מנקה אותה. בחירת המתכנן הוסרה מהסרגל (הבקשה); סינון לפי מתכנן — בכותרת «מתכנן». */
+function tpAnyFilter(){return !!(TP.q||TP.pl||Object.values(TP.f).some(Boolean)||Object.values(TP.cat).some(Boolean)||Object.values(TP.cf).some(o=>o&&Object.keys(o).length))}
+const tpResetBtn=()=>tpAnyFilter()?'<button class="btn tpreset" type="button" data-tp="resetall" title="ניקוי החיפוש, תת-הקטגוריה, «סינון» וסינוני הכותרות">⟲ איפוס סינונים</button>':'';
+const tpQBox=()=>`<span class="tpq"><input data-tp="q" placeholder="חיפוש מק״ט או תיאור" value="${esc(TP.q)}" aria-label="חיפוש"><button type="button" class="tpqx" data-tp="qclear" aria-label="ניקוי החיפוש" title="ניקוי" ${TP.q?'':'hidden'}>✕</button></span>`;
 function tpRender(){const el=document.getElementById('lite');if(!el)return;
  const src=(document.getElementById('updated')||{}).textContent||'';
  const head=`<header class="tph"><h1>תכנון מלאי — 4 נושאים</h1><span class="src">${esc(src)}</span>
@@ -15749,8 +15779,7 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
  /* ARRIVALS: לוח ההגעות במקום הטבלה — עם אותו מתכנן ואותו חיפוש */
  if(TP.view==='arr'){if(TP.open)tpdClose();
   el.innerHTML=head+`<div class="tpstick">${tpBurn()}<nav aria-label="נושאים">${nav}</nav></div><main>
-   <div class="bar"><select data-tp="pl" aria-label="מתכנן"><option value="">כל המתכננים</option>${pls.map(p=>`<option ${TP.pl===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
-    <input data-tp="q" placeholder="חיפוש מק״ט או תיאור" value="${esc(TP.q)}" aria-label="חיפוש"></div>
+   <div class="bar">${tpQBox()}${tpResetBtn()}</div>
    ${TP.neuOpen?tpNeuPanel():''}${tpArrivals()}</main>`;return}
  const tiles=[['','הכול','gry',()=>true]].concat(T.cats).map(([k,l,c,f])=>
   `<button type="button" class="tile ${c} ${(TP.cat[t]||'')===k?'on':''}" data-tp-cat="${k}" aria-pressed="${(TP.cat[t]||'')===k}"><span>${esc(l)}</span><span class="v">${all.filter(f).length.toLocaleString('he-IL')}</span></button>`).join('');
@@ -15768,11 +15797,10 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
  el.innerHTML=head+`<div class="tpstick">${tpBurn()}<nav aria-label="נושאים">${nav}</nav></div><main>
   <details class="lead"><summary title="הסבר מלא">${esc(T.short||'')}<span class="i" aria-hidden="true">ⓘ</span></summary><p>${esc(T.lead)}</p></details>
   ${ETA?'':`<div class="etab" role="status"><b>אין דוח ETA</b><span>אספקות מתוכננות לא מקוזזות, ועמודות ה-ETA מוסתרות.</span><label class="btn" for="fe">העלאת דוח ETA</label></div>`}
-  <div class="bar"><select data-tp="pl" aria-label="מתכנן"><option value="">כל המתכננים</option>${pls.map(p=>`<option ${TP.pl===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
-   <input data-tp="q" placeholder="חיפוש מק״ט או תיאור" value="${esc(TP.q)}" aria-label="חיפוש">
+  <div class="bar">${tpQBox()}
    <div class="tiles" role="group" aria-label="תת-קטגוריה">${tiles}</div>
    <button class="btn ftog ${fOn.length?'on':''}" type="button" data-tp="ftog" aria-expanded="${fOpen}">סינון${fOn.length?` (${fOn.length})`:''} ${fOpen?'▴':'▾'}</button>${fchips}${cfChips}
-   <button class="btn ${TP.colsOpen?'on':''}" type="button" data-tp="cols" aria-expanded="${!!TP.colsOpen}">עמודות ${TP.colsOpen?'▴':'▾'}</button>
+   ${tpResetBtn()}<button class="btn ${TP.colsOpen?'on':''}" type="button" data-tp="cols" aria-expanded="${!!TP.colsOpen}">עמודות ${TP.colsOpen?'▴':'▾'}</button>
    <button class="btn" type="button" data-tp="csv">ייצוא ל-Excel (CSV)</button><span class="mini">${list.length.toLocaleString('he-IL')} שורות</span>
    ${s.k?'':`<span class="sortl">ממוין: ${esc((TP_URG[t]||{}).l||'')}</span>`}</div>
   <div class="bar flt" ${fOpen?'':'hidden'}>${TP_FILT.map(([k,l,all])=>{const vals=[...new Set(((QF&&QF.all)||[]).map(r=>r[k]).filter(v=>v!=null&&v!==''))].map(String).sort((a,b)=>a.localeCompare(b,'he'));
@@ -15835,6 +15863,8 @@ if(LITE){
    const oth=a.tp==='done'?tpOthers(r):[];
    setMark(r,a.tp==='done'?'handled':'','');
    toast(a.tp==='done'?tpDoneMsg(r,oth):`${r.pn} הוחזר לרשימה`)}
+  else if(a.tp==='resetall'){TP.q='';TP.pl='';TP.f={};TP.cat={};TP.cf={};TP.lim=200;if(typeof tpSugClose==='function')tpSugClose();tpRender()}
+  else if(a.tp==='qclear'){TP.q='';TP.lim=200;if(typeof tpSugClose==='function')tpSugClose();tpRender();const i=document.querySelector('#lite [data-tp="q"]');if(i)i.focus()}
   else if(a.tp==='profon'){const r=ALL.find(x=>markKey(x)===a.pn);if(r){setProfOff(r,false);toast('המלצת הפרופיל הוחזרה')}}
   /* לשונית אחרת — נושא אחר, ולכן כרטיס אחר: הפתוח נסגר */
   else if(a.tpTab){if(TP.open)tpdClose();TP.view='';TP.tab=a.tpTab;TP.lim=200;try{history.replaceState(null,'','#'+a.tpTab)}catch(_){}tpRender()}
