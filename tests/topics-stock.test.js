@@ -18,7 +18,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
   for(const t of Object.keys(TOPICS)){TP.tab=t;TP.cat={};TP.sort={};TP.q='';TP.f={};TP.view='';tpRender();
    for(const r of (TP.list||[]).slice(0,10)){tpdShow(r);const db=document.querySelector('#tpd .db'),secs=[...db.children];
     const first=secs[0],h3=first&&first.querySelector('h3'),cells=first?[...first.querySelectorAll('.cstrip .cs')].map(c=>[c.querySelector('i').textContent,c.querySelector('b').textContent]):[];
-    const want=[['לקוח',n(r.cust)],['פנוי',n(r.free)],['רכש פתוח',n(r.po)],['בהעברה (מתוך הפנוי)',r.transferKnown?n(r.transfer):'לא ידוע'],['פער',n(r.miss)]];   /* TRANSFER_IN_FREE (29.11): בהעברה כבר בתוך הפנוי */
+    const want=[['לקוח',n(r.cust)],['פנוי',n(r.free)],['רכש פתוח',n(r.po)],['בהעברה (לא זמין)',r.transferKnown?n(r.transfer):'לא ידוע'],['פער',n(r.miss)]];   /* TRANSFER_OUT_FREE (29.11): בהעברה מופחת מהפנוי — לא זמין */
     const iQ3=secs.findIndex(s=>s.classList.contains('q3')),iMove=secs.findIndex(s=>s.classList.contains('tpmove'));
     const stockHeads=[...db.querySelectorAll('h3')].filter(h=>/^מצב המלאי/.test(h.textContent.trim())).length;
     res.push({t,pn:r.pn,first:!!first&&first.classList.contains('tpstock')&&!!h3&&/^מצב המלאי/.test(h3.textContent.trim()),

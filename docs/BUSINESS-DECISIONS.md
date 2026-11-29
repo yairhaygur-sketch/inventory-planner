@@ -1139,6 +1139,19 @@ Details, numbers and open items: `docs/PROJECT-STATUS.md`.
   queue, screen, counter or SAP file changes. Approved by the planner:
   «כן, לתקן (מומלץ)».
 
+- **29.11 — stock in transfer is not available: subtracted from free stock
+  (TRANSFER_OUT_FREE).** The planner compared SAP MD04 for PN-07: warehouse
+  stock 10, transfer stock 1, total stock 9, while the ZMRP report shows free
+  stock 10 (and total 10). The unit in transfer is inside the report's free
+  stock but cannot be used. The tool's free stock is now
+  `free = max(0, freeSAP − transfer)` (a free stock of 0 or below stays as
+  is), and everything built on free follows (coverage, shortage, excess).
+  «בהעברה» is shown as «לא זמין». Real report impact (25.11): free stock and
+  «זמין לכיסוי» drop in the 19 items with transfer (3 of them to 0), shelf
+  coverage changes in 2, the 3-year coverage in 5, the explanation in 4, and
+  the excess value of one item drops slightly; no queue, screen counter or SAP
+  file changes. Approved by the planner: «כן, למדוד ולפתוח PR».
+
 ---
 
 # Summary

@@ -2216,7 +2216,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
      vals:`לקוח ${g('לקוח')} · פנוי ${g('פנוי')} · רכש ${g('רכש פתוח')} · פער ${g('פער')}`,
      unknown:coverStrip({cust:8,free:2,po:0,transfer:0,transferKnown:false,miss:6})}});
  ok('רצועת המספרים פותחת את הכרטיס בסדר שנקבע',
-   cst.seen&&cst.order==='לקוח|פנוי|רכש פתוח|בהעברה (מתוך הפנוי)|פער',cst.order);   /* TRANSFER_IN_FREE (29.11): בהעברה כבר בתוך הפנוי */
+   cst.seen&&cst.order==='לקוח|פנוי|רכש פתוח|בהעברה (לא זמין)|פער',cst.order);   /* TRANSFER_OUT_FREE (29.11): בהעברה מופחת מהפנוי — לא זמין */
  ok('וכל מספר בה הוא שדה המנוע עצמו',
    cst.eq.cust&&cst.eq.free&&cst.eq.po&&cst.eq.miss,cst.vals);
  ok('«בהעברה» אומר «לא ידוע» כשאין עמודת CK — לא 0',
