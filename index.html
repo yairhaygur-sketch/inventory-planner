@@ -3419,7 +3419,7 @@ html.lite #lite{display:block;color:var(--ink);font-size:var(--f-base);line-heig
 #lite th .tpfil::after{content:'▾'} /* הסימן ב-CSS: הטקסט של הכותרת נשאר שם העמודה בלבד */
 #lite th .tpfil:hover,#lite th.filt .tpfil{color:var(--accent-ink)} #lite th.filt{background:var(--surface-3,var(--surface-2));box-shadow:inset 0 -2px 0 var(--accent-ink)}
 #lite .arrt th{cursor:pointer;user-select:none} #lite .arrt th.on{color:var(--accent-ink)}
-#tpd .dneu{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px} #tpd .dneu button{font:inherit;font-size:var(--f-sm);border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:2px 10px;cursor:pointer;color:var(--ink)}
+#tpd .dneu{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:8px} #tpd .dneu button{font:inherit;font-size:var(--f-sm);border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:2px 7px;cursor:pointer;color:var(--ink)}
 #tpd .dneu button:hover{border-color:var(--ink)}
 #lite .neul{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px} #lite .neul h2{font-size:var(--f-lg);margin:0 0 6px} #lite .neul h2 .mini{font-weight:400}
 #lite .arrh{font-size:var(--f-lg,1.1rem);margin:4px 0 8px} #lite .arrh .mini{font-weight:400;margin-inline-start:8px} #lite .arrh3{font-size:var(--f-md,1rem);margin:14px 0 6px;color:var(--ink-2)}
@@ -15703,9 +15703,9 @@ function tpdShow(r,keepFocus){const el=document.getElementById('tpd');if(!el)ret
   <h2>${esc(r.desc)}${(r.desc2&&r.desc2!==r.desc)?` · <bdi>${esc(r.desc2)}</bdi>`:''}</h2>
   <div class="chips">${tpP(tpKind(r)[2],tpKind(r)[1])}<span class="chip">${esc(r.mrp||'—')}</span><span class="chip">${esc(r.planner||'—')}</span>
    <span class="chip">${esc(r.supplier||'—')}</span><span class="chip" title="הסיווג שהמנוע נתן לפריט">${esc(r.cat||'—')}</span></div>
-  <div class="dneu" role="group" aria-label="נטרול מחישוב"><span>נטרול:</span>${NEUTRAL_OPTS.map(([k,l])=>
+  <div class="dneu" role="group" aria-label="נטרול מחישוב — הפריט יוצא מהנושאים ומקובץ SAP עד ביטול"><span title="הפריט יוצא מהנושאים ומקובץ SAP עד ביטול">נטרול:</span>${NEUTRAL_OPTS.map(([k,l])=>
    `<button type="button" data-tpd="neu" data-t="${k}" title="הפריט יוצא מכל הנושאים ומקובץ העדכון ל-SAP, בשני הכלים, עד שתבטל">${l}</button>`).join('')}
-   <span class="mini">יוצא מהנושאים ומקובץ SAP עד ביטול</span></div></div>
+   </div></div>
   <div class="db">${tpdBody(t,r)}</div>`;
  el.hidden=false;
  el.querySelectorAll('canvas[data-ch]').forEach(cv=>(cv.dataset.ch==='bar'?barChart:projChart)(cv,r));
