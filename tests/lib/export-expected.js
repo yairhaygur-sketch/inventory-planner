@@ -37,6 +37,12 @@
        עדיין חייב להופיע ב-changes (sheet/field — השמות החדשים). מה שאינו נבדק
        במצב הזה הוא מה שהרפורמה משנה בכוונה: שורות שלפני הכותרת ורוחבי עמודות.
        סדר השורות נשמר, אלא אם הגיליון מצהיר "reorder": true.
+     · תא בגיליון בלי שורת מק״ט (CELLS, 29.11 — למשל סכום ב«סיכום»): כשהגיליון
+       באותו גודל בדיוק בבסיס וב-PR, כל תא שערכו השתנה ניתן להצהרה ב-"cells":
+       [{sheet, cell, from, to}] — כתובת תא מדויקת (C12), ערך קודם וערך חדש. אותם
+       כללים: לא מוצהר → נכשל, מוצהר ולא קרה → נכשל, בלי תבניות, קשור ל-base.
+       שינוי במספר השורות, בסוג תא בלי שינוי ערך או ברוחבי עמודות — עדיין אינו
+       ניתן להצהרה.
 
    הפונקציות טהורות (ספר XLSX נכנס, רשימות יוצאות), ולכן
    export-expected.test.js בודק כל ענף בלי דפדפן. */
@@ -111,9 +117,9 @@ function structDiffs(A,B,S){
  return {declarable,other,moves}}
 function cellDiffs(A,B,structure){
  if(structure)return structDiffs(A,B,structure);
- const declarable=[],other=[],moves=[];
+ const declarable=[],other=[],moves=[],cells=[];
  if(A.SheetNames.join('\u0001')!==B.SheetNames.join('\u0001')){
-  other.push(`גיליונות: ${A.SheetNames.join(', ')} → ${B.SheetNames.join(', ')}`);return {declarable,other}}
+  other.push(`גיליונות: ${A.SheetNames.join(', ')} → ${B.SheetNames.join(', ')}`);return {declarable,other,moves,cells}}
  for(const sn of A.SheetNames){
   const wa=A.Sheets[sn],wb=B.Sheets[sn];
   const a=XLSX.utils.sheet_to_json(wa,{header:1,raw:true,defval:null}),b=XLSX.utils.sheet_to_json(wb,{header:1,raw:true,defval:null});
@@ -122,7 +128,15 @@ function cellDiffs(A,B,structure){
   const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
   const wid=w=>(w['!cols']||[]).map(c=>c&&c.wch).join(',');
   if(wid(wa)!==wid(wb))other.push(`${sn}: רוחבי עמודות`);
-  if(hi<0||hi!==hj){if(!same(a,b))other.push(`${sn}: אין שורת כותרת עם מק״ט — הגיליון השתנה`);continue}
+  /* CELLS: גיליון בלי שורת מק״ט בשני הצדדים ובאותו גודל — תא אחר תא, לפי כתובת */
+  if(hi<0&&hj<0&&a.length===b.length){   /* גם כשהערכים זהים — סוג תא שהשתנה נתפס */
+   for(let r=0;r<a.length;r++){const x=a[r]||[],y=b[r]||[];
+    for(let c=0;c<Math.max(x.length,y.length);c++){const u=x[c]===undefined?null:x[c],v=y[c]===undefined?null:y[c];
+     const ref=XLSX.utils.encode_cell({r,c}),ta=wa[ref]&&wa[ref].t,tb=wb[ref]&&wb[ref].t;
+     if(u===v){if(ta!==tb)other.push(`${sn}!${ref}: סוג התא ${ta} → ${tb} בלי שינוי בערך`);continue}
+     cells.push({sheet:sn,cell:ref,from:u,to:v})}}
+   continue}
+  if(hi<0||hi!==hj){if(!same(a,b))other.push(`${sn}: אין שורת כותרת עם מק״ט — הגיליון השתנה${hi<0&&hj<0?` (${a.length} שורות → ${b.length})`:''}`);continue}
   if(!same(a.slice(0,hi+1),b.slice(0,hj+1))){other.push(`${sn}: שורות הכותרת השתנו`);continue}
   if(a.length!==b.length){other.push(`${sn}: ${a.length-hi-1} שורות → ${b.length-hj-1}`);continue}
   const H=a[hi],pc=H.findIndex(c=>PN_RE.test(String(c==null?'':c)));
@@ -146,18 +160,21 @@ function cellDiffs(A,B,structure){
     if(pn==null||pn===''||field==null||field===''||dup.has(field)){
      other.push(`${sn}!${ref}: «${u}» → «${v}» — ${pn==null||pn===''?'שורה בלי מק״ט':'עמודה בלי שם ייחודי'}`);continue}
     declarable.push({sheet:sn,field:String(field),pn:String(pn),from:u,to:v})}}}
- return {declarable,other,moves}}
+ return {declarable,other,moves,cells}}
 const keyOf=d=>JSON.stringify([d.sheet,d.field,d.pn,d.from,d.to]);
 const moveKey=d=>JSON.stringify([d.sheet,d.pn,d.from,d.to]);
+const cellKey=d=>JSON.stringify([d.sheet,d.cell,d.from,d.to]);
+const CELL_RE=/^[A-Z]{1,3}[1-9][0-9]*$/;
 /* תקינות ההצהרה עצמה — לפני שמשווים אליה */
 function validateDecl(decl){
  const errs=[];
  if(!decl||typeof decl!=='object'||Array.isArray(decl))return ['הקובץ אינו אובייקט'];
- const extra=Object.keys(decl).filter(k=>!['base','changes','moves','note','structure'].includes(k));
+ const extra=Object.keys(decl).filter(k=>!['base','changes','moves','cells','note','structure'].includes(k));
  if(extra.length)errs.push('מפתחות לא מוכרים: '+extra.join(', '));
  if(!Array.isArray(decl.changes))return errs.concat('changes אינו מערך');
  if('moves' in decl&&!Array.isArray(decl.moves))return errs.concat('moves אינו מערך');
- const mv=decl.moves||[],any=decl.changes.length+mv.length+(decl.structure?1:0);
+ if('cells' in decl&&!Array.isArray(decl.cells))return errs.concat('cells אינו מערך');
+ const mv=decl.moves||[],cl=decl.cells||[],any=decl.changes.length+mv.length+cl.length+(decl.structure?1:0);
  if('structure' in decl){const S=decl.structure,isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
   if(!isObj(S))errs.push('structure חייב להיות אובייקט');
   else{
@@ -187,6 +204,17 @@ function validateDecl(decl){
   for(const k of ['from','to'])if(!Number.isInteger(d[k])||d[k]<1)errs.push(`תזוזה ${i+1}: ${k} חייב להיות מספר שורה שלם`);
   if(d.from===d.to)errs.push(`תזוזה ${i+1}: from = to — אין כאן תזוזה`);
   const k=JSON.stringify([d.sheet,d.pn]);if(seenM.has(k))errs.push(`תזוזה ${i+1}: אותו מק״ט פעמיים`);seenM.add(k)});
+ const seenC=new Set();
+ cl.forEach((d,i)=>{
+  const miss=['sheet','cell','from','to'].filter(k=>!(d&&k in d));
+  if(miss.length){errs.push(`תא ${i+1}: חסר ${miss.join(', ')}`);return}
+  const ex=Object.keys(d).filter(k=>!['sheet','cell','from','to'].includes(k));
+  if(ex.length)errs.push(`תא ${i+1}: מפתחות לא מוכרים ${ex.join(', ')}`);
+  if(typeof d.sheet!=='string'||!d.sheet.trim()||d.sheet.includes('*'))errs.push(`תא ${i+1}: sheet חייב להיות טקסט מדויק, בלי «*»`);
+  if(typeof d.cell!=='string'||!CELL_RE.test(d.cell))errs.push(`תא ${i+1}: cell חייב להיות כתובת תא מדויקת (למשל C12)`);
+  for(const k of ['from','to'])if(typeof d[k]==='string'&&d[k].includes('*'))errs.push(`תא ${i+1}: ${k} מכיל «*» — אין תבניות`);
+  if(JSON.stringify(d.from)===JSON.stringify(d.to))errs.push(`תא ${i+1}: from = to — אין כאן שינוי`);
+  const k=JSON.stringify([d.sheet,d.cell]);if(seenC.has(k))errs.push(`תא ${i+1}: אותו תא פעמיים`);seenC.add(k)});
  const seen=new Set();
  decl.changes.forEach((d,i)=>{
   const miss=['sheet','field','pn','from','to'].filter(k=>!(d&&k in d));
@@ -201,9 +229,9 @@ function validateDecl(decl){
 /* ההכרעה: ok, ורשימות של מה שנכשל */
 function checkDeclared(diffs,decl,baseSha){
  const errs=validateDecl(decl);
- const res={ok:false,errs,undeclared:[],unused:[],undeclaredMoves:[],unusedMoves:[],other:diffs.other.slice(),matched:0,movesMatched:0};
+ const res={ok:false,errs,undeclared:[],unused:[],undeclaredMoves:[],unusedMoves:[],undeclaredCells:[],unusedCells:[],other:diffs.other.slice(),matched:0,movesMatched:0,cellsMatched:0};
  if(errs.length)return res;
- if(decl.changes.length||(decl.moves||[]).length||decl.structure){
+ if(decl.changes.length||(decl.moves||[]).length||(decl.cells||[]).length||decl.structure){
   if(!baseSha)errs.push('ההצהרה קשורה ל-SHA, וההשוואה רצה מול קובץ בלי SHA — אי אפשר לאמת שזה הבסיס הנכון');
   else if(decl.base!==baseSha)errs.push(`ההצהרה שייכת לבסיס ${decl.base.slice(0,7)}, וההשוואה מול ${String(baseSha).slice(0,7)}. אם ה-PR שהצהיר כבר מוזג — אפס את tests/export-expected.json ל-{"base":null,"changes":[]}`)}
  if(errs.length)return res;
@@ -213,8 +241,12 @@ function checkDeclared(diffs,decl,baseSha){
  const wantM=new Map();for(const d of decl.moves||[])wantM.set(moveKey(d),d);
  for(const d of diffs.moves||[]){const k=moveKey(d);if(wantM.has(k)){wantM.delete(k);res.movesMatched++}else res.undeclaredMoves.push(d)}
  res.unusedMoves=[...wantM.values()];
- res.ok=!res.undeclared.length&&!res.unused.length&&!res.undeclaredMoves.length&&!res.unusedMoves.length&&!res.other.length;
+ const wantC=new Map();for(const d of decl.cells||[])wantC.set(cellKey(d),d);
+ for(const d of diffs.cells||[]){const k=cellKey(d);if(wantC.has(k)){wantC.delete(k);res.cellsMatched++}else res.undeclaredCells.push(d)}
+ res.unusedCells=[...wantC.values()];
+ res.ok=!res.undeclared.length&&!res.unused.length&&!res.undeclaredMoves.length&&!res.unusedMoves.length&&!res.undeclaredCells.length&&!res.unusedCells.length&&!res.other.length;
  return res}
 const fmt=d=>`${d.sheet} · ${d.field} · ${d.pn}: ${JSON.stringify(d.from)} → ${JSON.stringify(d.to)}`;
 const fmtMove=d=>`${d.sheet} · ${d.pn}: שורה ${d.from} → ${d.to}`;
-module.exports={cellDiffs,structDiffs,validateDecl,checkDeclared,keyOf,moveKey,fmt,fmtMove};
+const fmtCell=d=>`${d.sheet}!${d.cell}: ${JSON.stringify(d.from)} → ${JSON.stringify(d.to)}`;
+module.exports={cellDiffs,structDiffs,validateDecl,checkDeclared,keyOf,moveKey,cellKey,fmt,fmtMove,fmtCell};

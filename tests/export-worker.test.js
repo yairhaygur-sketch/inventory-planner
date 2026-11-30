@@ -14,7 +14,7 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
 const XLSX=require('xlsx');
 const SD=__dirname;
 const {resolveBase,short}=require('./lib/export-base.js');
-const {cellDiffs,validateDecl,checkDeclared,fmt:fmtDiff,fmtMove}=require('./lib/export-expected.js');
+const {cellDiffs,validateDecl,checkDeclared,fmt:fmtDiff,fmtMove,fmtCell}=require('./lib/export-expected.js');
 const out=[];let bad=0,skip=0;
 const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!==''?'  ['+x+']':''))};
 const TMP=fs.mkdtempSync(path.join(os.tmpdir(),'xw-'));
@@ -119,18 +119,19 @@ const SNAP=()=>{const F=['pn','cat','sev','sugSS','sugROP','ss','rop','orderQty'
     const decl=JSON.parse(fs.readFileSync(path.join(SD,'export-expected.json'),'utf8'));
     if(same){const de=validateDecl(decl);
      ok(`מחשב · ההשוואה בוצעה מול ${who} — זהה תא בתא, והקובץ ${sn<=sm?'אינו גדול יותר':'גדל'}`,
-      sn<=sm&&!decl.changes.length&&!(decl.moves||[]).length&&!decl.structure&&!de.length,(decl.changes.length||(decl.moves||[]).length)?`${kb} · אבל tests/export-expected.json מצהיר על ${decl.changes.length} שינויים ו-${(decl.moves||[]).length} תזוזות שלא קרו`:de.length?de.join(' · '):kb)}
+      sn<=sm&&!decl.changes.length&&!(decl.moves||[]).length&&!(decl.cells||[]).length&&!decl.structure&&!de.length,(decl.changes.length||(decl.moves||[]).length)?`${kb} · אבל tests/export-expected.json מצהיר על ${decl.changes.length} שינויים ו-${(decl.moves||[]).length} תזוזות שלא קרו`:de.length?de.join(' · '):kb)}
     /* XSTRUCT — מבנה מוצהר: ההשוואה עוברת למיפוי העמודות שבהצהרה */
     else{const r=checkDeclared(cellDiffs(XLSX.readFile(mainF,{cellDates:true}),XLSX.readFile(w1.f,{cellDates:true}),decl.structure),decl,base.sha||'');
      /* טיוטה להצהרה — בדיוק מה שזז, מחוץ לריפו. היא אינה היתר: מישהו צריך
         להעתיק אותה ל-tests/export-expected.json ולהסביר כל שורה ב-PR. */
      if(!r.ok&&!r.other.length&&base.sha){const cand=path.join(os.tmpdir(),`export-expected.candidate-${process.pid}.json`);
       {const cd=cellDiffs(XLSX.readFile(mainF,{cellDates:true}),XLSX.readFile(w1.f,{cellDates:true}),decl.structure);
-       fs.writeFileSync(cand,JSON.stringify(Object.assign({base:base.sha,changes:cd.declarable},cd.moves.length?{moves:cd.moves}:{},decl.structure?{structure:decl.structure}:{}),null,1))}
+       fs.writeFileSync(cand,JSON.stringify(Object.assign({base:base.sha,changes:cd.declarable},cd.moves.length?{moves:cd.moves}:{},(cd.cells||[]).length?{cells:cd.cells}:{},decl.structure?{structure:decl.structure}:{}),null,1))}
       out.push('INFO · טיוטת הצהרה לכל ההבדלים שנמצאו (לבדיקה ידנית, לא להעתקה עיוורת): '+cand)}
      const why=[...r.errs,...r.other.slice(0,3),...r.undeclared.slice(0,3).map(d=>'לא מוצהר: '+fmtDiff(d)),...r.unused.slice(0,3).map(d=>'מוצהר ולא קרה: '+fmtDiff(d)),
-       ...r.undeclaredMoves.slice(0,3).map(d=>'תזוזה לא מוצהרת: '+fmtMove(d)),...r.unusedMoves.slice(0,3).map(d=>'תזוזה מוצהרת שלא קרתה: '+fmtMove(d))];
-     ok(`מחשב · ההשוואה בוצעה מול ${who} — ${r.ok?`השתנו בדיוק ${r.matched} התאים המוצהרים${r.movesMatched?` ו-${r.movesMatched} התזוזות המוצהרות`:''}`:`תוכן שונה — ${(decl.changes.length||(decl.moves||[]).length)?'ההבדל אינו תואם את ההצהרה':'ואין הצהרה'}`}`,r.ok,
+       ...r.undeclaredMoves.slice(0,3).map(d=>'תזוזה לא מוצהרת: '+fmtMove(d)),...r.unusedMoves.slice(0,3).map(d=>'תזוזה מוצהרת שלא קרתה: '+fmtMove(d)),
+       ...r.undeclaredCells.slice(0,3).map(d=>'תא לא מוצהר: '+fmtCell(d)),...r.unusedCells.slice(0,3).map(d=>'תא מוצהר שלא קרה: '+fmtCell(d))];
+     ok(`מחשב · ההשוואה בוצעה מול ${who} — ${r.ok?`השתנו בדיוק ${r.matched} התאים המוצהרים${r.movesMatched?` ו-${r.movesMatched} התזוזות המוצהרות`:''}${r.cellsMatched?` ו-${r.cellsMatched} תאי הסיכום המוצהרים`:''}`:`תוכן שונה — ${(decl.changes.length||(decl.moves||[]).length||(decl.cells||[]).length)?'ההבדל אינו תואם את ההצהרה':'ואין הצהרה'}`}`,r.ok,
       r.ok?`${kb}`:`${firstDiff(mainF,w1.f)} · ${kb} · `+`${r.errs.length} שגיאות הצהרה · ${r.other.length} שינויים שאי אפשר להצהיר · ${r.undeclared.length} לא מוצהרים · ${r.unused.length} מוצהרים שלא קרו · ${r.undeclaredMoves.length} תזוזות לא מוצהרות · ${r.unusedMoves.length} תזוזות שלא קרו — ${why.join(' | ')}`)}}}
   /* 4 — תמונת מצב: סינון ומעבר מסך באמצע הייצוא לא משנים את הקובץ */
   const w2=await exp(p,'snapshot',async()=>{

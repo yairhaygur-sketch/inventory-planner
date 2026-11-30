@@ -224,8 +224,12 @@ async function open(b,file,W,H){
   ok('VFULL=10 · קבוצות: קיפול הקבוצה האחרונה מוריד בדיוק את שורותיה, ופתיחה מחזירה',
     G.length>0&&G.every(g=>!g.miss&&g.n1===g.n0-g.inG&&g.shown&&g.dom&&g.open&&g.n2===g.n0),
     G.map(g=>g.miss?`${g.m}: לא נמצאה שורת הקבוצה`:`${g.m} ${g.n0}→${g.n1}→${g.n2}`).join(' · '));
+  /* TRANSFER_OUT_FREE (29.11): בדוח ההדגמה רשימת «החודש» התקצרה (27 שורות, כמעט בגובה החלון של 1440×900),
+     והשורה הראשונה כבר לא יוצאת מהחלון בגלילה. לכן לבדיקה הזו בלבד גובה הרשימה מוגבל ל-300px — אותה רשימה,
+     אותן תיבות SAP — ומשוחזר בסוף. */
   const S=await p.evaluate(async()=>{SAPSEL.clear();setMode('month');await __raf();const s=VL.tbl;
    if(s.ents.length<=VFULL)return {skip:true};
+   const h0=s.box.style.maxHeight;s.box.style.maxHeight='300px';s.box.dispatchEvent(new Event('scroll'));await __raf();
    s.box.scrollTop=0;await __raf();const b0=s.tb.querySelector('.sapsel');if(!b0)return {none:true};const pn=b0.dataset.pn;
    b0.checked=true;b0.dispatchEvent(new Event('change'));
    s.box.scrollTop=s.box.scrollHeight;await __raf();await __raf();const gone=!s.tb.querySelector(`.sapsel[data-pn="${CSS.escape(pn)}"]`);
@@ -242,7 +246,7 @@ async function open(b,file,W,H){
    const far=[...s.tb.querySelectorAll('.sapsel')],farAll=far.length>0&&far.every(x=>x.checked);
    const fb=far[far.length-1];fb.checked=false;fb.dispatchEvent(new Event('change'));await __raf();
    const ind2=all.indeterminate,bar=document.getElementById('sapbarN').textContent,back=!document.getElementById('sapbarAll').hidden;
-   SAPSEL.clear();sapBarSync();return {gone,kept,vis:vis.length,onlyVis,N,btn,n1,allF,farAll,ind2,bar,back}});
+   SAPSEL.clear();sapBarSync();s.box.style.maxHeight=h0;s.box.scrollTop=0;await __raf();return {tall:s.box.scrollHeight,gone,kept,vis:vis.length,onlyVis,N,btn,n1,allF,farAll,ind2,bar,back}});
   if(S.skip||S.none)ok('VFULL=10 · בחירת SAP — אין בתכנון תיבות לבדוק',true,JSON.stringify(S));
   else{
    ok('VFULL=10 · SAP: תיבה שסומנה נשארת מסומנת אחרי שהשורה יצאה מהחלון וחזרה',S.gone&&S.kept);

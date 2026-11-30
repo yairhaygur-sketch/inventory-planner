@@ -138,6 +138,25 @@ const XR=(B,S,changes,base,sha)=>checkDeclared(cellDiffs(XOLD(),B,S),XD(S,change
 /* בלי structure — ההשוואה הרגילה, ושינוי מבנה אינו ניתן להצהרה בכלל (כמו קודם) */
 {const r=checkDeclared(cellDiffs(XOLD(),XNEW()),decl([]),SHA);ok('XSTRUCT · בלי structure — שינוי מבנה נכשל כמו קודם',!r.ok&&r.other.length>0)}
 
+/* --- CELLS (29.11): תא בגיליון בלי שורת מק״ט — מוצהר לפי כתובת, בדיוק --- */
+const SUMB=(v,mut)=>{const wb=book();const a=[['סיכום הדוח'],['שווי עודף','',v],['פריטים','',3]];if(mut)mut(a);
+ const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=[{wch:10},{wch:4},{wch:10}];XLSX.utils.book_append_sheet(wb,ws,'סיכום');return wb};
+const cdecl=(cells,changes=[],base)=>({base:(cells.length||changes.length)?(base||SHA):null,changes,cells});
+const cel=o=>Object.assign({sheet:'סיכום',cell:'C2',from:1561,to:1555},o);
+{const d=D(SUMB(1561),SUMB(1555));ok('CELLS · סכום ב«סיכום» השתנה → תא אחד ניתן להצהרה, שום דבר אחר',d.cells.length===1&&d.cells[0].cell==='C2'&&!d.other.length&&!d.declarable.length,JSON.stringify(d.cells))}
+{const r=checkDeclared(D(SUMB(1561),SUMB(1555)),cdecl([cel()]),SHA);ok('CELLS · התא מוצהר בדיוק → עובר',r.ok&&r.cellsMatched===1)}
+{const r=checkDeclared(D(SUMB(1561),SUMB(1555)),decl([]),SHA);ok('CELLS · לא מוצהר → נכשל',!r.ok&&r.undeclaredCells.length===1)}
+{const r=checkDeclared(D(SUMB(1561),SUMB(1561)),cdecl([cel()]),SHA);ok('CELLS · מוצהר ולא קרה → נכשל',!r.ok&&r.unusedCells.length===1)}
+{const r=checkDeclared(D(SUMB(1561),SUMB(1555)),cdecl([cel({to:1554})]),SHA);ok('CELLS · ערך חדש אחר → נכשל (לא מוצהר + מוצהר שלא קרה)',!r.ok&&r.undeclaredCells.length===1&&r.unusedCells.length===1)}
+{const r=checkDeclared(D(SUMB(1561),SUMB(1555)),cdecl([cel({to:'1555'})]),SHA);ok('CELLS · אותו ערך בסוג אחר ("1555") → נכשל',!r.ok)}
+{const r=checkDeclared(D(SUMB(1561),SUMB(1555)),cdecl([cel({cell:'C*'})]),SHA);ok('CELLS · כתובת עם «*» → נדחה',!r.ok&&r.errs.some(e=>/כתובת תא/.test(e)))}
+{const r=checkDeclared(D(SUMB(1561),SUMB(1555)),{base:null,changes:[],cells:[cel()]},SHA);ok('CELLS · בלי base → נדחה',!r.ok&&r.errs.some(e=>/40/.test(e)))}
+{const r=checkDeclared(D(SUMB(1561),SUMB(1555)),cdecl([cel()],[],SHA2),SHA);ok('CELLS · לבסיס אחר → נכשל, עם הוראה לאפס',!r.ok&&r.errs.some(e=>/אפס/.test(e)))}
+{const r=checkDeclared(D(SUMB(1561),SUMB(1555)),cdecl([cel(),cel()]),SHA);ok('CELLS · אותו תא פעמיים → נדחה',!r.ok&&r.errs.some(e=>/פעמיים/.test(e)))}
+{const d=D(SUMB(1561),SUMB(1561,a=>a.push(['שורה חדשה'])));ok('CELLS · שורה נוספה בגיליון בלי מק״ט → אינו ניתן להצהרה',!d.cells.length&&d.other.some(e=>/סיכום: אין שורת כותרת/.test(e)),d.other.join(' | '))}
+{const A2=SUMB(1561),B2=SUMB(1561);B2.Sheets['סיכום']['!cols']=[{wch:20},{wch:4},{wch:10}];const d=D(A2,B2);ok('CELLS · רוחב עמודה בגיליון בלי מק״ט → אינו ניתן להצהרה',d.other.some(e=>/רוחבי עמודות/.test(e)))}
+{const A2=SUMB(1561),B2=SUMB(1561);B2.Sheets['סיכום']['C2'].t='s';B2.Sheets['סיכום']['C2'].v=1561;const d=D(A2,B2);ok('CELLS · סוג תא בלי שינוי ערך → אינו ניתן להצהרה',d.other.some(e=>/סוג התא/.test(e))&&!d.cells.length)}
+
 /* --- הקובץ שבריפו --- */
 const repo=require('./export-expected.json');
 ok('tests/export-expected.json תקין',!validateDecl(repo).length,validateDecl(repo).join(' · ')||`${repo.changes.length} שינויים מוצהרים`);
