@@ -1564,7 +1564,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
      if(i<0)return false;
      const tr=document.querySelector('#tbl tbody tr[data-i]');
      const cell=(tr.children[i].textContent||'').trim();
-     const r=ALL.find(x=>x.pn===tr.children[1].textContent.replace(/העתק|✓ טופל/g,'').trim());
+     const r=ALL.find(x=>x.pn===tr.children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim());
      if(!r)return false;
      return r.transferKnown?cell===String(r.transfer||0)||cell==='—':/לא ידוע/.test(cell)}));
  await p.click('#colspick input[data-ck="pn"]');await p.waitForTimeout(400);
@@ -1680,7 +1680,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
      vals:[...document.querySelectorAll('#tbl tbody tr[data-i]')].slice(0,8)
        .map(tr=>+(tr.children[ci].textContent.replace(/[^\d]/g,'')||0)),
      order:[...document.querySelectorAll('#tbl tbody tr[data-i]')].slice(0,6)
-       .map(tr=>tr.children[1].textContent.replace(/העתק|✓ טופל/g,'').trim()).join(',')}});
+       .map(tr=>tr.children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim()).join(',')}});
  const hitSort=()=>p.evaluate(()=>{const th=[...document.querySelectorAll('#tbl thead th.wsrt')]
    .find(t=>/דרישת לקוח/.test(t.textContent));if(th)th.querySelector('.thc').click()});
  const w0=await wsnap();
@@ -2101,7 +2101,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
  const vx=await p.evaluate(()=>{const v=viewExportRows();
    const th=[...document.querySelectorAll('#tbl thead th')].map(t=>t.textContent.trim()).slice(1);
    const screen=[...document.querySelectorAll('#tbl tbody tr[data-i]')].slice(0,5)
-     .map(tr=>tr.children[1].textContent.replace(/העתק|✓ טופל/g,'').trim());
+     .map(tr=>tr.children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim());
    return {head:v.aoa[0],n:v.n,th,first:v.aoa.slice(1,6).map(r=>r[0]),screen,
      rows:currentRows().length}});
  ok('גיליון «התצוגה» נושא בדיוק את העמודות הגלויות',
@@ -2117,14 +2117,14 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
  await hitSort();await p.waitForTimeout(500);
  const st0=await p.evaluate(()=>({top:Math.round(document.querySelector('#w_queue .rows').scrollTop),
    col:WSORT.col,dir:WSORT.dir,
-   first:(document.querySelector('#tbl tbody tr[data-i]')||{}).children[1].textContent.replace(/העתק|✓ טופל/g,'').trim()}));
+   first:(document.querySelector('#tbl tbody tr[data-i]')||{}).children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim()}));
  await p.evaluate(()=>{const rows=[...document.querySelectorAll('#tbl tbody tr[data-i]')];
    rows[Math.min(6,rows.length-1)].click()});
  await p.waitForTimeout(500);
  await p.evaluate(()=>closeDetail());await p.waitForTimeout(400);
  const st1=await p.evaluate(()=>({top:Math.round(document.querySelector('#w_queue .rows').scrollTop),
    col:WSORT.col,dir:WSORT.dir,
-   first:(document.querySelector('#tbl tbody tr[data-i]')||{}).children[1].textContent.replace(/העתק|✓ טופל/g,'').trim()}));
+   first:(document.querySelector('#tbl tbody tr[data-i]')||{}).children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim()}));
  ok('פתיחת פריט וסגירתו משאירות את הגלילה, המיון והשורה הראשונה',
    st1.top===st0.top&&st1.col===st0.col&&st1.dir===st0.dir&&st1.first===st0.first,
    `גלילה ${st0.top}→${st1.top} · מיון ${st0.col}/${st0.dir}→${st1.col}/${st1.dir}`);
@@ -2144,7 +2144,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
    const th=[...document.querySelectorAll('#tbl thead th')].map(t=>t.textContent.trim());
    const i=th.findIndex(t=>/מצב טיפול/.test(t));
    const tr=document.querySelector('#tbl tbody tr[data-i]');
-   const pn=tr?tr.children[1].textContent.replace(/העתק|✓ טופל/g,'').trim():null;
+   const pn=tr?tr.children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim():null;
    const r=ALL.find(x=>x.pn===pn);
    return {i,pn,txt:i>=0&&tr?tr.children[i].textContent.trim():null,
      cls:i>=0&&tr?(tr.children[i].querySelector('.wchip')||{className:''}).className:'',
@@ -2233,7 +2233,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
    pos:(document.querySelector('#detail .opos')||{}).textContent,
    open:document.body.classList.contains('dopen'),
    selPn:(()=>{const t=document.querySelector('#tbl tbody tr.sel');
-     return t?t.children[1].textContent.replace('העתק','').replace('✓ טופל','').trim():null})()}));
+     return t?t.children[1].textContent.replace('העתק','').replace('✓ טופל','').replace('סמן כטופל','').trim():null})()}));
  ok('בפריט הראשון אין «הקודם» לאן ללחוץ',nav1.prevOff===true,String(nav1.prevOff));
  ok('«הבא» מעביר לפריט אחר בלי לסגור את הכרטיס',
    nav2.pn!==nav1.pn&&nav2.open,`${nav1.pn} → ${nav2.pn}`);

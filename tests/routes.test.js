@@ -568,7 +568,7 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
   ok('UX4 · הסינון אינו נשאר אחרי מעבר מסך',rn.rows===rn.nav&&!rn.chip,JSON.stringify(rn));
   await p.click('#tabs .tab[data-m="home"]');await p.waitForTimeout(600);
   const pn=await p.evaluate(()=>{const tr=document.querySelector('#tbl tbody tr[data-i]');
-    if(!tr)return null;const t=tr.children[1].textContent.replace(/העתק|✓ טופל/g,'').trim();
+    if(!tr)return null;const t=tr.children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim();
     tr.click();return t});
   await p.waitForTimeout(500);
   ok('לחיצה על שורה פותחת את כרטיס הפריט שלה',
