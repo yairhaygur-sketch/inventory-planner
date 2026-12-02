@@ -75,8 +75,9 @@ const load=async p=>{await p.setInputFiles('#f',SD+'/zmrp-demo.xlsx');await p.wa
   ok(`${W} · לכל פעולה שם מלא לפי מה שהיא עושה`,act.st.every(x=>x.ok),
     act.st.map(x=>`${x.lbl||x.id}(${x.why})`).join(' · '));
   ok(`${W} · הסרגל אינו נחתך`,!act.clipped);
-  ok(`${W} · «עזרה» הוא תפריט עם שתי כניסות`,
-    /עזרה/.test(act.help)&&act.helpItems.join(',')==='tour,xp',act.helpItems.join(','));
+  /* RECRIT (2.12, אושר): נוספה כניסה שלישית — «קיצורי מקלדת» (keys) */
+  ok(`${W} · «עזרה» הוא תפריט עם שלוש כניסות`,
+    /עזרה/.test(act.help)&&act.helpItems.join(',')==='tour,xp,keys',act.helpItems.join(','));
 
   /* ---------- ג · הסברי הניווט ---------- */
   const nav=await p.evaluate(()=>{
@@ -346,7 +347,8 @@ const load=async p=>{await p.setInputFiles('#f',SD+'/zmrp-demo.xlsx');await p.wa
   const kind=await p.evaluate(()=>[...document.querySelectorAll('#helpMenu .mi[data-help]')]
     .map(e=>e.tagName+':'+(e.getAttribute('role')||'')));
   ok('פריטי העזרה הם כפתורים עם role=menuitem',
-    kind.length===2&&kind.every(x=>x==='BUTTON:menuitem'),kind.join(' · '));
+    /* RECRIT: 3 — נוסף «קיצורי מקלדת» */
+    kind.length===3&&kind.every(x=>x==='BUTTON:menuitem'),kind.join(' · '));
   /* D1: הקבצים וההגדרות עברו לאותו תפריט — וגם הם פקדים אמיתיים.
      9 ולא 8: נוסף «תכנון מלאי — 4 נושאים» (?topics) תחת «תצוגות» —
      המעתד פתח את הכלי המלא ולא מצא דרך לתצוגה. גם הוא כפתור. */
@@ -354,7 +356,8 @@ const load=async p=>{await p.setInputFiles('#f',SD+'/zmrp-demo.xlsx');await p.wa
     .map(e=>e.tagName));
   ok('כל פריט בתפריט «⋯» הוא כפתור עם role=menuitem',
     /* UX2: פעולות הקובץ (4) עברו לכותרת המסך — נשארו 5, וכולם כפתורים */
-    kAll.length===5&&kAll.every(x=>x==='BUTTON'),kAll.join(' · '));
+    /* RECRIT (2.12): 6 — נוסף «קיצורי מקלדת» תחת «עזרה», גם הוא כפתור */
+    kAll.length===6&&kAll.every(x=>x==='BUTTON'),kAll.join(' · '));
   await p.evaluate(()=>document.getElementById('helpBtn').focus());
   await p.keyboard.press('Enter');await p.waitForTimeout(200);
   const k1=await p.evaluate(()=>({open:document.getElementById('helpMenu').classList.contains('open'),

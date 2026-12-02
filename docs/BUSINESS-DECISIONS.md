@@ -1361,6 +1361,9 @@ BZ is the single financial source of truth.
       the chip and the marks have tooltips.
   - **Tests:** a new recrit.test.js (18 checks). One check in open7.test.js
     («חוסרים — no area colour») now checks that חוסרים has its own colour,
-    different from the four. That decision changed here.
+    different from the four. That decision changed here. onboarding.test.js
+    pinned the «⋯» menu at 2 help items and 5 menu items; with «קיצורי
+    מקלדת» they are 3 and 6 (every item is still a button with
+    role=menuitem).
   - **Unchanged:** every calculation, classification, count, list and export
     (business-guard on the real report: 0 differences).
