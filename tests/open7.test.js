@@ -4,7 +4,7 @@
    · #1 «סיווג» שזהה לכותרת הקבוצה — תא ריק לעין (נשאר לקורא מסך); עמודה שכולה זהה לקבוצות — מתכווצת.
    · #2 הסינון: שורה אחת; תשעת המסננים מאחורי «עוד סינונים», שאומר כמה פעילים.
    · #3 כרטיס פתוח: הטבלה מוותרת על עמודות משניות, והשווי והפעולה נשארים גלויים.
-   · #4 הכותרת לא נחתכת אחרי המונה: המשפט כולו או כלום.
+   · #4 הכותרת לא נחתכת אחרי המונה: בשורה המונה בלבד, המשפט ב-title.
    · #5 «בקרת יישום» ריק — משפט שאומר מה יופיע ומתי.
    · #6 השם בסרגל הוא הגדרה; ריק — לא מוצג כלום.
    · #7 מצב כהה — כפתור בסרגל העליון.
@@ -27,8 +27,8 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
   for(const m of ['home','line','month','cap','catalog','today']){setMode(m);
    const w=document.querySelector('#w_queue>.wbody'),lt=document.getElementById('lt'),rows=document.querySelector('#w_queue .rows');
    const sel=document.querySelector('.rail .tabs .tab.navtab.sel');
-   o[m]={area:document.body.dataset.area||'',band:getComputedStyle(w).boxShadow,dot:getComputedStyle(lt,'::before').backgroundColor,
-    line:getComputedStyle(rows).borderTopWidth,rail:sel?getComputedStyle(sel).boxShadow:'',
+   o[m]={area:document.body.dataset.area||'',band:getComputedStyle(w).boxShadow,dot:getComputedStyle(document.querySelector('#w_queue .qpanel>.phd'),'::before').backgroundColor,
+    line:/inset/.test(getComputedStyle(document.querySelector('#tbl thead tr:first-child>th')).boxShadow)?'2px':'0',rail:sel?getComputedStyle(sel).boxShadow:'',
     v:getComputedStyle(document.body).getPropertyValue('--area').trim()}}
   return o});
  const four=['home','line','month','cap'];
@@ -95,14 +95,11 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  ok('#3 עמודות ובורר וייצוא לא זזים, וסגירת הכרטיס מחזירה את המשניות',K.cols&&K.exp&&K.back,JSON.stringify(K));
 
  /* ---- #4 כותרת ---- */
- const T=await p.evaluate(async()=>{setMode('month');await new Promise(r=>setTimeout(r,200));
-  const lc=document.getElementById('lc'),s=lc.querySelector('.lcs');
-  return {txt:lc.textContent,title:lc.title,short:lc.classList.contains('lcshort'),
-   sVis:s?getComputedStyle(s).display!=='none':null,cut:lc.scrollWidth>lc.clientWidth+1,n:lc.querySelector('.lcn').textContent}});
- ok('#4 הכותרת: המונה שלם, והמשפט כולו או כלום (לא «(27)…»)',/^\(\d+\)$/.test(T.n)&&!T.cut&&(T.short?T.sVis===false:true)&&/לעדכון/.test(T.title),JSON.stringify(T));
- await p.setViewportSize({width:1920,height:900});await p.waitForTimeout(400);
- const T2=await p.evaluate(()=>{const lc=document.getElementById('lc');return {short:lc.classList.contains('lcshort'),cut:lc.scrollWidth>lc.clientWidth+1}});
- ok('#4 ב-1920 — המשפט חוזר כשיש מקום',!T2.short&&!T2.cut,JSON.stringify(T2));
+ for(const W of [1366,1920]){await p.setViewportSize({width:W,height:W>1500?900:768});await p.waitForTimeout(350);
+  const T=await p.evaluate(async()=>{setMode('month');await new Promise(r=>setTimeout(r,200));
+   const lc=document.getElementById('lc'),s=lc.querySelector('.lcs');
+   return {title:lc.title,sVis:s?getComputedStyle(s).display!=='none':null,cut:lc.scrollWidth>lc.clientWidth+1,n:lc.querySelector('.lcn').textContent,txt:lc.textContent}});
+  ok(`#4 ${W}: המונה שלם ולא «(27)…»; המשפט ב-title ובטקסט, לא חתוך בשורה`,/^\(\d+\)$/.test(T.n)&&!T.cut&&T.sVis===false&&/לעדכון/.test(T.title)&&/לעדכון/.test(T.txt),JSON.stringify(T))}
  await p.setViewportSize({width:1366,height:768});await p.waitForTimeout(300);
 
  /* ---- #5 בקרת יישום ---- */

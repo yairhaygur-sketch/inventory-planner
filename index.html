@@ -1916,10 +1916,11 @@ td.pnc{padding:5px 14px;font-size:13px}
 /* UX3 — תיקון ל-UX2: שם המסך עצמו התקצר («רכש…»). רק הסכומים (#lc) מתקצרים. */
 #w_queue .phd>span:first-child>.title{flex:0 0 auto}
 #w_queue .phd>span:first-child>#lc{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;contain:inline-size}
-/* OPEN7 #4: בלי «…» אחרי המונה — המשפט כולו או כלום */
+/* OPEN7 #4: נמדד — contain:inline-size (UX3) נתן ל-#lc רק את רוחב המונה, ולכן המשפט שאחריו
+   נחתך בכל רוחב («(27)…») ומעולם לא נקרא. בשורה — המונה בלבד; המשפט המלא ב-title ובשורת
+   הסיכום. כך אין «…» ואין מדידה שמתחרה בפריסת הכותרת. */
 #w_queue .phd>span:first-child>#lc{text-overflow:clip}
-#lc.lcshort .lcs{display:none}
-#w_queue .phd>span:first-child>#lc:not(.lcshort):has(.lcs){contain:none;flex-shrink:0}
+#lc .lcs{display:none}
 
 /* סימון קבוצתי */
 .bulkwrap{position:relative;margin-inline-start:auto}
@@ -3801,10 +3802,11 @@ body[data-area="month"]{--area:var(--area-month);--arail:var(--arail-month)}
 body[data-area="cap"]{--area:var(--area-cap);--arail:var(--arail-cap)}
 body[data-area] #w_queue>.wbody{box-shadow:inset 0 4px 0 var(--area)}
 /* סימון לפני שם המסך — מחוץ לזרימה, כדי שלא יגזול רוחב משורת כותרת צפופה (נמדד: 9px גלישה ב«רכש» ב-1440) */
-body[data-area] #w_queue .phd #lt{position:relative}
-body[data-area] #w_queue .phd #lt::before{content:"";position:absolute;inset-inline-start:-9px;top:12%;bottom:12%;width:4px;border-radius:2px;
- background:var(--area)}
-body[data-area] #w_queue .rows{border-block-start:2px solid var(--area)}
+body[data-area] #w_queue .qpanel>.phd{position:relative}
+body[data-area] #w_queue .qpanel>.phd::before{content:"";position:absolute;inset-inline-start:-8px;top:12px;height:20px;width:4px;border-radius:2px;
+ background:var(--area);pointer-events:none}
+/* הקו בראש הטבלה — על הכותרת הנעוצה, בלי גבול שמזיז את אזור הגלילה (נמדד: 2px שבירת כיסוי בקפיצה לאמצע) */
+body[data-area] #tbl thead tr:first-child>th:not(.dropto){box-shadow:inset 0 2px 0 var(--area)}
 body[data-area] .rail .tabs .tab.navtab.sel{box-shadow:inset -3px 0 0 var(--arail)}
 body[data-area] .rail .tabs .tab.navtab.sel .nico{color:var(--arail)}
 body[data-area] .railsub2.sel::before{background:var(--arail)}
@@ -7297,16 +7299,7 @@ function wireDrag(){
    המשפט לשורה עוטפת, והשורה חוזרת לגובהה כשסוגרים. */
 /* DESIGN-A (21.11): משפט קצר ומלא בשורה, וההסבר המלא בבועית. שורה שנחתכה באמצע
    מילה («כל שורה עונה על ארבע: כמה ח…») אינה אומרת דבר; full הוא אופציונלי. */
-/* contain:inline-size (UX3) גרם ל-#lc לקבל רק את רוחב המונה, ולכן המשפט נחתך תמיד. עכשיו המשפט
-   מקבל את רוחבו הטבעי, ואם שורת הכותרת גולשת בגללו — הוא יורד כולו. נמדד לפני ציור (rAF). */
-function lcFitNow(){const lc=document.getElementById('lc');if(!lc||!lc.querySelector('.lcs'))return;
- const phd=lc.closest('.phd');if(!phd)return;
- lc.classList.add('lcshort');const h0=phd.getBoundingClientRect().height;
- lc.classList.remove('lcshort');
- const over=lc.scrollWidth-lc.clientWidth>1||phd.scrollWidth-phd.clientWidth>1||phd.getBoundingClientRect().height>h0+2;
- lc.classList.toggle('lcshort',over)}
-function lcFit(){requestAnimationFrame(lcFitNow);clearTimeout(lcFit.t2);lcFit.t2=setTimeout(lcFitNow,250)}
-addEventListener('resize',()=>{clearTimeout(lcFit.t);lcFit.t=setTimeout(lcFit,120)});
+
 function setPhdSub(t,full){const e=document.getElementById('phdSub');if(!e)return;
  const f=full||t;
  e.textContent=t;e.title=f;
@@ -7397,7 +7390,7 @@ function updatePush(){const b=document.body;
  const measure=(min)=>{const fits=!!rows&&!!tbl&&tbl.getBoundingClientRect().width<=rows.clientWidth+1;
   const pushed=descCellW();return fits&&pushed!=null&&pushed>=(min||PUSH_DESC_MIN)};
  cardColsSet([]);vrefit(tbl);
- let ok=measure();
+ let ok=measure(),slimTried=false;
  /* OPEN7 #3 — ויתור על עמודות משניות, אחת־אחת מהסוף, עד שהדחיפה נכנסת */
  if(!ok&&colReg()){const vc=visCols(),hid=[];
   for(let i=vc.length-1;i>=0&&!ok;i--){if(CARD_KEEP.has(vc[i]))continue;
@@ -7405,13 +7398,21 @@ function updatePush(){const b=document.body;
   /* כשכל המשניות ירדו, תיאור קצר (≥90px, המלא ב-title) עדיף על כרטיס שמכסה את השווי והפעולה
      (נמדד ב-1366: 107px לתיאור, וכל העיקריות גלויות) */
   if(!ok)ok=measure(PUSH_DESC_SLIM);
-  if(!ok)cardColsSet([])}
+  /* ותנאי שלישי למצב המצומצם: שורת הכותרת נשארת בשורה אחת. נמדד ב«חוסרים» ב-1512 — 768px
+     לכותרת, והיא נשברה לשתי שורות (83px). אז עדיף לכסות, כמו קודם. */
+  if(ok&&b.classList.contains('cardslim')){const phd=document.querySelector('#w_queue .qpanel>.phd');
+   if(typeof fitDoors==='function')fitDoors();
+   if(phd&&(phd.classList.contains('wrap2')||phd.getBoundingClientRect().height>60||phd.scrollWidth>phd.clientWidth+1))ok=false}
+  if(!ok){cardColsSet([]);slimTried=true}}
  b.classList.toggle('push',ok);
  void b.offsetWidth;b.classList.remove('probing');
  vrefit(document.getElementById('tbl'));
+ if(slimTried&&typeof fitDoors==='function')fitDoors();
  return ok!==had}
 function openDetail(){if(!LAYOUT.hidden.includes('detail')){document.body.classList.add('dopen');updatePush()}}
-function closeDetail(){document.body.classList.remove('dopen','push');cardColsSet([]);
+function closeDetail(){const wasPush=document.body.classList.contains('push');document.body.classList.remove('dopen','push');cardColsSet([]);
+ /* OPEN7 #3: הרוחבות ננעלו במצב הדחוף/המצומצם — בסגירה הם מותאמים מחדש לרוחב המלא */
+ if(wasPush){const t=document.getElementById('tbl');if(t)vrefit(t)}
  document.querySelectorAll('#tbl tbody tr.sel').forEach(x=>x.classList.remove('sel'));
  if(VL.tbl)VL.tbl.sel=-1}
 addEventListener('resize',()=>{clearTimeout(window._pushT);
@@ -11679,8 +11680,10 @@ function colHideCss(keys,pre){const p=pre||'';
  const ns=keys.map(k=>ths.findIndex(h=>h.dataset.ck===k)+1).filter(n=>n>0);
  if(!ns.length)return '';
  return ns.map(n=>`${p}#tbl colgroup>col:nth-child(${n})`).join(',')+'{width:0!important}'
-  +ns.map(n=>`${p}#tbl tr>:nth-child(${n})`).join(',')+'{width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-color:transparent!important;overflow:hidden!important;font-size:0!important;line-height:0!important}'
-  +ns.map(n=>`${p}#tbl tr>:nth-child(${n}) *`).join(',')+'{visibility:hidden!important}'}
+  +ns.map(n=>`${p}#tbl tr>:nth-child(${n})`).join(',')+'{width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border:0!important;overflow:hidden!important;font-size:0!important;line-height:0!important}'
+  +ns.map(n=>`${p}#tbl tr>:nth-child(${n}) *`).join(',')+'{display:none!important}'
+  /* ידית שינוי הרוחב של העמודה הגלויה האחרונה בולטת 3px מעבר לקצה כשכל מה שאחריה מכווץ */
+  +(()=>{let last=ths.length;while(last>0&&ns.includes(last))last--;return last<ths.length&&last>0?`${p}#tbl thead th:nth-child(${last}) .colrz{display:none}`:''})()}
 function catHideSync(groups){let css='';
  if(groups&&colReg()){const vc=visCols(),i=vc.findIndex(k=>k==='cat'||k==='cCat');
   const ne=groups.filter(l=>l.length);
@@ -12035,8 +12038,8 @@ function render(){LAST_VIEW=null;catHideSync(null);sapBtnSync();capAllSync(null)
   /* UX4 — מסונן: שורת המצב מתארת את כל התחום, ולכן אינה מוצגת ליד מונה של חלק ממנו */
   {const lc=document.getElementById('lc'),cnt='('+rows.length.toLocaleString('he-IL')+')';
    /* OPEN7 #4 (2.12): «(27)…» — המשפט נחתך מיד אחרי המונה. עכשיו המונה והמשפט שני חלקים:
-      אם המשפט לא נכנס במלואו, הוא יורד כולו (נשאר ב-title), ולא נחתך באמצע מילה. */
-   lc.innerHTML='<span class="lcn">'+cnt+'</span>'+(st?'<span class="lcs"> · '+esc(st)+'</span>':'');lcFit();
+      בשורה רק המונה; המשפט נשאר ב-textContent וב-title (ראה ה-CSS). */
+   lc.innerHTML='<span class="lcn">'+cnt+'</span>'+(st?'<span class="lcs"> · '+esc(st)+'</span>':'');
    /* UX4 — המשפט שאחרי המונה מתקצר, המונה עצמו לעולם לא (ב-1440, עם תווית «מסונן», הוא ירד ל-0px) */
    lc.style.minWidth=(cnt.length+0.5)+'ch';
    /* UX2 — כשהשורה צרה, הסכומים שאחרי המונה מתקצרים ב«…»; המשפט המלא ב-title */

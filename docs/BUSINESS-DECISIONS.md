@@ -1298,17 +1298,23 @@ BZ is the single financial source of truth.
   - **#3 Open card:** before falling back to covering the table, the table
     gives up secondary columns one by one from the end and is measured again.
     מק״ט, תיאור, quantity, value, action and «מה לתקן» always stay. When the
-    card closes, everything returns. If it still does not fit, it covers as
-    before (at 1366: חריגים, רכש and the catalogue now push; at 1440 also
-    פרמטרים; at 1920 also עודף).
-  - **#4 Title cut after the count («(27)…»):** the count and the sentence are
-    two parts; if the sentence does not fit, it drops entirely (it stays in the
-    tooltip and the summary line) instead of being cut mid-word.
+    card closes, everything returns. The slim mode is used only if the
+    description stays ≥90px and the screen header stays on one line; otherwise
+    it covers as before (at 1366: חריגים, רכש and the catalogue now push; at
+    1440 also פרמטרים; at 1920 also עודף). One old test (bug 18: «at 1512 the
+    card covers») now accepts either covering without shrinking or the slim
+    push with value and action visible — the approved decision.
+  - **#4 Title cut after the count («(27)…»):** measured — the sentence after
+    the count was clipped at every width (UX3's `contain:inline-size` gave it
+    only the count's width), so it was never readable. The row now shows the
+    count only; the sentence stays in the tooltip and the summary line.
   - **#5 Empty «בקרת יישום»:** a sentence says what will appear here and when
     (after uploading a «עדכון ל-SAP» file and loading the next ZMRP report).
   - **#6 «מתכנן א׳» in the top bar:** it was the most common planner in the
     report. It is now a setting in «⋯ עזרה ועוד» («השם בסרגל העליון»); empty
     by default, and empty shows nothing.
+  - **Table line:** drawn on the sticky header, not as a border on the scroll
+    box (a 2px border broke the scroll-cover check in virtual.test).
   - **#7 Dark mode:** a small moon/sun button in the top bar; the menu item
     stays.
   - **Unchanged:** every calculation, classification, count, list and export
