@@ -1256,3 +1256,22 @@ BZ is the single financial source of truth.
     the screen. A view filter only: the rail count and every classification
     are unchanged. On the first upload there is no «previous», so no row.
 
+- **2026-12-02 · A new home screen: «ככה נראה היום» (HOME_DOORS, approved
+  2.12 — direction «four doors», step 1 of a gradual move).** After three
+  rounds of sketches (tables, monday-like boards, then calm full-screen
+  directions), the planner chose four colour panels — one big number and one
+  sentence each — and a gradual path: the home screen first, the visual
+  language across the tool only after living with it.
+  - **What it is:** shown over the work area after a report loads. Four
+    panels: «דברים שמחכים להחלטה שלך» (חריגים לטיפול, the large one),
+    «משלוחים לזרז מול ספקים», «פרמטרים לעדכן ב-SAP», «פריטים בעודף, איטי או
+    מת». Each number is navCount of that area — the same number as the rail —
+    and a click opens the existing list. A line says what changed since the
+    previous report (or that this is the first one).
+  - **Getting past it:** «ישר לרשימה», Esc, or any panel. «לפתוח תמיד ישר
+    לרשימה» remembers the choice; clicking «Inventory Planner» opens the
+    screen again at any time.
+  - **Not shown** with ?nobrief (tests) or in the 4-topics view.
+  - **Unchanged:** every screen behind it, and every calculation, list,
+    count and export (business-guard: 0 differences).
+
