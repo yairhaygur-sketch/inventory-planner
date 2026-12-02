@@ -1364,6 +1364,7 @@ BZ is the single financial source of truth.
     different from the four. That decision changed here. onboarding.test.js
     pinned the «⋯» menu at 2 help items and 5 menu items; with «קיצורי
     מקלדת» they are 3 and 6 (every item is still a button with
-    role=menuitem).
+    role=menuitem). shell-a11y.test.js (arrow keys through «⋯», and the phone
+    menu) likewise counts 6 instead of 5.
   - **Unchanged:** every calculation, classification, count, list and export
     (business-guard on the real report: 0 differences).

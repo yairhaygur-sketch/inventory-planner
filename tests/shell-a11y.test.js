@@ -36,8 +36,9 @@ const act=p=>p.evaluate(()=>{const a=document.activeElement;return a.id||a.datas
   await p.focus('#helpBtn');await p.keyboard.press('Enter');await p.waitForTimeout(150);
   /* UX2: פעולות הקובץ (ייצוא, SAP, מלאי איטי, זירוז) עברו מ«⋯» לכותרת המסך.
      ב«⋯» נשארו 5: עזרה, תצוגות והגדרות. הפעולות שעברו נבדקות למטה, במקלדת, במקומן החדש. */
-  const items=[await act(p)];for(let i=0;i<4;i++){await p.keyboard.press('ArrowDown');items.push(await act(p))}
-  ok('מקלדת · «⋯» נפתח במיקוד על הפריט הראשון והחצים עוברים על כל 5',items.join(',')==='tour,helpXp,topicsOpen,darkToggle,stBtn',items.join(','));
+  /* RECRIT (2.12, אושר): נוסף «קיצורי מקלדת» (helpKeys) תחת «עזרה» — 6 פריטים */
+  const items=[await act(p)];for(let i=0;i<5;i++){await p.keyboard.press('ArrowDown');items.push(await act(p))}
+  ok('מקלדת · «⋯» נפתח במיקוד על הפריט הראשון והחצים עוברים על כל 6',items.join(',')==='tour,helpXp,helpKeys,topicsOpen,darkToggle,stBtn',items.join(','));
   // ייצוא במקלדת
   await p.keyboard.press('Escape');await p.waitForTimeout(100);
   ok('מקלדת · Escape סוגר את «⋯» ומחזיר מיקוד',await act(p)==='helpBtn');
@@ -215,7 +216,8 @@ const act=p=>p.evaluate(()=>{const a=document.activeElement;return a.id||a.datas
   await p.evaluate(()=>{if(document.getElementById('diag').getBoundingClientRect().height>0)document.getElementById('dchip').click()});
   await p.tap('#helpBtn');await p.waitForTimeout(250);
   const hm=await inV('#helpMenu [role=menuitem]');
-  ok(`${T} · «⋯» נפתח בנגיעה, 5 פריטים (UX2: הייצוא עבר לכותרת המסך), כולם בתוך המסך`,hm.length===5&&hm.every(x=>x.ok),hm.filter(x=>!x.ok).map(x=>x.id).join(',')||hm.length);
+  /* RECRIT (2.12): 6 — נוסף «קיצורי מקלדת» */
+  ok(`${T} · «⋯» נפתח בנגיעה, 6 פריטים (UX2: הייצוא עבר לכותרת המסך; RECRIT: קיצורי מקלדת), כולם בתוך המסך`,hm.length===6&&hm.every(x=>x.ok),hm.filter(x=>!x.ok).map(x=>x.id).join(',')||hm.length);
   ok(`${T} · גובה פריטי «⋯» ≥ 32px`,hm.every(x=>x.h>=32),hm.map(x=>x.h).join(','));
   const x0=await p.evaluate(()=>window.__x);await p.tap('#exportXls');await p.waitForTimeout(1200);
   ok(`${T} · «ייצוא לאקסל» עובד בנגיעה`,await p.evaluate(()=>window.__x)>x0);
