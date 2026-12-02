@@ -3749,6 +3749,7 @@ td.empty .emptyact{margin-inline-start:8px;vertical-align:middle;height:26px;pad
 .doorsHome{position:fixed;inset-inline:0;bottom:0;top:var(--top-h,52px);z-index:60;background:var(--paper,#ECEEED);
  overflow:auto;padding:28px 32px 22px;display:flex;flex-direction:column;gap:18px}
 .doorsHome[hidden]{display:none}
+.doorsHome:focus{outline:none}
 .dh-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
 .dh-head h1{margin:0;font-size:30px;font-weight:400;color:var(--ink)}
 .dh-head h1 b{font-weight:800}
@@ -3759,22 +3760,25 @@ td.empty .emptyact{margin-inline-start:8px;vertical-align:middle;height:26px;pad
 .dh-door:hover{transform:translateY(-2px);box-shadow:0 16px 36px -18px rgba(0,0,0,.5)}
 .dh-door:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .dh-door .dh-k{position:absolute;top:22px;inset-inline-start:28px;font-size:14px;font-weight:500}
+.dh-door .dh-nn{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dh-door .dh-of{font-size:clamp(15px,1.3vw,19px);font-weight:600;opacity:.85}
 .dh-door .dh-n{font-family:var(--num);font-weight:800;font-size:clamp(52px,min(8vw,11vh),120px);line-height:.95;letter-spacing:-.02em}
 .dh-door .dh-t{font-size:clamp(18px,1.6vw,24px);font-weight:700;margin-top:8px}
 .dh-door .dh-s{font-size:14px;margin-top:4px}
 .dh-door .dh-go{margin-top:16px;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.2)}
 .dh-door .dh-art{position:absolute;inset-inline-end:24px;top:24px;width:clamp(72px,8vw,130px);height:auto;opacity:.35}
-.dh-door.d1{grid-row:1 / span 2;grid-column:1;background:linear-gradient(160deg,#C24A35,#9E3424)}
+.dh-door.d1{grid-row:1 / span 2;grid-column:1;background:linear-gradient(160deg,#A8326E,#86245A)}
 .dh-door.d1 .dh-n{font-size:clamp(96px,min(14vw,24vh),220px)}
 @media (max-height:820px){.dh-door:not(.d1) .dh-s{display:none}.dh-door .dh-go{margin-top:10px}.dh-grid{min-height:380px}}
-.dh-door.d1 .dh-go{background:#fff;color:#9E3424}
-.dh-door.d2{grid-column:2 / span 2;background:linear-gradient(160deg,#EDB24C,#DD9C2E);color:#2B1C05}
-.dh-door.d2 .dh-go{background:rgba(43,28,5,.12)}
+.dh-door.d1 .dh-go{background:#fff;color:#86245A}
+.dh-door.d2{grid-column:2 / span 2;background:linear-gradient(160deg,#17778A,#11606F)}
 .dh-door.d3{background:linear-gradient(160deg,#3A43A0,#2D347F)}
 .dh-door.d4{background:linear-gradient(160deg,#227566,#1A5E52)}
 .dh-door.zero .dh-n{opacity:.75}
 .dh-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--ink-2);font-size:14px;flex-wrap:wrap}
 .dh-foot label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+/* CRIT2: במצב כהה הלוחות הרוויים בהקו על הרקע הכהה — אותם גוונים, מעומעמים */
+body.dark .dh-door{filter:saturate(.78) brightness(.86)}
 @media (prefers-reduced-motion:reduce){.dh-door{transition:none}.dh-door:hover{transform:none}}
 /* OPEN7 #2 (2.12) — «עוד סינונים» */
 .wfilters:not(.fopen) #sidefilters{display:none}
@@ -3793,11 +3797,15 @@ td.empty .emptyact{margin-inline-start:8px;vertical-align:middle;height:26px;pad
    של הלוחות; השאר נשארים בצבע הכללי. תצוגה בלבד — שום מספר, סיווג או ייצוא.
    הגוונים של אזור העבודה כהים מעט מהלוחות (קו על לבן); במסילה הכהה ובמצב כהה —
    בהירים יותר. */
-:root{--area-home:#C24A35;--area-line:#C98A1E;--area-month:#3A43A0;--area-cap:#227566;
- --arail-home:#EE7A63;--arail-line:#EDB24C;--arail-month:#9BA2F0;--arail-cap:#52C2AA}
-body.dark{--area-home:#E57A64;--area-line:#EDB24C;--area-month:#9BA2F0;--area-cap:#52C2AA}
+/* CRIT2 (2.12): האלמוגי של «חריגים» היה קרוב לאדום של ההתראות, והענבר של «רכש» היה צבע האזהרה —
+   צבע תחום נקרא כמו חומרה. עכשיו: מג׳נטה, ציאן, וזית ל«חוסרים ולקוחות» (שלא היה לו צבע) — גוונים
+   שאינם בפלטת החומרה (אדום/ענבר/כחול/ירוק/סגול). אינדיגו וירוק-כחלחל נשארו: הם לצד פסים, לא תגיות. */
+:root{--area-home:#A8326E;--area-today:#66701A;--area-line:#17778A;--area-month:#3A43A0;--area-cap:#227566;
+ --arail-home:#F07AAE;--arail-today:#BAC65A;--arail-line:#5CC6D9;--arail-month:#9BA2F0;--arail-cap:#52C2AA}
+body.dark{--area-home:#F07AAE;--area-today:#BAC65A;--area-line:#5CC6D9;--area-month:#9BA2F0;--area-cap:#52C2AA}
 body[data-area="home"]{--area:var(--area-home);--arail:var(--arail-home)}
 body[data-area="line"]{--area:var(--area-line);--arail:var(--arail-line)}
+body[data-area="today"]{--area:var(--area-today);--arail:var(--arail-today)}
 body[data-area="month"]{--area:var(--area-month);--arail:var(--arail-month)}
 body[data-area="cap"]{--area:var(--area-cap);--arail:var(--arail-cap)}
 body[data-area] #w_queue>.wbody{box-shadow:inset 0 4px 0 var(--area)}
@@ -3811,6 +3819,12 @@ body[data-area] .rail .tabs .tab.navtab.sel{box-shadow:inset -3px 0 0 var(--arai
 body[data-area] .rail .tabs .tab.navtab.sel .nico{color:var(--arail)}
 body[data-area] .railsub2.sel::before{background:var(--arail)}
 body[data-area] .railsub2.sel{border-inline-start-color:var(--arail)}
+/* CRIT2 (2.12) — הערות קטנות מהביקורת החוזרת, תצוגה בלבד */
+.stake.qty.nil{color:var(--ink-3);font-weight:400}
+/* «‎-26» בתא RTL הוצג «26-» — המינוס בסוף. המספר מבודד כ-LTR */
+td.num .neg{unicode-bidi:isolate;direction:ltr}
+.mi .mkbd{margin-inline-start:auto;font-family:var(--num);font-size:12px;font-weight:700;color:var(--ink-3);
+ border:1px solid var(--line);border-radius:4px;padding:0 5px;line-height:18px}
 </style>
 </head>
 <body>
@@ -3867,6 +3881,8 @@ body[data-area] .railsub2.sel{border-inline-start-color:var(--arail)}
         <div class="msec" role="presentation">עזרה</div>
         <button type="button" class="mi" role="menuitem" data-help="tour"><span aria-hidden="true">🧭</span> היכרות עם הכלי</button>
         <button type="button" class="mi" role="menuitem" data-help="xp" id="helpXp" aria-pressed="false"><span aria-hidden="true">💡</span> מצב הסבר — לחיצה מסבירה במקום להפעיל</button>
+        <!-- CRIT2 (2.12): הקיצורים היו רק במקש ? ובכפתור שמוסתר ב-1366 — עכשיו גם כאן -->
+        <button type="button" class="mi" role="menuitem" data-help="keys" id="helpKeys"><span aria-hidden="true">⌨</span> קיצורי מקלדת <kbd class="mkbd">?</kbd></button>
         <div class="msec" role="presentation">תצוגות</div>
         <div class="mi act" role="none"><button class="btn" role="menuitem" id="topicsOpen" title="תכנון מלאי — 4 נושאים: טיוב נתוני תכנון · חריגת צריכה · הזמנות לקוח ללא כיסוי · מלאי 0 או צפוי להיגמר. נפתח בלשונית חדשה, על אותו מנוע — מעלים בה את הדוח שוב"><span aria-hidden="true">◫</span><span class="lbl"> תכנון מלאי — 4 נושאים ↗</span></button></div>
         <div class="msec" role="presentation">הגדרות</div>
@@ -4912,7 +4928,8 @@ function shortLeft(r){
    ?`${gross} יח׳ חסרות · ${m} מגיעות החודש ואינן מנוכות (ראה עמודת «מכוסה»)`
    :m>0?`${gross} יח׳ חסרות פחות ${Math.min(m,gross)} שמגיעות החודש`
    :`${gross} יח׳ חסרות · אין אספקה מתוארכת עד סוף החודש`)}">`
-   +chain+`<span class="stake qty">${left.toLocaleString('he-IL')}</span></td>`}
+   /* CRIT2 (2.12): «0» נצבע באדום של חוסר — אפס חוסר אינו אזעקה. אותו מספר, בצבע שקט */
+   +chain+`<span class="stake qty${left?'':' nil'}">${left.toLocaleString('he-IL')}</span></td>`}
 /* העמודה נושאת את הציווי; ה-title נושא את המשפט המלא.
    «להשלים 5 יח׳ כדי לכסות את החודש הקרוב» הוא 38 תווים, והחלק
    שמניע פעולה הוא ששת הראשונים. הנימוק אינו נמחק — הוא עובר
@@ -7503,8 +7520,8 @@ const NAV=[
  ['qual',   'נתוני אב חסרים',                 'database','var(--high)',    'נתוני אב חסרים'],
  ['catalog','קטלוג פריטים',                   'list','var(--calm)',    'קטלוג פריטים'],
  ['applied','בקרת יישום',                     'check','var(--calm)',    'בקרת יישום']];
-/* AREA_COLOR (2.12): ארבעת התחומים שיש להם לוח במסך הפתיחה — ראה ה-CSS */
-const AREA_COLOR=new Set(['home','line','month','cap']);
+/* AREA_COLOR (2.12): ארבעת התחומים שיש להם לוח במסך הפתיחה, ומ-CRIT2 גם «חוסרים ולקוחות» — ראה ה-CSS */
+const AREA_COLOR=new Set(['home','today','line','month','cap']);
 /* הדלתות שבתוך כל תחום — כל מסלול ותיק מופיע כאן, ולכן נגיש. */
 const AREA_OF={home:'home',today:'today',burn:'today',cust:'today',done:'applied',
  line:'line',follow:'line',rise:'month',month:'month',floor:'month',trend:'month',first:'month',applied:'applied',
@@ -8108,6 +8125,8 @@ function modeRows(m){const c=MODESET[m];if(!c||!QF)return [];
 const MODE_KEY='planner_mode_v1';
 function modeSaved(){try{const m=localStorage.getItem(MODE_KEY);return MODESET[m]?m:null}catch(_){return null}}
 function setMode(m,sub){if(!MODESET[m])return;doorsHide();mode=m;const c=MODESET[m];
+ /* CRIT2: צעד 2 של הסיור מבקש לבחור תחום — מי שבחר, עבר לצעד הבא; הסיור לא נשאר תקוע עליו */
+ try{if(TOURI===1){const tb=document.getElementById('tour');if(tb&&!tb.hidden){TOURI=2;setTimeout(tourShow,0)}}}catch(_){/* TOURI עוד לא הוגדר בטעינה */}
  {const a=AREA_OF[m];if(AREA_COLOR.has(a))document.body.dataset.area=a;else delete document.body.dataset.area}
  MREASON=(m==='month'&&MREASONS.some(x=>x[0]===sub))?sub:'';CHG='';
  try{localStorage.setItem(MODE_KEY,m)}catch(_){}
@@ -14479,6 +14498,8 @@ function tourShow(){
  document.getElementById('tourTx').textContent=st.x;
  document.getElementById('tourBack').hidden=TOURI===0;
  document.getElementById('tourNext').textContent=TOURI===TOUR.length-1?'סיום':'הבא';
+ /* CRIT2 (2.12): מאחורי מסך הפתיחה הסיור ממתין — שניהם יחד כיסו זה את זה. doorsHide ממשיך אותו */
+ if(document.body.classList.contains('doors-on')){box.hidden=true;tourSpot(null);return}
  box.hidden=false;tourSpot(st.sel);
  document.getElementById('tourNext').focus()}
 function tourEnd(){
@@ -14622,6 +14643,7 @@ function helpWire(){
   const k=mi.dataset.help;
   if(k==='xp')xpSet(!XPON);
   else if(k==='tour')tourStart(true);
+  else if(k==='keys')showKeys();
   });
  /* פתיחה ב-Enter/רווח מעבירה מיקוד לפריט הראשון, חצים נעים בין
     הפריטים, ו-Escape סוגר ומחזיר את המיקוד לכפתור. */
@@ -14950,20 +14972,24 @@ function diagSig(){return (DIAG&&DIAG.warn)?DIAG.warn.join('|'):''}
    אפשר לבחור «לפתוח תמיד ישר לרשימה» — ואז רק הלחיצה על השם פותחת אותו. */
 const DOORS_KEY='planner_doors_skip_v1';
 function doorsSkipPref(){try{return localStorage.getItem(DOORS_KEY)==='1'}catch(_){return false}}
+/* CRIT2 (2.12): הכותרת הקטנה בכל לוח = שם התחום במסילה (NAV), לא כינוי שני; לוח הרכש סופר
+   «לזירוז» (follow) ולכן אומר גם «מתוך» המונה של «מעקב רכש» במסילה — שני המספרים, אותו מקור */
 const DOORS=[
  ['home','d1','מתחילים כאן','דברים שמחכים להחלטה שלך','בראש הרשימה: לקוחות שמחכים ואין להם רכש','להתחיל','inbox'],
  ['follow','d2','רכש','משלוחים לזרז מול ספקים','רכש פתוח שאיחר או שאין לו תאריך הגעה','לזרז','truck'],
  ['month','d3','SAP','פרמטרים לעדכן ב-SAP','נקודת הזמנה ומלאי ביטחון שלא תואמים לצריכה','לעדכן','sliders'],
  ['cap','d4','מלאי','פריטים בעודף, איטי או מת','מלאי שעומד במחסן — מה אפשר לעצור או לשחרר','לבדוק','archive']];
 function doorsGreet(){const h=new Date().getHours();return h>=5&&h<12?'בוקר טוב.':h<17?'צהריים טובים.':'ערב טוב.'}
-function doorsShow(fromLoad){const el=document.getElementById('doorsHome');if(!el)return;
+function doorsShow(fromLoad,kb){const el=document.getElementById('doorsHome');if(!el)return;
  if(fromLoad&&(BRIEF_SKIP||doorsSkipPref()))return;
  if(typeof ALL==='undefined'||!ALL||!ALL.length)return;
  const N=n=>n.toLocaleString('he-IL');
  const art=k=>ICO[k]?`<svg class="dh-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`:'';
- const doors=DOORS.map(([k,c,kick,t,sub,go,ic])=>{const n=navCount(k).n;
-  return `<button type="button" class="dh-door ${c}${n?'':' zero'}" data-door="${k}" aria-label="${esc(t)}: ${N(n)} — ${esc(go)}">
-   <span class="dh-k">${esc(kick)}</span>${art(ic)}<span class="dh-n" dir="ltr">${N(n)}</span><span class="dh-t">${esc(t)}</span>
+ const doors=DOORS.map(([k,c,kick0,t,sub,go,ic])=>{const n=navCount(k).n;
+  const a=AREA_OF[k],nav=NAV.find(x=>x[0]===a),kick=nav?nav[4]:kick0;
+  const of=a!==k?navCount(a).n:null,ofTx=of!=null?`מתוך ${N(of)}`:'';
+  return `<button type="button" class="dh-door ${c}${n?'':' zero'}" data-door="${k}" aria-label="${esc(kick)} — ${esc(t)}: ${N(n)}${ofTx?' '+ofTx:''} — ${esc(go)}">
+   <span class="dh-k">${esc(kick)}</span>${art(ic)}<span class="dh-nn"><span class="dh-n" dir="ltr">${N(n)}</span>${ofTx?`<span class="dh-of">${ofTx}</span>`:''}</span><span class="dh-t">${esc(t)}</span>
    <span class="dh-s">${esc(sub)}</span><span class="dh-go">${esc(go)} <span aria-hidden="true">←</span></span></button>`}).join('');
  /* «מאז הדוח הקודם» — אותם hNew/hWorse שבשורה שבראש «חריגים לטיפול»; בהעלאה ראשונה — לא נאמר */
  const base=(QF&&MODESET.home)?decisionList(MODESET.home.track):[];
@@ -14976,15 +15002,21 @@ function doorsShow(fromLoad){const el=document.getElementById('doorsHome');if(!e
    <label><input type="checkbox" id="dhPref"${doorsSkipPref()?' checked':''}> לפתוח תמיד ישר לרשימה (המסך הזה — בלחיצה על «Inventory Planner»)</label></div>`;
  const top=document.querySelector('.top');if(top)el.style.setProperty('--top-h',Math.round(top.getBoundingClientRect().bottom)+'px');
  el.hidden=false;document.body.classList.add('doors-on');
+ /* CRIT2: Tab הגיע למסילה שמאחורי המסך — עכשיו מה שמאחור אינרטי. הפוקוס עובר למסך עצמו
+    (בלי טבעת — פוקוס על הלוח צייר מסגרת שחורה אחרי העלאה), כך ש-Tab הראשון הוא הלוח הראשון;
+    מי שפתח במקלדת (Enter על שם הכלי) — ישר ללוח הראשון */
+ {const sh=document.getElementById('shell');if(sh)sh.inert=true}
+ {const tb=document.getElementById('tour');if(tb&&TOURI>=0){tb.hidden=true;tourSpot(null)}}
  el.querySelectorAll('[data-door]').forEach(b=>b.onclick=()=>{doorsHide();const k=b.dataset.door;if(k==='today')shortOpen();else setMode(k)});
  document.getElementById('dhSkip').onclick=()=>doorsHide();
  document.getElementById('dhPref').onchange=e=>{try{localStorage.setItem(DOORS_KEY,e.target.checked?'1':'0')}catch(_){}};
- /* בלי פוקוס אוטומטי — הוא צייר מסגרת שחורה סביב הלוח הראשון; Tab מגיע אליו ראשון */
- el.scrollTop=0}
-function doorsHide(){const el=document.getElementById('doorsHome');if(!el||el.hidden)return;el.hidden=true;document.body.classList.remove('doors-on')}
+ el.scrollTop=0;el.tabIndex=-1;{const f=kb&&el.querySelector('.dh-door');(f||el).focus({preventScroll:true})}}
+function doorsHide(){const el=document.getElementById('doorsHome');if(!el||el.hidden)return;el.hidden=true;document.body.classList.remove('doors-on');
+ {const sh=document.getElementById('shell');if(sh)sh.inert=false}
+ if(TOURI>=0)tourShow()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('doors-on')){e.stopImmediatePropagation();doorsHide()}},true);
 {const b=document.querySelector('.top .brand');if(b){b.setAttribute('role','button');b.tabIndex=0;b.title='מסך הבית — ככה נראה היום';b.style.cursor='pointer';
-  b.addEventListener('click',()=>doorsShow(false));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doorsShow(false)}})}}
+  b.addEventListener('click',()=>doorsShow(false));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doorsShow(false,true)}})}}
 
 /* ============ הסיכום — ארבע השאלות, ומה קורה כשאין מול מה להשוות ============
    הרצועה מסכמת מה זז מאז ההעלאה הקודמת. בהעלאה הראשונה אין בסיס

@@ -1319,3 +1319,48 @@ BZ is the single financial source of truth.
     stays.
   - **Unchanged:** every calculation, classification, count, list and export
     (business-guard on the real report: 0 differences).
+
+
+- **2026-12-02 · Re-critique fixes: home screen first, then colours and small
+  notes (RECRIT, approved 2.12: «מסך הפתיחה» · «להשאיר ולתקן» · «הכל ב-PR
+  אחד»).** The second critique scored 27/40 (26 before). Display only.
+  - **Tour vs home screen:** on a first upload the tour and the home screen
+    were open together and covered each other. The tour now waits behind the
+    home screen and continues when it closes. At step 2 («בוחרים מסלול»),
+    choosing an area moves the tour on to step 3 instead of leaving it stuck.
+  - **Names and numbers on the panels:** the small title on each panel is now
+    the area's name in the rail (חריגים לטיפול · מעקב רכש · פרמטרי תכנון ·
+    מלאי עודף ומת), not a second nickname. The purchasing panel still counts
+    «לזירוז» (follow) and now also says «מתוך N», where N is the rail counter
+    of מעקב רכש. Same sources (navCount); no count changed.
+  - **Keyboard:** while the home screen is open, everything behind it is
+    inert, so Tab no longer reaches the rail. Focus goes to the screen itself
+    with no ring (a focus ring on the first panel after an upload was the
+    reason auto-focus was removed before). The first Tab reaches «ישר
+    לרשימה», then the panels. Opening it from the keyboard (Enter on the tool
+    name) focuses the first panel.
+  - **Area colours:** the coral of חריגים was close to the alert red, and the
+    amber of מעקב רכש was the warning colour, so an area could read as a
+    severity. Now חריגים is magenta, מעקב רכש is cyan, and חוסרים ולקוחות
+    (which had no colour) is olive. These hues are outside the severity
+    palette. Indigo and green stay. The panels use the same colours. In dark
+    mode the panels are dimmed (they glared).
+  - **«קיצורי מקלדת»** in the «⋯» menu opens the existing shortcuts window
+    (it was reachable only through «?» and a button hidden at 1366).
+  - **«חוסר חזוי 0»** is no longer red; a real shortage stays red.
+  - **Negative numbers** in the catalogue showed «26-» (minus at the end, RTL).
+    They now show «-26».
+  - **Checked and left as is:**
+    - *The empty «סיווג» column in חריגים:* it is not empty. In the synthetic
+      fixture 35 rows in groups 2–3 differ from their group; the critique saw
+      only the first viewport.
+    - *The cap tiles not summing to 311:* the note under them already explains
+      the rest.
+    - *«ללא פעולה» as an excess type, the clipped report chip and the ⧉N
+      marks:* the first is a classification label that also reaches exports;
+      the chip and the marks have tooltips.
+  - **Tests:** a new recrit.test.js (18 checks). One check in open7.test.js
+    («חוסרים — no area colour») now checks that חוסרים has its own colour,
+    different from the four. That decision changed here.
+  - **Unchanged:** every calculation, classification, count, list and export
+    (business-guard on the real report: 0 differences).
