@@ -2757,6 +2757,15 @@ body.probing #tbl[data-track="short"] td.sup,body.probing #tbl[data-track="line"
 .lband{background:var(--shell);border-radius:var(--r-card);box-shadow:var(--shadow-card);
   padding:10px 14px 8px;margin-block-end:6px}
 body.dark .lband{border:1px solid #2B3B50}
+/* CRIT-4 (2.12): הרצועה הכהה במסך הרכש נראתה כרכיב ממערכת אחרת, ומספר-על אדום ענק התחרה
+   בכותרת. האסימונים שלה מוגדרים כאן מחדש לשפת אזור העבודה — משטח בהיר, מסגרת דקה —
+   וכל הכללים שמתחת (שנכתבו על --shell-*) מתיישרים איתה, בבהיר ובכהה. */
+.lband{--shell:var(--surface);--shell-ink:var(--ink);--shell-dim:var(--ink-2);--shell-mute:#AEB4BB;
+ --shell-track:var(--surface-2);--shell-btn:var(--surface-2);--shell-btn-h:var(--line);
+ --shell-crit:var(--red);--shell-warn:#8A5300;--shell-acc:var(--mark-line);
+ border:1px solid var(--line);box-shadow:none}
+body.dark .lband{--shell-mute:#5C626B;--shell-warn:#E0A84A;border-color:var(--line)}
+.lband .lhero .hn:hover{color:var(--red)}
 .lband .lwrap{padding:0;row-gap:0}  /* 26px של flex-gap בין שורות, שאין להם מה להפריד */
 .lband .lhero .hn{color:var(--shell-crit)}
 .lband .lhero .hn:hover{color:#FFB3A7}
@@ -12089,7 +12098,18 @@ function dropBar(ctx,x,y,w,h){const r=w/2;h=Math.max(h,r);
    מה שנשאר במכוון: **מספר מעל כל עמודה.** הכלל הכללי הוא לא לתייג
    כל נקודה, אבל כאן יש 12 מספרים שלמים קטנים, והמעתד אמר במפורש
    «אני חייב לראות הכל». הרעש בא מהעיגולים ומההילה, לא מהמספרים. */
-const CHART_SURF='#23262e';
+/* CRIT-4 (2.12): הגרף צויר על לוח כהה קבוע (CHART_SURF) גם בתוך כרטיס בהיר — הביקורת זיהתה
+   אותו כרכיב ממערכת אחרת. עכשיו הלוח הולך עם הנושא: בהיר בבהיר, כהה בכהה, ולכל אחד פלטה
+   משלו — שתיהן נבדקות ב-contrast.js מול הלוח שלהן (טקסט 4.5, סימן 3). chartTheme() נקרא
+   בתחילת כל ציור. */
+const CHART_THEMES={
+ dark:{surf:'#23262e',C:{base:'#8B9AB0',spike:'#F0A93C',drop:'#B49BEA',cur:'#9BA8BC',med:'#6BA0FF',ink:'#E8EDF5',ink2:'#9BA8BC',ink3:'#8794A8'},
+  X:{grid:'rgba(232,237,245,.18)',curFill:'rgba(155,168,188,.18)',zero:'rgba(155,168,188,.45)',grid2:'rgba(255,255,255,.12)',rop:'rgba(233,167,0,.85)'}},
+ light:{surf:'#f6f7f6',C:{base:'#768092',spike:'#A86300',drop:'#7454BE',cur:'#7A8494',med:'#23829A',ink:'#17191D',ink2:'#41444B',ink3:'#575A61'},
+  X:{grid:'rgba(23,25,29,.12)',curFill:'rgba(118,128,146,.16)',zero:'rgba(118,128,146,.5)',grid2:'rgba(23,25,29,.10)',rop:'rgba(168,99,0,.9)'}}};
+let CHART_SURF=CHART_THEMES.dark.surf,CHART_X=CHART_THEMES.dark.X;
+function chartTheme(){const t=CHART_THEMES[document.body.classList.contains('dark')?'dark':'light'];
+ CHART_SURF=t.surf;CHART_X=t.X;for(const k of Object.keys(CHART_C))delete CHART_C[k];Object.assign(CHART_C,t.C)}
 /* הצעדים הכהים, קשיחים: המשטח אינו מתהפך, ולכן גם הם לא. */
 const CHART_C={base:'#8B9AB0',spike:'#F0A93C',drop:'#B49BEA',cur:'#9BA8BC',
   med:'#6BA0FF',ink:'#E8EDF5',ink2:'#9BA8BC',
@@ -12112,7 +12132,7 @@ function barChart(cv,r){
  /* UX5 — 208→168: יותר מהגרף בתוך החלון ב-1440×900; העמודות, התוויות והמקרא זהים */
  const {ctx,W,H}=hidpi(cv,168);
  ctx.clearRect(0,0,W,H);
- ctx.fillStyle=CHART_SURF;roundRect(ctx,0,0,W,H,12);ctx.fill();
+ chartTheme();ctx.fillStyle=CHART_SURF;roundRect(ctx,0,0,W,H,12);ctx.fill();
  const hist=[...r.months].reverse(),histLabs=[...LABELS].reverse();
  const hasCur=r.curMonth!=null;const cl=hasCur?curMonthLabel():null;
  const d=hasCur?[...hist,r.curMonth]:hist;
@@ -12126,7 +12146,7 @@ function barChart(cv,r){
  const spike=new Set(r.A.spikes.map(s=>s.i)),drop=new Set(r.A.drops.map(s=>s.i));
  const yOf=v=>base-(Math.abs(v)/max)*(base-padTop);
  /* קו הבסיס — hairline, לא מקווקו */
- ctx.strokeStyle='rgba(232,237,245,.18)';ctx.lineWidth=1;
+ ctx.strokeStyle=CHART_X.grid;ctx.lineWidth=1;
  ctx.beginPath();ctx.moveTo(padX,base+.5);ctx.lineTo(W-padX,base+.5);ctx.stroke();
  /* ============ הכיתוב ירד מהקו ============
     הניסוח הראשון הצמיד את «חציון N» לקו עצמו, והוא התנגש בערכים של
@@ -12146,13 +12166,13 @@ function barChart(cv,r){
    /* עמודה דקה: עד 24px, והאוויר שנשאר במשבצת הוא המפריד */
    const w=Math.min(bw-6,22),cx=padX+i*bw+bw/2,x=cx-w/2,y=yOf(v);
    const col=isCur?CHART_C.cur:isSpike?CHART_C.spike:isDrop?CHART_C.drop:CHART_C.base;
-   if(isCur){ctx.fillStyle='rgba(155,168,188,.18)';dropBar(ctx,x,y,w,base-y);ctx.fill();
+   if(isCur){ctx.fillStyle=CHART_X.curFill;dropBar(ctx,x,y,w,base-y);ctx.fill();
      ctx.strokeStyle=CHART_C.cur;ctx.setLineDash([4,3]);ctx.lineWidth=1.5;
      dropBar(ctx,x,y+.5,w,base-y-.5);ctx.stroke();ctx.setLineDash([])}
    /* ============ אפס נראה כמו אפס ============
       `dropBar` כופה h ≥ רדיוס, ולכן חודש בלי מכירה צויר ככיפה בגובה
       חצי עמודה — קריא כ-2 ולא כ-0. אפס מקבל נציג שטוח. */
-   else if(v===0){ctx.fillStyle='rgba(155,168,188,.45)';ctx.fillRect(x,base-2,w,2)}
+   else if(v===0){ctx.fillStyle=CHART_X.zero;ctx.fillRect(x,base-2,w,2)}
    else{ctx.fillStyle=col;dropBar(ctx,x,y,w,base-y);ctx.fill()}
    /* הערך מעל הכיפה, בדיו. חריגה מקבלת ▲/▼ — ערוץ שאינו צבע. */
    ctx.textAlign='center';ctx.textBaseline='alphabetic';
@@ -12174,14 +12194,14 @@ function projChart(cv,r){
     ולכן «12px שבוע» הם באמת 12px ולא 6. */
  const {ctx,W,H}=hidpi(cv,164);
  ctx.clearRect(0,0,W,H);
- ctx.fillStyle=CHART_SURF;roundRect(ctx,0,0,W,H,12);ctx.fill();
+ chartTheme();ctx.fillStyle=CHART_SURF;roundRect(ctx,0,0,W,H,12);ctx.fill();
  const wk=12,padX=34,padTop=22,padBot=30,pts=[];
  for(let w=0;w<=wk;w++){const v=r.free-r.rate*(w*7/30);pts.push(v)}
  const mx=Math.max(...pts,r.rop,1),mn=Math.min(...pts,0);
  const sx=w=>padX+(W-padX*2)*(w/wk),sy=v=>H-padBot-((v-mn)/((mx-mn)||1))*(H-padTop-padBot);
- ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1.5;ctx.setLineDash([6,6]);
+ ctx.strokeStyle=CHART_X.grid2;ctx.lineWidth=1.5;ctx.setLineDash([6,6]);
  ctx.beginPath();ctx.moveTo(padX,sy(0));ctx.lineTo(W-padX,sy(0));ctx.stroke();
- ctx.strokeStyle='rgba(233,167,0,.85)';ctx.beginPath();ctx.moveTo(padX,sy(r.rop));ctx.lineTo(W-padX,sy(r.rop));ctx.stroke();ctx.setLineDash([]);
+ ctx.strokeStyle=CHART_X.rop;ctx.beginPath();ctx.moveTo(padX,sy(r.rop));ctx.lineTo(W-padX,sy(r.rop));ctx.stroke();ctx.setLineDash([]);
  /* קו 2px בלי הילה — ההילה היא דיו שאינו נתון */
  ctx.strokeStyle=CHART_C.med;ctx.lineWidth=2;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
  pts.forEach((v,w)=>w?ctx.lineTo(sx(w),sy(v)):ctx.moveTo(sx(w),sy(v)));ctx.stroke();
