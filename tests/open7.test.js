@@ -1,6 +1,6 @@
 /* ============ OPEN7 — שבעת הפתוחים מהביקורת הראשונה + צבע לכל תחום (אושר 2.12) ============
    · צבע תחום: חריגים / רכש / פרמטרים / עודף — פס בראש הכרטיס, נקודה לפני שם המסך, הסימון במסילה, קו בראש הטבלה.
-     תחומים אחרים — בלי צבע.
+     תחומים אחרים — בלי צבע (מ-RECRIT: גם «חוסרים ולקוחות» צבוע).
    · #1 «סיווג» שזהה לכותרת הקבוצה — תא ריק לעין (נשאר לקורא מסך); עמודה שכולה זהה לקבוצות — מתכווצת.
    · #2 הסינון: שורה אחת; תשעת המסננים מאחורי «עוד סינונים», שאומר כמה פעילים.
    · #3 כרטיס פתוח: הטבלה מוותרת על עמודות משניות, והשווי והפעולה נשארים גלויים.
@@ -36,7 +36,9 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
   four.every(m=>A[m].area===m&&/inset/.test(A[m].band)&&A[m].line==='2px'&&/inset/.test(A[m].rail)&&A[m].dot!=='rgba(0, 0, 0, 0)'),
   JSON.stringify(four.map(m=>[m,A[m].area,A[m].line])));
  ok('ארבעה צבעים שונים זה מזה',new Set(four.map(m=>A[m].v)).size===4,four.map(m=>A[m].v).join(' '));
- ok('קטלוג וחוסרים — בלי צבע תחום',!A.catalog.area&&!A.today.area&&A.catalog.band==='none'&&A.catalog.line!=='2px',JSON.stringify([A.catalog.area,A.today.area,A.catalog.band]));
+ /* RECRIT (2.12, אושר «הכל ב-PR אחד»): «חוסרים ולקוחות» קיבל צבע תחום משלו — נבדק ב-recrit.test.js.
+    הקטלוג נשאר בלי צבע, ו«חוסרים» נבדק כאן שהוא בצבע אחר מארבעת התחומים. */
+ ok('קטלוג — בלי צבע תחום; «חוסרים ולקוחות» — צבע משלו, שונה מהארבעה',!A.catalog.area&&A.catalog.band==='none'&&A.catalog.line!=='2px'&&A.today.area==='today'&&!four.some(m=>A[m].v===A.today.v),JSON.stringify([A.catalog.area,A.today.area,A.catalog.band,A.today.v]));
  /* פרמטרים (בתוך month) נשארים בצבע של התחום */
  const A2=await p.evaluate(()=>{setMode('floor');return document.body.dataset.area||''});
  ok('דלת בתוך תחום (רצפת SS) — אותו צבע כמו התחום',A2==='month',A2);
