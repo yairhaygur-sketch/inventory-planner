@@ -1189,3 +1189,70 @@ BZ is the single financial source of truth.
     opacity .62 (2.6:1 on the value, 3.4:1 on model and description). Now a
     lighter text color, 5:1 or more, in light and dark.
 
+- **2026-12-02 · Design critique, round 2: the SAP export moment (CRIT-2,
+  approved 2.12).** The one file that changes something real. **The file's
+  content is unchanged** — only what the window says before it and the message
+  after it.
+  - **Screen name:** the window names the screen as the rail does (it said
+    «החלטות היום», an internal name, on every screen).
+  - **Nothing marked:** it says the file is built from the whole view; with
+    items marked, it says so and points to «קובץ SAP לנבחרים».
+  - **What the file changes:** ROP and SS — up / down / unchanged — counted
+    from the very rows in the file, three sample rows («ROP מ-16 ל-44»), and
+    «the file changes nothing in SAP until you upload it».
+  - **After the download:** the message carries the file name, the same
+    sentence, and a «בקרת יישום» button (where an upload shows up after the
+    next report).
+
+- **2026-12-02 · Design critique, rounds 3–4: icons, navigation, action bar,
+  colors (CRIT-3/4, approved 2.12 — «calm and professional», collapse the
+  periodic group).** Display only; no number, rule, list or export moved.
+  - **Icons:** one inline SVG set (24 grid, 1.75 stroke, currentColor) in the
+    rail and the action bar, instead of mixed Unicode glyphs (◱ ⚠ ⇄ ◆ ❤ ⚒ ☰ ⭳ ⇪
+    ☎ ✉ ◷ ▦ ⚑). «מלאי עודף ומת» is an archive box, not a heart. Rail icons are
+    monochrome; the active area takes the accent.
+  - **Navigation:** «בקרה תקופתית» collapses to one row (17 → 11 visible rail
+    links on «פרמטרי תכנון»); it opens on click and is always open while you
+    stand on one of its screens. A «דלג לרשימה» skip link, `aria-current` on
+    the active screen, the hidden file input out of the Tab order, and «?»
+    opens the keyboard shortcuts at every width (the hint strip is hidden at
+    1366).
+  - **Action bar:** at 1366 every export button keeps a word («אקסל», «SAP»,
+    «זירוז», «מייל», «הגעות») instead of an icon alone. On «מעקב רכש» the
+    secondary actions (expediting, supplier mail, arrivals) are quiet buttons;
+    nothing was hidden. Reason chips that filter nothing (0 items, or equal to
+    «הכל») are not shown unless active.
+  - **Colors:** one accent — petrol — for selection, focus, the active area
+    and the logo (the yellow «shelf» mark and the old blue were two accent
+    systems). «חדש» is gray, not green. The uncovered part of the coverage bar
+    is a softened red; full red stays on the shortage number. Money totals in
+    group headers are in ink, not the classification color.
+  - **Foreign components:** the dark strip on «מעקב רכש» and the dark chart
+    panel in the item card now follow the work area — light in light mode,
+    dark in dark mode. The chart has a validated palette for each surface
+    (`tests/contrast.js` checks both). This replaces CHART_SURF (one dark
+    surface in both modes, recorded 21.11).
+
+- **2026-12-02 · Design critique, rounds 5–7: status, empty states, filter
+  panel, card, «since the last report» (CRIT-5/6/7, approved 2.12).** Display
+  only; no number, rule, list or export moved.
+  - **Status pill:** «ZMRP · בסיס ספטמבר 2026 · 900 פריטים» — one number when
+    every row was read; both numbers and ⚠ when not (as before). The base
+    month's source shows only when chosen manually or unverified; the rest is
+    in the tooltip. It no longer truncates.
+  - **Empty states give a way out:** «טען דוח ETA» where the screen is empty
+    for lack of an ETA report, «נקה סינון» where a filter hides everything.
+    «הזמנות רכש באיחור» without an ETA report shows «—» with an explanation,
+    not 0 — zero as data and zero as missing data are two states (principle 4).
+    The count itself (navCount) is unchanged.
+  - **Filter panel:** Esc closes it on desktop too (after a card, menu or
+    dialog), and moving to another screen from the rail closes it.
+  - **Item card:** red only on «פער» — «לקוח» is ink. The card header (part
+    number, description, tags) stays pinned while scrolling, with the tabs
+    below it.
+  - **«מאז הדוח הקודם»:** a row at the top of «חריגים לטיפול» — «נכנסו לתור N
+    · החוסר גדל M» — from the history the tool already kept (hNew / hWorse).
+    A click narrows the list; «הכל» brings it back; it resets when you leave
+    the screen. A view filter only: the rail count and every classification
+    are unchanged. On the first upload there is no «previous», so no row.
+

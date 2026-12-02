@@ -36,6 +36,8 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  ok('ההסבר בדלת: לא נצרך מעולם, לבדוק אם להגדיר תכנון',/לא נצרך מעולם/.test(D.ttl)&&/תכנון/.test(D.ttl),D.ttl.slice(0,70));
 
  /* 3 · המסך */
+ /* CRIT-3 (2.12): הדלת יושבת בקבוצה «בקרה תקופתית», שמקופלת כברירת מחדל — פותחים אותה כמו משתמש */
+ await p.evaluate(()=>{const g=document.getElementById('railGrpBtn');if(g&&g.getAttribute('aria-expanded')!=='true')g.click()});await wait(200);
  await p.click('#railsub .railsub2[data-m="first"]');await wait(600);
  const S=await p.evaluate(()=>{const rows=currentRows();
   const heads=[...document.querySelectorAll('#tbl thead th[data-ck]')].map(t=>t.dataset.ck);

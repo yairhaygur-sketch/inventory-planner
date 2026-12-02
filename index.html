@@ -300,6 +300,7 @@ button.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mrrow .mrbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .phd.tight .phdexp .lbl{display:none}
 .phd.tight .phdexp .lbs{display:inline}
+.phd.tight2 .phdexp #expXls .lbs,.phd.tight2 .phdexp #lmailBtn .lbs,.phd.tight2 .phdexp #arrBtn .lbs{display:none}
 .phd.wrap2{flex-wrap:wrap;row-gap:6px}
 .phd.wrap2 #phdSub{flex:1 1 0;min-width:0}
 #subChip .chip{min-width:0;overflow:hidden}
@@ -492,6 +493,7 @@ body.dark .cantknow .ck{border-color:#2b3a63;color:#93b4f5}
 .sapprev{padding:14px 16px}.sapprev .sapsrc{font-size:12.5px;color:var(--ink-2);margin-bottom:10px}
 .sapprev .sapnote{padding:9px 12px;font-size:12.5px;color:var(--ink-2)}
 .sapprev table{table-layout:fixed}.sapprev td{white-space:normal}
+.sapprev #sapChg td{font-family:var(--num)} .sapprev .sapsmp td{color:var(--ink-2);font-size:12.5px;font-weight:400;text-align:start}
 .sapprev td.sapn{width:5.5em;text-align:end;font-family:var(--num);font-weight:700;white-space:nowrap}
 .mi.act .btn.na{opacity:.5;cursor:not-allowed}
 .sapprev .row{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap}
@@ -1111,6 +1113,13 @@ body:has(#welcome:not([hidden])) .top{z-index:430}
  border-radius:50%;background:var(--shell-crit);
  box-shadow:0 0 0 2px var(--shell)}
 .rail .tab.navtab .nico{position:relative}
+/* CRIT-3 (2.12, «שקט ומקצועי»): אייקון קווי בצבע הסרגל, בלי שבב צבעוני לכל תחום — שמונה
+   צבעים במסילה התחרו בצבעי המצב שבטבלה. התחום הפעיל — בצבע ההדגשה. ההתראה נשארת על הסמל. */
+.rail .tab.navtab .nico{background:transparent;box-shadow:none;color:var(--shell-dim)}
+.rail .tab.navtab:hover .nico{color:var(--shell-ink)}
+.rail .tab.navtab.sel .nico{box-shadow:none;color:var(--shell-acc)}
+.ico{display:inline-block;vertical-align:-3px;flex:0 0 auto}
+.ico.flip{transform:scaleX(-1)}
 /* DESIGN-A (21.11): הנקודה כפלה את המספר האדום — אותה אמירה פעמיים. המספר נשאר. */
 .rail .tab.navtab.alert .nico::after{content:none}
 /* DESIGN-C — בחירת «כל הרכש הפתוח» במעקב רכש. באותה שורה עם הרצועה ולא בשורה
@@ -1770,7 +1779,7 @@ tr.grp b{font-size:12.5px;color:var(--gc,var(--ink))}
 tr.grp .gcar{font-family:var(--num);font-size:12px;color:var(--gc,var(--dim));margin-inline-end:7px}
 tr.grp .gn{font-family:var(--num);font-size:12.5px;font-weight:800;color:var(--gc,var(--ink));margin-inline-start:8px}
 tr.grp .gs{font-size:12px;color:var(--dim);margin-inline-start:12px}
-tr.grp .gu{font-family:var(--num);font-size:12px;font-weight:700;color:var(--gc,var(--dim));float:left}
+tr.grp .gu{font-family:var(--num);font-size:12px;font-weight:700;color:var(--dim);float:left}/* CRIT-4: סכומי הכסף בכותרת הקבוצה בדיו, לא בצבע הסיווג */
 tr.grp.coll b,tr.grp.coll .gn{opacity:.75}
 /* בקטלוג יש עשר עמודות. ב-1180 הגרף החודשי יורד — הוא כפול לכרטיס הפריט,
    ובלעדיו כל שאר העמודות נכנסות בלי גלילה אופקית. */
@@ -2089,7 +2098,7 @@ td .mut{color:var(--dimmer)}
 #tbl .covb i{display:block;height:100%}
 #tbl .covb .s{background:var(--bar)}
 #tbl .covb .o{background:repeating-linear-gradient(135deg,var(--acc) 0 2px,transparent 2px 4px)}
-#tbl .covb .g{background:var(--red)}
+#tbl .covb .g{background:color-mix(in srgb,var(--red) 38%,transparent)}/* CRIT-4: החלק הלא מכוסה — אדום מרוכך; האדום המלא שמור למספר החוסר */
 #tbl .covb .u{background:repeating-linear-gradient(135deg,var(--red) 0 2px,var(--redL) 2px 4px)}
 #tbl .covp{display:inline-block;min-width:28px;margin-inline-start:5px;font-size:var(--f-xs);
  color:var(--ink-2);text-align:end}
@@ -2749,6 +2758,15 @@ body.probing #tbl[data-track="short"] td.sup,body.probing #tbl[data-track="line"
 .lband{background:var(--shell);border-radius:var(--r-card);box-shadow:var(--shadow-card);
   padding:10px 14px 8px;margin-block-end:6px}
 body.dark .lband{border:1px solid #2B3B50}
+/* CRIT-4 (2.12): הרצועה הכהה במסך הרכש נראתה כרכיב ממערכת אחרת, ומספר-על אדום ענק התחרה
+   בכותרת. האסימונים שלה מוגדרים כאן מחדש לשפת אזור העבודה — משטח בהיר, מסגרת דקה —
+   וכל הכללים שמתחת (שנכתבו על --shell-*) מתיישרים איתה, בבהיר ובכהה. */
+.lband{--shell:var(--surface);--shell-ink:var(--ink);--shell-dim:var(--ink-2);--shell-mute:#AEB4BB;
+ --shell-track:var(--surface-2);--shell-btn:var(--surface-2);--shell-btn-h:var(--line);
+ --shell-crit:var(--red);--shell-warn:#8A5300;--shell-acc:var(--mark-line);
+ border:1px solid var(--line);box-shadow:none}
+body.dark .lband{--shell-mute:#5C626B;--shell-warn:#E0A84A;border-color:var(--line)}
+.lband .lhero .hn:hover{color:var(--red)}
 .lband .lwrap{padding:0;row-gap:0}  /* 26px של flex-gap בין שורות, שאין להם מה להפריד */
 .lband .lhero .hn{color:var(--shell-crit)}
 .lband .lhero .hn:hover{color:#FFB3A7}
@@ -2935,7 +2953,7 @@ tr.grp.sup b{font-size:var(--f-md)}
    הטקסט בפועל מתחילה 14px מהקצה ולא 18 */
 #tbl thead th[data-ck="cPn"] .thc{padding-inline-start:14px}
 .ag{font-family:var(--num);font-size:var(--f-xs);font-weight:700;color:var(--dimmer);white-space:nowrap}
-.ag.new{color:var(--grn)}
+.ag.new{color:var(--ink-3)}/* CRIT-4: «חדש» אינו הצלחה — אפור, לא ירוק */
 .ag.stuck{color:var(--org)}
 .ag i{font-style:normal;color:var(--red);margin-inline-start:1px}
 #histChip{cursor:default}
@@ -2996,6 +3014,14 @@ tr.grp.sup b{font-size:var(--f-md)}
 .wdetail .cstrip{gap:7px}
 .wdetail .cstrip .cs{border-radius:var(--r-md);padding:6px 10px;min-width:62px}
 .wdetail .cstrip .cs.g{border-color:color-mix(in srgb,var(--critical) 38%,var(--panel))}
+/* CRIT-6 (2.12): בכרטיס אדום רק על הפער — «לקוח 5» היה אדום כמו «פער 5», ושני האדומים
+   אמרו «בעיה» על כמות שאינה בעיה בפני עצמה. וכותרת הכרטיס (מק״ט, תיאור, תגיות) נעוצה: בגלילה
+   הזהות של הפריט לא נעלמת מהמסך. */
+.cstrip .cs.c b{color:var(--ink)}
+.wdetail .ohead{position:sticky;top:0;z-index:3;background:var(--surface,#fff)}
+#detail.detail{overflow:clip}
+.wdetail .dtabs{top:var(--ohead-h,0px)}
+.dclose{z-index:6}/* מעל הכותרת הנעוצה (3) והלשוניות (4) — אחרת הכותרת חוסמת את ✕ *//* הלשוניות נעוצות מתחת לכותרת, לא עליה *//* hidden יצר מכל גלילה ושבר את ה-sticky; clip חותך אותו דבר בלי זה */
 /* ============ CARD_MSG — «מה מצדיק את זה» ============
    הפס הצדדי נשאר (הוא נושא את החומרה), אבל הפינה שלו מתעגלת עם
    הקופסה במקום להיחתך בזווית ישרה. */
@@ -3200,26 +3226,29 @@ tbody tr.vsp.g>td{border-inline-start:3px solid transparent!important}
    מבנה השורות, התור והגיליון אינם כאן — הם D2–D4.
    ====================================================================== */
 :root{
- --mark:#F4C430; --mark-ink:#2B2200; --mark-bg:#FDF3CF; --mark-line:#E2B524;
+ /* CRIT-4 (2.12, «שקט ומקצועי»): מבטא אחד — כחול-פטרול — לבחירה, לפוקוס ולתחום הפעיל.
+    הצהוב «מדף» והכחול הישן היו שתי מערכות הדגשה. נמדד: --mark על הסרגל 7.9:1, --mark-line
+    על לבן 3.7:1 (סימון גרפי ≥3:1), --mark-ink על --mark 8.4:1. */
+ --mark:#5BBAD0; --mark-ink:#0B2A31; --mark-bg:#E3F2F6; --mark-line:#2A8FA6;
  --paper:#ECEEED; --surface:#FFFFFF; --surface-2:#F5F6F5; --line:#DDE1DF; --line-soft:#E9ECEA;
  --ink:#17191D; --ink-2:#41444B; --ink-3:#575A61;
  --accent:#23262C; --accent-ink:#23262C; --accent-bg:#EEF0EF; --accent-line:#C6CBC8;
  --steady:#386A99;
  --shell:#17191D; --shell-ink:#ECEBE6; --shell-dim:#B4B3AD; --shell-mute:#A3A29C;
- --shell-track:#2A2D33; --shell-btn:#24272D; --shell-btn-h:#2F333A; --shell-acc:#F4C430;
+ --shell-track:#2A2D33; --shell-btn:#24272D; --shell-btn-h:#2F333A; --shell-acc:#5BBAD0;
  --bg:#ECEEED; --panel:#FFFFFF; --panel2:#F5F6F5; --panel0:#ECEEED;
  --dim:#41444B; --dimmer:#575A61; --soft:#41444B; --line2:#E9ECEA;
  --acc:#23262C; --accD:#23262C; --accL:#EEF0EF; --accBorder:#C6CBC8;
  --blue:#386A99; --blueL:#E3ECF4;
 }
 body.dark{
- --mark:#F4C430; --mark-ink:#2B2200; --mark-bg:#3A3215; --mark-line:#8C7420;
+ --mark:#5BBAD0; --mark-ink:#0B2A31; --mark-bg:#16323A; --mark-line:#3D9DB3;
  --paper:#16171A; --surface:#1D1F23; --surface-2:#23262B; --line:#30333A; --line-soft:#272A30;
  --ink:#ECEBE6; --ink-2:#C4C3BD; --ink-3:#A6A5A0;
  --accent:#E3E1DA; --accent-ink:#ECEBE6; --accent-bg:#2A2D33; --accent-line:#454951;
  --steady:#79A7D6;
  --shell:#0F1013; --shell-ink:#ECEBE6; --shell-dim:#B0AFA9; --shell-mute:#A09F99;
- --shell-track:#25282E; --shell-btn:#1E2025; --shell-btn-h:#2A2D33; --shell-acc:#F4C430;
+ --shell-track:#25282E; --shell-btn:#1E2025; --shell-btn-h:#2A2D33; --shell-acc:#5BBAD0;
  --bg:#16171A; --panel:#1D1F23; --panel2:#23262B; --panel0:#16171A;
  --dim:#C4C3BD; --dimmer:#A6A5A0; --soft:#C4C3BD; --line2:#272A30;
  --acc:#E3E1DA; --accD:#ECEBE6; --accL:#2A2D33; --accBorder:#454951;
@@ -3680,6 +3709,19 @@ body:not(.dense) #tbl tbody tr[data-i],body:not(.dense) #movtbl tbody tr[data-mi
 .wdetail .dtabs{padding-block:4px}
 /* UX6 · בקרה תקופתית — כותרת הקבוצה במסילה, ורשימת המוחרגים במסך הפרופיל */
 .railsect.railgrp{padding-top:10px;border-top:1px solid var(--shell-line,rgba(255,255,255,.12));margin-top:6px}
+button.railsect.railgrp{display:flex;align-items:center;gap:6px;width:calc(100% - 12px);margin-inline:6px;background:none;border-inline:0;border-bottom:0;color:inherit;font:inherit;cursor:pointer;text-align:start;border-radius:6px}
+button.railsect.railgrp:hover{color:var(--shell-ink);background:var(--shell-btn)}
+button.railsect.railgrp .gn{margin-inline-start:auto;font-family:var(--num);opacity:.8}
+button.railsect.railgrp .gch{font-size:12px;width:12px}
+.railsub2[hidden]{display:none}
+td.empty .emptyact{margin-inline-start:8px;vertical-align:middle;height:26px;padding:0 10px}
+/* CRIT-3 (2.12): בסרגל «מעקב רכש» עמדו 9 פעולות באותו משקל. העיקריות (אקסל, SAP) נשארות כפתור;
+   המשניות (זירוז, מייל לספקים, לוח הגעות) — שקטות, ומקבלות מסגרת בריחוף. אף פעולה לא הוסתרה. */
+.phdexp #expXls,.phdexp #lmailBtn,.phdexp #arrBtn{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-2)}
+.phdexp #expXls:hover,.phdexp #lmailBtn:hover,.phdexp #arrBtn:hover,.phdexp #lmailBtn[aria-pressed="true"],.phdexp #arrBtn[aria-pressed="true"]{border-color:var(--line);background:var(--surface-2,var(--panel2));color:var(--ink)}
+.skiplink{position:fixed;inset-inline-start:12px;top:-60px;z-index:9999;background:var(--ink);color:var(--surface,#fff);padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none}
+.skiplink:focus{top:10px}
+.keystbl td{padding:6px 10px;border-bottom:1px solid var(--line)} .keystbl kbd{font-family:var(--num);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;white-space:nowrap}
 #track .profx{margin:6px 0;font-size:var(--f-sm)}
 #track .profx summary{cursor:pointer;font-weight:700;color:var(--ink-2)}
 #track .profxt{width:100%;border-collapse:collapse;margin-top:6px}
@@ -3689,6 +3731,7 @@ body:not(.dense) #tbl tbody tr[data-i],body:not(.dense) #movtbl tbody tr[data-mi
 </style>
 </head>
 <body>
+<a class="skiplink" href="#tbl" onclick="event.preventDefault();const r=document.querySelector('#tbl tbody tr[data-i]');if(r){r.click();r.focus&&r.focus()}else document.getElementById('tbl').focus()">דלג לרשימה</a>
 <script>if(/[?&]topics(=|&|$)/.test(location.search))document.documentElement.classList.add('lite')</script>
 <div id="lite" dir="rtl"></div>
 <aside id="tpd" dir="rtl" hidden role="dialog" aria-modal="false" aria-labelledby="tpdT"></aside>
@@ -3727,7 +3770,7 @@ body:not(.dense) #tbl tbody tr[data-i],body:not(.dense) #movtbl tbody tr[data-mi
         <div class="mrow"><button class="etachip" id="etachip" type="button" hidden title="לחץ להסרת דוח ה-ETA"></button> <button class="etachip stale" id="storechip" type="button" hidden></button></div>
         <div class="mrow"><label class="btn" for="fe" title="דוח אספקות מתוכננות. נטען בנפרד מ-ZMRP ונשמר בין העלאות — ZMRP כל בוקר, ETA פעם בשבוע">⭱ דוח ETA<input type="file" id="fe" accept=".xlsx,.xls"></label></div>
       </div></div>
-    <label class="btn pri" for="f" title="העלאת קובץ ZMRP"><span>⭱ <span class="lbp">העלאת קובץ </span>ZMRP</span><input type="file" id="f" accept=".xlsx,.xls" aria-label="העלאת קובץ ZMRP"></label>
+    <label class="btn pri" for="f" title="העלאת קובץ ZMRP"><span>⭱ <span class="lbp">העלאת קובץ </span>ZMRP</span><input type="file" id="f" tabindex="-1" accept=".xlsx,.xls" aria-label="העלאת קובץ ZMRP"></label>
     <!-- ============ «⋯ עזרה ועוד» ============
          שלושה תפריטים («קבצים», «עזרה», «עוד») הופכים לאחד, בחלוקה
          לפי סוג: עזרה · קבצים · הגדרות. «עזרה» נשאר שמו של הכפתור,
@@ -3819,12 +3862,12 @@ body:not(.dense) #tbl tbody tr[data-i],body:not(.dense) #movtbl tbody tr[data-mi
       <div class="qpanel">
         <div class="phd"><span><span class="title" id="lt">—</span> <span class="sub" id="lc"></span></span>
           <span class="chips inline" id="chipsTop"></span><span class="chips inline" id="subChip" hidden></span>
-          <button class="btn" id="filtBtn" title="הצג או קפל את מסילת הסינון">☰<span class="lbl"> סינון</span></button><button type="button" id="kpiTog" title="קיפול רצועת המדדים — מחזיר גובה לרשימה">▴ מדדים</button><button type="button" id="denTog" title="צפיפות השורות — «צפופה» מורידה ריפוד בלבד, הגופן אינו קטן">≡ צפיפות</button><button type="button" id="colsBtn" aria-haspopup="true" aria-expanded="false" title="אילו עמודות מוצגות בטבלה. הבחירה נשמרת לכל תצוגה בנפרד">▦ עמודות</button><button type="button" id="phdInfo" class="subinfo" aria-expanded="false" aria-controls="phdSub" title="הצג את ההסבר המלא">ⓘ</button><span class="sub" id="phdSub">לחיצה על כותרת — מיון וסינון · ✓ טופל מעלה מהרשימה</span>
-          <span class="kbd" title="ניווט מקלדת — לעבור על התור בלי עכבר"><b>↑↓</b> פריט <b>←→</b> טאב <b>Enter</b> פתח <b>D</b> טופל <b>/</b> חיפוש</span>
+          <button class="btn" id="filtBtn" title="הצג או קפל את מסילת הסינון"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg><span class="lbl"> סינון</span></button><button type="button" id="kpiTog" title="קיפול רצועת המדדים — מחזיר גובה לרשימה">▴ מדדים</button><button type="button" id="denTog" title="צפיפות השורות — «צפופה» מורידה ריפוד בלבד, הגופן אינו קטן">≡ צפיפות</button><button type="button" id="colsBtn" aria-haspopup="true" aria-expanded="false" title="אילו עמודות מוצגות בטבלה. הבחירה נשמרת לכל תצוגה בנפרד">▦ עמודות</button><button type="button" id="phdInfo" class="subinfo" aria-expanded="false" aria-controls="phdSub" title="הצג את ההסבר המלא">ⓘ</button><span class="sub" id="phdSub">לחיצה על כותרת — מיון וסינון · ✓ טופל מעלה מהרשימה</span>
+          <span class="kbd" title="ניווט מקלדת — לעבור על התור בלי עכבר"><b>↑↓</b> פריט <b>←→</b> טאב <b>Enter</b> פתח <b>D</b> טופל <b>/</b> חיפוש <b>?</b> כל הקיצורים</span>
           <span class="bulkwrap" id="bulk"></span>
           <!-- UX2 · פעולות הקובץ בכותרת המסך, לפי המסך (EXPSET). עד כאן ישבו ב«⋯ עזרה ועוד».
                אותם מזהים ואותן פעולות — רק המקום השתנה. -->
-          <span class="phdexp" id="phdExp" role="group" aria-label="ייצוא ופעולות קובץ למסך הזה"><button class="btn" id="exportXls" title="ייצוא לאקסל">⭳<span class="lbl"> ייצוא לאקסל</span></button><button class="btn" id="sapXls" aria-label="עדכון ל-SAP" title="קובץ המלצות לעדכון פרמטרים ל-SAP — בפורמט ההעלאה המונית. מכיל את מה שבתצוגה הנוכחית ושיש לו המלצה ששונה מהקיים, בלי פריטי מלאי איטי/מת (להם יש קובץ נפרד). «פרופיל MRP» יוצאת ריקה למילוי ידני, ו«מלאי ביטחון מינימלי» מועתק כפי שהוא ב-SAP">⇪<span class="lbl"> עדכון ל-SAP</span><span class="lbs"> SAP</span></button><button class="btn" id="sapSlowXls" aria-label="מלאי איטי ל-SAP" title="אותו פורמט בדיוק, לפריטי מלאי איטי ומלאי מת שבתצוגה. ההחלטה שם היא «להפסיק להזמין», ולכן היא נבדקת ומאושרת בנפרד מכיוונון פרמטרים">⇪<span class="lbl"> מלאי איטי ל-SAP</span><span class="lbs"> מלאי איטי</span></button><button class="btn" id="expXls" title="דוח זירוז מול הספקים — מה פתוח, מה איחר, ומה לבקש מכל ספק. יורד כקובץ אקסל ונבנה על כל הקטלוג, לא על הסינון שעל המסך."><span aria-hidden="true">☎</span><span class="lbl"> ייצוא דוח זירוז</span></button><button type="button" class="btn" id="lmailBtn" aria-pressed="false" title="טיוטת מייל לספקים, לפי הבחירה ברצועה — מקובצת לפי ספק, באנגלית, לעריכה לפני שליחה">✉<span class="lbl"> מייל לספקים</span></button><button type="button" class="btn" id="arrBtn" aria-pressed="false" aria-label="לוח הגעות" hidden title="לוח הגעות: שורה לכל תאריך הגעה בדוח ה-ETA, לכל הפריטים שיש להם שורות בו (אחרי החיפוש והסינון). לחיצה נוספת מחזירה לטבלה"><span aria-hidden="true">◷</span><span class="lbl"> לוח הגעות</span><span class="lbs"> הגעות</span></button></span>
+          <span class="phdexp" id="phdExp" role="group" aria-label="ייצוא ופעולות קובץ למסך הזה"><button class="btn" id="exportXls" title="ייצוא לאקסל"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span class="lbl"> ייצוא לאקסל</span><span class="lbs"> אקסל</span></button><button class="btn" id="sapXls" aria-label="עדכון ל-SAP" title="קובץ המלצות לעדכון פרמטרים ל-SAP — בפורמט ההעלאה המונית. מכיל את מה שבתצוגה הנוכחית ושיש לו המלצה ששונה מהקיים, בלי פריטי מלאי איטי/מת (להם יש קובץ נפרד). «פרופיל MRP» יוצאת ריקה למילוי ידני, ו«מלאי ביטחון מינימלי» מועתק כפי שהוא ב-SAP"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg><span class="lbl"> עדכון ל-SAP</span><span class="lbs"> SAP</span></button><button class="btn" id="sapSlowXls" aria-label="מלאי איטי ל-SAP" title="אותו פורמט בדיוק, לפריטי מלאי איטי ומלאי מת שבתצוגה. ההחלטה שם היא «להפסיק להזמין», ולכן היא נבדקת ומאושרת בנפרד מכיוונון פרמטרים"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg><span class="lbl"> מלאי איטי ל-SAP</span><span class="lbs"> מלאי איטי</span></button><button class="btn" id="expXls" aria-label="ייצוא דוח זירוז" title="דוח זירוז מול הספקים — מה פתוח, מה איחר, ומה לבקש מכל ספק. יורד כקובץ אקסל ונבנה על כל הקטלוג, לא על הסינון שעל המסך."><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span class="lbl"> ייצוא דוח זירוז</span><span class="lbs"> זירוז</span></button><button type="button" class="btn" id="lmailBtn" aria-pressed="false" aria-label="מייל לספקים" title="טיוטת מייל לספקים, לפי הבחירה ברצועה — מקובצת לפי ספק, באנגלית, לעריכה לפני שליחה"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="lbl"> מייל לספקים</span><span class="lbs"> מייל</span></button><button type="button" class="btn" id="arrBtn" aria-pressed="false" aria-label="לוח הגעות" hidden title="לוח הגעות: שורה לכל תאריך הגעה בדוח ה-ETA, לכל הפריטים שיש להם שורות בו (אחרי החיפוש והסינון). לחיצה נוספת מחזירה לטבלה"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="lbl"> לוח הגעות</span><span class="lbs"> הגעות</span></button></span>
           <span class="btn" id="histChip" hidden title="מה השתנה מאז ההעלאה הקודמת"></span>
           <span class="gseg" id="gseg" role="radiogroup" aria-label="קיבוץ הרשימה" hidden><button type="button" role="radio" data-gb="decision">לפי החלטה</button><button type="button" role="radio" data-gb="supplier">לפי ספק</button></span>
           <span class="doors" id="doors"><button class="btn" id="apBtn" hidden title="מתוך ההמלצות של ההעלאה הקודמת — כמה שונו בפועל ב-SAP"><span class="di">✔</span><span class="fn" id="apN">0</span><span class="dl"> יושמו ב-SAP</span><span class="lbl" id="apV"></span></button>
@@ -3878,7 +3921,7 @@ body:not(.dense) #tbl tbody tr[data-i],body:not(.dense) #movtbl tbody tr[data-mi
         <p class="shortlink" id="shortlink" hidden><span id="shortlinkTx"></span>
           <button type="button" id="shortlinkGo">לרשימת החוסרים</button></p>
         <div class="seg" id="track"></div>
-        <div class="rows"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+        <div class="rows"><table id="tbl" tabindex="-1"><thead></thead><tbody></tbody></table></div>
         <!-- ARRIVALS_FULL · לוח ההגעות במקום הטבלה, רק ב«רכש ואספקות» (arrSync) -->
         <div class="arrb" id="arrb" hidden></div>
         <!-- ============ קובץ SAP מתוך בחירה — עיצוב שלב 6ב ============
@@ -3889,7 +3932,7 @@ body:not(.dense) #tbl tbody tr[data-i],body:not(.dense) #movtbl tbody tr[data-mi
           <span class="sapbarInfo" id="sapbarInfo" role="status" aria-live="polite"></span>
           <span class="sapbarOut" id="sapbarOut" hidden><span id="sapbarOutN"></span>
             <button type="button" class="btn" id="sapbarOutClr">בטל אותם</button></span>
-          <button type="button" class="btn pri" id="sapbarGo" data-bulk="sap-file" title="רק השורות שסימנת, באותו פורמט כמו «עדכון ל-SAP»">⇪ קובץ SAP לנבחרים</button>
+          <button type="button" class="btn pri" id="sapbarGo" data-bulk="sap-file" title="רק השורות שסימנת, באותו פורמט כמו «עדכון ל-SAP»"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg> קובץ SAP לנבחרים</button>
           <button type="button" class="btn" id="sapbarClr" data-bulk="clear">נקה בחירה</button></div>
         <div class="pager"><span><span id="pgL"></span><button type="button" id="capAll" class="capall" data-capall="1" hidden></button><button type="button" id="selAll" class="capall" hidden></button></span><span id="pgR"></span></div>
       </div>
@@ -7302,15 +7345,39 @@ const MODES=[
    נעשה, בנפרד ממה שעוד לא.
    השדה החמישי הוא השם הקצר שבמסילה: ב-1366 המסילה 186px, ושם של יותר
    מ-14 תווים דחק את המונה החוצה (נמדד). השם המלא — בכותרת המסך ובבועית. */
+/* ============ ICONS (CRIT-3, 2.12) — סט אייקונים אחד במקום תווי Unicode ============
+   הביקורת: ◱ ⚠ ⇄ ◆ ❤ ⚒ ☰ — תווים מגופנים שונים, בעובי ובגודל שונים, ו-❤ ל«מלאי עודף
+   ומת» לא אומר דבר. כאן: רשת 24, קו 1.75, צבע currentColor — אחידים בכל מקום.
+   הצורות בסגנון Lucide (ISC License, lucide.dev). flip — אייקון כיווני שמתהפך ב-RTL. */
+const ICO={
+ inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+ alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+ sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+ archive:'<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+ database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ check:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+ filter:'<path d="M22 3H2l8 9.46V19l4 2v-8.54z"/>',
+ columns:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18M15 3v18"/>',
+ mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+ calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'};
+const ICO_FLIP=new Set(['truck','list']);
+function ico(name,cls){const d=ICO[name];if(!d)return '';
+ return `<svg class="ico${ICO_FLIP.has(name)?' flip':''}${cls?' '+cls:''}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`}
 const NAV=[
- ['home',   'חריגים לטיפול',                  '◱','var(--acc)',     'חריגים לטיפול'],
- ['today',  'חוסרים והזמנות לקוח לא מכוסות',  '⚠','var(--critical)','חוסרים ולקוחות'],
- ['line',   'מעקב הזמנות רכש',                '⇄','var(--steady)',  'מעקב רכש'],
- ['month',  'פרמטרי תכנון (MRP)',             '◆','var(--trend)',   'פרמטרי תכנון'],
- ['cap',    'מלאי עודף, איטי תנועה ומת',      '❤','var(--capital)', 'מלאי עודף ומת'],
- ['qual',   'נתוני אב חסרים',                 '⚒','var(--high)',    'נתוני אב חסרים'],
- ['catalog','קטלוג פריטים',                   '☰','var(--calm)',    'קטלוג פריטים'],
- ['applied','בקרת יישום',                     '✓','var(--calm)',    'בקרת יישום']];
+ ['home',   'חריגים לטיפול',                  'inbox','var(--acc)',     'חריגים לטיפול'],
+ ['today',  'חוסרים והזמנות לקוח לא מכוסות',  'alert','var(--critical)','חוסרים ולקוחות'],
+ ['line',   'מעקב הזמנות רכש',                'truck','var(--steady)',  'מעקב רכש'],
+ ['month',  'פרמטרי תכנון (MRP)',             'sliders','var(--trend)',   'פרמטרי תכנון'],
+ ['cap',    'מלאי עודף, איטי תנועה ומת',      'archive','var(--capital)', 'מלאי עודף ומת'],
+ ['qual',   'נתוני אב חסרים',                 'database','var(--high)',    'נתוני אב חסרים'],
+ ['catalog','קטלוג פריטים',                   'list','var(--calm)',    'קטלוג פריטים'],
+ ['applied','בקרת יישום',                     'check','var(--calm)',    'בקרת יישום']];
 /* הדלתות שבתוך כל תחום — כל מסלול ותיק מופיע כאן, ולכן נגיש. */
 const AREA_OF={home:'home',today:'today',burn:'today',cust:'today',done:'applied',
  line:'line',follow:'line',rise:'month',month:'month',floor:'month',trend:'month',first:'month',applied:'applied',
@@ -7712,11 +7779,11 @@ function colsSync(){
  /* D1 — הכפתור הוא «תצוגה» ולא רק «עמודות»: הוא גם הדלת לצפיפות
     ולרצועת המדדים, ולכן אינו נעלם במסך שאין בו בורר עמודות. */
  b.hidden=false;b.dataset.cols=on?'1':'0';
- if(!on){b.classList.remove('on');b.textContent='▦ תצוגה';b.title='צפיפות השורות ורצועת המדדים'}
+ if(!on){b.classList.remove('on');b.innerHTML=ico('columns')+' תצוגה';b.title='צפיפות השורות ורצועת המדדים'}
  else{const v=colViewKey();
   const custom=!!colSaved()[v];
   b.classList.toggle('on',custom&&!document.getElementById('colspick').classList.contains('open'));
-  b.textContent=custom?`▦ תצוגה · ${visCols().length} עמודות`:'▦ תצוגה';
+  b.innerHTML=ico('columns')+(custom?` תצוגה · ${visCols().length} עמודות`:' תצוגה');
   b.title=`אילו עמודות מוצגות ב${colViewName(v)}`
    +`. הבחירה נשמרת לתצוגה הזאת בנפרד${custom?' · פריסה מותאמת פעילה':''}`}}
 function prefsLbl(){
@@ -7914,7 +7981,7 @@ function modeRows(m){const c=MODESET[m];if(!c||!QF)return [];
 const MODE_KEY='planner_mode_v1';
 function modeSaved(){try{const m=localStorage.getItem(MODE_KEY);return MODESET[m]?m:null}catch(_){return null}}
 function setMode(m,sub){if(!MODESET[m])return;mode=m;const c=MODESET[m];
- MREASON=(m==='month'&&MREASONS.some(x=>x[0]===sub))?sub:'';
+ MREASON=(m==='month'&&MREASONS.some(x=>x[0]===sub))?sub:'';CHG='';
  try{localStorage.setItem(MODE_KEY,m)}catch(_){}
  cur=c.cur;track=c.track;trackPicked=true;closeDetail();
  MODES.forEach(([k])=>document.body.classList.toggle('mode-'+k,k===m));
@@ -9265,6 +9332,10 @@ function greetSync(){
    המלצה 0 (התצוגה המקדימה של S2 מראה את זה). המספר הוא עכשיו מספר
    השורות בקובץ, באותו מסנן שבונה אותו. */
 /* «מוצג 1-0 מתוך 0» הופיע בכל מסך ריק, והקטלוג כתב «7990» בלי מפריד. */
+/* CRIT-5 (2.12): מסך ריק אמר את הסיבה בלי דרך החוצה. כאן הפעולה שפותרת אותה — אותו קלט
+   «ETA» שבתפריט הקובץ, ואותו «נקה פילטרים». */
+const EMPTY_ETA='<label class="btn emptyact" for="fe">טען דוח ETA</label>';
+const EMPTY_CLR='<button type="button" class="btn emptyact" onclick="document.getElementById(\'fclr\').click()">נקה סינון</button>';
 function pgTxt(shown,total){return total?`מוצג 1-${shown.toLocaleString('he-IL')} מתוך ${total.toLocaleString('he-IL')}`:'אין פריטים'}
 function sapDueN(){return modeRows('month').filter(sapMassUsable).length}
 function navSub(k){
@@ -9281,6 +9352,10 @@ function navSub(k){
    return cap.length?`שווי עודף ${moneyMix(cap,r=>r.expCap||0,true)}`:''}
   if(k==='applied'&&APPLIED)return `${APPLIED.done} יושמו`;
   return ''}
+/* CRIT-5 (2.12): «אפס כנתון ואפס כחוסר בנתון הם שני מצבים» (עיקרון 4). «הזמנות רכש באיחור 0»
+   בלי דוח ETA אינו «אף אחד לא באיחור» — אין תאריכים בכלל. המונה (data-count) לא השתנה. */
+const noEta=k=>k==='stale'&&!ETA;
+let RAILGRP_OPEN=false;try{RAILGRP_OPEN=localStorage.getItem('planner_railgrp')==='1'}catch(_){}
 function tiles(){
  const t=document.getElementById('tabs');
  const sub=navSub;
@@ -9295,8 +9370,8 @@ function tiles(){
   const {n,hot:hot0}=navCount(k),hot=info?0:hot0;
   const on=(k==='moves')?(cur==='moves'):(mode===k&&cur!=='moves');
   return `<button type="button" class="tab mode navtab ${cls||''} ${on?'sel':''}${hot?' alert':''}"
-   style="--c:${c}" data-m="${k}" data-nav="${k}" data-nav-level="main" data-xp="nav-${k}" aria-pressed="${on?'true':'false'}"
-   title="${esc(name)} — ${esc(NAV_WHAT[k]||'')}${sub(k)?' · '+esc(sub(k)):''}"><span class="nico">${ico}</span><span class="t">${esc(short||name)}</span>
+   style="--c:${c}" data-m="${k}" data-nav="${k}" data-nav-level="main" data-xp="nav-${k}" aria-pressed="${on?'true':'false'}"${on?' aria-current="page"':''}
+   title="${esc(name)} — ${esc(NAV_WHAT[k]||'')}${sub(k)?' · '+esc(sub(k)):''}"><span class="nico">${ICO[ico]?window.ico(ico):ico}</span><span class="t">${esc(short||name)}</span>
    ${info?'':`<span class="bdg${n?'':' zero'}" data-count="${n}">${k==='moves'?'▤':n.toLocaleString('he-IL')}</span>`}
    <span class="m what">${esc(NAV_WHAT[k]||'')}</span>${sub(k)?`<span class="m stat">${esc(sub(k))}</span>`:''}</button>`};
  t.innerHTML=NAV.map(a=>ent(a[0],a[1],a[2],a[3],'',a[4])).join('');
@@ -9305,13 +9380,23 @@ function tiles(){
  const subs=SUBNAV[area]||[];
  const sb=document.getElementById('railsub');
  if(sb){
+  const gi=subs.findIndex(x=>x[0]==='@');let grp=false;
+  const grpOpen=gi>=0&&(RAILGRP_OPEN||subs.slice(gi+1).some(x=>x[0]===mode));
   sb.innerHTML=subs.length?`<div class="railsect">בתוך ${esc((a=>a[4]||a[1])(NAV.find(x=>x[0]===area)||[,'']))}</div>`
-   +subs.map(([k,nm,full])=>{if(k==='@')return `<div class="railsect railgrp">${esc(nm)}</div>`;const {n}=navCount(k);
+   +subs.map(([k,nm,full])=>{if(k==='@'){grp=true;
+     /* CRIT-3 (2.12): «בקרה תקופתית» — שש דלתות שנבדקות בערך פעם בחודש. מקופלת לשורה אחת
+        (16 קישורים במסילה → 10), ונפתחת בלחיצה; פתוחה תמיד כשעומדים על אחת מהן. המונה בשורה
+        הוא מספר הבדיקות ולא סכום פריטים — פריט יכול להופיע ביותר מבדיקה אחת. */
+     const n=subs.length-1-subs.findIndex(x=>x[0]==='@');
+     return `<button type="button" class="railsect railgrp" id="railGrpBtn" aria-expanded="${grpOpen?'true':'false'}" title="${grpOpen?'קפל':'פתח'} — ${n} בדיקות שגרתיות, בערך פעם בחודש"><span class="gch" aria-hidden="true">${grpOpen?'▾':'◂'}</span><span class="gl">${esc(nm)}</span><span class="gn">${n}</span></button>`}
+    const {n}=navCount(k);
     const on=(k==='moves')?(cur==='moves'):(mode===k&&cur!=='moves');
-    return `<button type="button" class="railsub2 ${on?'sel':''}" data-m="${k}" data-nav="${k}" data-nav-level="sub"
+    return `<button type="button" class="railsub2 ${on?'sel':''}${grp?' ingrp':''}"${grp&&!grpOpen?' hidden':''} data-m="${k}" data-nav="${k}" data-nav-level="sub"${on?' aria-current="page"':''}
      data-xp="nav-${k}" title="${esc(full||nm)} — ${esc(NAV_WHAT[k]||'')}"><span class="t">${esc(nm)}</span>
-     <span class="bdg${n?'':' zero'}" data-count="${n}">${k==='moves'?'▤':n.toLocaleString('he-IL')}</span></button>`}).join(''):'';
+     <span class="bdg${n?'':' zero'}" data-count="${n}"${noEta(k)?' title="אין דוח ETA — אין תאריכים לבדוק, ולא «אפס באיחור»"':''}>${k==='moves'?'▤':noEta(k)?'—':n.toLocaleString('he-IL')}</span></button>`}).join(''):'';
  }
+ {const g=document.getElementById('railGrpBtn');if(g)g.onclick=()=>{RAILGRP_OPEN=g.getAttribute('aria-expanded')!=='true';
+   try{localStorage.setItem('planner_railgrp',RAILGRP_OPEN?'1':'0')}catch(_){}tiles()}}
  {const dt=document.getElementById('denTog');
   if(dt&&!dt.__w){dt.__w=1;
    dt.onclick=()=>{const on=document.body.classList.toggle('dense');
@@ -9334,6 +9419,8 @@ function tiles(){
     prefsLbl()}}}
  prefsLbl();colsWire();phdSubWire();
  const wireNav=e=>e.onclick=()=>{
+   /* CRIT-6: מעבר מסך במסילה סוגר את מגירת הסינון (ראה __filtShut) */
+   if(window.__filtShut&&!matchMedia('(max-width:760px)').matches)window.__filtShut();
    if(e.dataset.m==='moves'){cur='moves';closeDetail();render();return}
    /* «חוסרים לטיפול» נפתח דרך shortOpen כדי שקבוצה שקופלה בעבר לא
       תסתיר שורות מהרשימה שהמונה בקטלוג סופר. */
@@ -9632,6 +9719,7 @@ function currentRows(){
     לפי שווי בבלוקי מטבע; capPick רק מצמצם אותה לידית אחת. */
  if(cur==='today'&&track==='cap')return capRows();
  if(cur==='today'){const l=decisionList(track);
+   if(CHG&&mode==='home')return l.filter(chgFn(CHG));
    return MREASON&&track==='month'?l.filter(mreasonFn(MREASON)):l}
  /* הדלי הבוער — ממוין לפי שווי הפער, בתוך בלוק המטבע (מדיניות BZ) */
  if(track==='burn'){const by=burnRows().sort((a,b)=>(curPos(a)-curPos(b))||(burnVal(b)-burnVal(a)));
@@ -9691,7 +9779,7 @@ function renderBulk(rows){
  if(!n||cur==='moves'){el.innerHTML='';return}
  const active=FDEF.filter(([k])=>SEL[k].size).map(([,l])=>l)
    .concat(Object.keys(colFilters).map(c=>COLLABEL[c]||c));
- el.innerHTML=`<button class="bulkbtn" id="bulkBtn" data-xp="q-bulk">⚑ סמן ${n.toLocaleString('he-IL')} פריטים</button>
+ el.innerHTML=`<button class="bulkbtn" id="bulkBtn" data-xp="q-bulk">${ico('check')} סמן ${n.toLocaleString('he-IL')} פריטים</button>
   <div class="bulkmenu" id="bulkMenu">
    <div class="bh">מסמן את <b>${n.toLocaleString('he-IL')}</b> הפריטים שברשימה כרגע${
      active.length?` · סינון פעיל: ${esc(active.join(' · '))}`:' · <b>ללא סינון</b>'}</div>
@@ -11595,7 +11683,7 @@ function renderDecisions(rows){
         :'בדוח אין עמודות 3 השנים, ולכן אי אפשר לומר על פריט שלא נצרך מעולם.')
      :track==='done'?'לא סימנת עדיין אף פריט כ"טופל". סימון מוציא פריט מתור העבודה עד שתבטל אותו כאן.'
      :track==='prof'?(PROF_TAB==='down'?'אין פריט ZM שתדירות הצריכה שלו מצדיקה פרופיל נמוך יותר.':'אין פריט PD שהצריכה נטו שלו מצדיקה מעבר ל-ZM-C.')
-     :track==='stale'?(ETA?'אף שורה בדוח ה-ETA אינה נושאת תאריך שכבר עבר — הדוח נקי.':'לא נטען דוח ETA, ולכן אין תאריכי הגעה לבדוק.')
+     :track==='stale'?(ETA?'אף שורה בדוח ה-ETA אינה נושאת תאריך שכבר עבר — הדוח נקי.':'לא נטען דוח ETA, ולכן אין תאריכי הגעה לבדוק. '+EMPTY_ETA)
      :track==='cap'?(mode==='capPO'?'אין פריט עם רכש פתוח שימשיך להיכנס למלאי עודף — שום כסף אינו בדרך פנימה למלאי העודף.'
         :mode==='capStop'?'אין פריט שבו נקודת ההזמנה חיה והמנוע מציע מספר נמוך ממנה — אין הזמנה חוזרת לעצור בפרמטר.'
         :mode==='capBiz'?'אין מלאי מת שה-ROP שלו כבוי ואין התנגשות מדיניות — לכל שווי העודף יש פרמטר או ביטול רכש שאפשר למשוך.'
@@ -11844,7 +11932,7 @@ function render(){LAST_VIEW=null;sapBtnSync();capAllSync(null);if(!QF)return;
  LAST_VIEW=rows;                               /* VIEW_SHEET */
  vlist('tbl',view.map((r,i)=>({k:'i',i,h:()=>`<tr data-row data-i="${i}" class="sev${r.sev}">`+colRowHTML(r)+'</tr>'})),
   {view,ncol:visCols().length,wire:vwire(view),
-   empty:`<tr><td colspan="${visCols().length}" class="empty">אין פריטים — ${Object.keys(colFilters).length||FDEF.some(([k])=>SEL[k].size)?'ייתכן שהסינון הוא הסיבה':'רשימה ריקה'}</td></tr>`});
+   empty:`<tr><td colspan="${visCols().length}" class="empty">אין פריטים — ${Object.keys(colFilters).length||FDEF.some(([k])=>SEL[k].size)?'ייתכן שהסינון הוא הסיבה. '+EMPTY_CLR:'רשימה ריקה'}</td></tr>`});
  document.getElementById('pgL').textContent=pgTxt(view.length,rows.length);
  document.getElementById('pgR').textContent=`${QF.all.length.toLocaleString('he-IL')} מק״טים בקובץ`}
 /* ============ אריח תנועות אחרונות (v0.12) ============ */
@@ -12031,7 +12119,18 @@ function dropBar(ctx,x,y,w,h){const r=w/2;h=Math.max(h,r);
    מה שנשאר במכוון: **מספר מעל כל עמודה.** הכלל הכללי הוא לא לתייג
    כל נקודה, אבל כאן יש 12 מספרים שלמים קטנים, והמעתד אמר במפורש
    «אני חייב לראות הכל». הרעש בא מהעיגולים ומההילה, לא מהמספרים. */
-const CHART_SURF='#23262e';
+/* CRIT-4 (2.12): הגרף צויר על לוח כהה קבוע (CHART_SURF) גם בתוך כרטיס בהיר — הביקורת זיהתה
+   אותו כרכיב ממערכת אחרת. עכשיו הלוח הולך עם הנושא: בהיר בבהיר, כהה בכהה, ולכל אחד פלטה
+   משלו — שתיהן נבדקות ב-contrast.js מול הלוח שלהן (טקסט 4.5, סימן 3). chartTheme() נקרא
+   בתחילת כל ציור. */
+const CHART_THEMES={
+ dark:{surf:'#23262e',C:{base:'#8B9AB0',spike:'#F0A93C',drop:'#B49BEA',cur:'#9BA8BC',med:'#6BA0FF',ink:'#E8EDF5',ink2:'#9BA8BC',ink3:'#8794A8'},
+  X:{grid:'rgba(232,237,245,.18)',curFill:'rgba(155,168,188,.18)',zero:'rgba(155,168,188,.45)',grid2:'rgba(255,255,255,.12)',rop:'rgba(233,167,0,.85)'}},
+ light:{surf:'#f6f7f6',C:{base:'#768092',spike:'#A86300',drop:'#7454BE',cur:'#7A8494',med:'#23829A',ink:'#17191D',ink2:'#41444B',ink3:'#575A61'},
+  X:{grid:'rgba(23,25,29,.12)',curFill:'rgba(118,128,146,.16)',zero:'rgba(118,128,146,.5)',grid2:'rgba(23,25,29,.10)',rop:'rgba(168,99,0,.9)'}}};
+let CHART_SURF=CHART_THEMES.dark.surf,CHART_X=CHART_THEMES.dark.X;
+function chartTheme(){const t=CHART_THEMES[document.body.classList.contains('dark')?'dark':'light'];
+ CHART_SURF=t.surf;CHART_X=t.X;for(const k of Object.keys(CHART_C))delete CHART_C[k];Object.assign(CHART_C,t.C)}
 /* הצעדים הכהים, קשיחים: המשטח אינו מתהפך, ולכן גם הם לא. */
 const CHART_C={base:'#8B9AB0',spike:'#F0A93C',drop:'#B49BEA',cur:'#9BA8BC',
   med:'#6BA0FF',ink:'#E8EDF5',ink2:'#9BA8BC',
@@ -12054,7 +12153,7 @@ function barChart(cv,r){
  /* UX5 — 208→168: יותר מהגרף בתוך החלון ב-1440×900; העמודות, התוויות והמקרא זהים */
  const {ctx,W,H}=hidpi(cv,168);
  ctx.clearRect(0,0,W,H);
- ctx.fillStyle=CHART_SURF;roundRect(ctx,0,0,W,H,12);ctx.fill();
+ chartTheme();ctx.fillStyle=CHART_SURF;roundRect(ctx,0,0,W,H,12);ctx.fill();
  const hist=[...r.months].reverse(),histLabs=[...LABELS].reverse();
  const hasCur=r.curMonth!=null;const cl=hasCur?curMonthLabel():null;
  const d=hasCur?[...hist,r.curMonth]:hist;
@@ -12068,7 +12167,7 @@ function barChart(cv,r){
  const spike=new Set(r.A.spikes.map(s=>s.i)),drop=new Set(r.A.drops.map(s=>s.i));
  const yOf=v=>base-(Math.abs(v)/max)*(base-padTop);
  /* קו הבסיס — hairline, לא מקווקו */
- ctx.strokeStyle='rgba(232,237,245,.18)';ctx.lineWidth=1;
+ ctx.strokeStyle=CHART_X.grid;ctx.lineWidth=1;
  ctx.beginPath();ctx.moveTo(padX,base+.5);ctx.lineTo(W-padX,base+.5);ctx.stroke();
  /* ============ הכיתוב ירד מהקו ============
     הניסוח הראשון הצמיד את «חציון N» לקו עצמו, והוא התנגש בערכים של
@@ -12088,13 +12187,13 @@ function barChart(cv,r){
    /* עמודה דקה: עד 24px, והאוויר שנשאר במשבצת הוא המפריד */
    const w=Math.min(bw-6,22),cx=padX+i*bw+bw/2,x=cx-w/2,y=yOf(v);
    const col=isCur?CHART_C.cur:isSpike?CHART_C.spike:isDrop?CHART_C.drop:CHART_C.base;
-   if(isCur){ctx.fillStyle='rgba(155,168,188,.18)';dropBar(ctx,x,y,w,base-y);ctx.fill();
+   if(isCur){ctx.fillStyle=CHART_X.curFill;dropBar(ctx,x,y,w,base-y);ctx.fill();
      ctx.strokeStyle=CHART_C.cur;ctx.setLineDash([4,3]);ctx.lineWidth=1.5;
      dropBar(ctx,x,y+.5,w,base-y-.5);ctx.stroke();ctx.setLineDash([])}
    /* ============ אפס נראה כמו אפס ============
       `dropBar` כופה h ≥ רדיוס, ולכן חודש בלי מכירה צויר ככיפה בגובה
       חצי עמודה — קריא כ-2 ולא כ-0. אפס מקבל נציג שטוח. */
-   else if(v===0){ctx.fillStyle='rgba(155,168,188,.45)';ctx.fillRect(x,base-2,w,2)}
+   else if(v===0){ctx.fillStyle=CHART_X.zero;ctx.fillRect(x,base-2,w,2)}
    else{ctx.fillStyle=col;dropBar(ctx,x,y,w,base-y);ctx.fill()}
    /* הערך מעל הכיפה, בדיו. חריגה מקבלת ▲/▼ — ערוץ שאינו צבע. */
    ctx.textAlign='center';ctx.textBaseline='alphabetic';
@@ -12116,14 +12215,14 @@ function projChart(cv,r){
     ולכן «12px שבוע» הם באמת 12px ולא 6. */
  const {ctx,W,H}=hidpi(cv,164);
  ctx.clearRect(0,0,W,H);
- ctx.fillStyle=CHART_SURF;roundRect(ctx,0,0,W,H,12);ctx.fill();
+ chartTheme();ctx.fillStyle=CHART_SURF;roundRect(ctx,0,0,W,H,12);ctx.fill();
  const wk=12,padX=34,padTop=22,padBot=30,pts=[];
  for(let w=0;w<=wk;w++){const v=r.free-r.rate*(w*7/30);pts.push(v)}
  const mx=Math.max(...pts,r.rop,1),mn=Math.min(...pts,0);
  const sx=w=>padX+(W-padX*2)*(w/wk),sy=v=>H-padBot-((v-mn)/((mx-mn)||1))*(H-padTop-padBot);
- ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1.5;ctx.setLineDash([6,6]);
+ ctx.strokeStyle=CHART_X.grid2;ctx.lineWidth=1.5;ctx.setLineDash([6,6]);
  ctx.beginPath();ctx.moveTo(padX,sy(0));ctx.lineTo(W-padX,sy(0));ctx.stroke();
- ctx.strokeStyle='rgba(233,167,0,.85)';ctx.beginPath();ctx.moveTo(padX,sy(r.rop));ctx.lineTo(W-padX,sy(r.rop));ctx.stroke();ctx.setLineDash([]);
+ ctx.strokeStyle=CHART_X.rop;ctx.beginPath();ctx.moveTo(padX,sy(r.rop));ctx.lineTo(W-padX,sy(r.rop));ctx.stroke();ctx.setLineDash([]);
  /* קו 2px בלי הילה — ההילה היא דיו שאינו נתון */
  ctx.strokeStyle=CHART_C.med;ctx.lineWidth=2;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
  pts.forEach((v,w)=>w?ctx.lineTo(sx(w),sy(v)):ctx.moveTo(sx(w),sy(v)));ctx.stroke();
@@ -12368,6 +12467,11 @@ function decisionBlock(r){
     <p>«סמן כטופל» אומר לכלי שטיפלת — <b>הכלי לא בדק דבר</b>, הוא מקבל את מה שאמרת. זה <b>אינו</b> «השינוי זוהה בדוח SAP הבא»: אימות אמיתי מגיע רק כשהדוח הבא מראה שהפרמטר אכן זז.</p>
     <p>הפריט יוצא מתור העבודה ל-${DAYS(markTTL('handled'))} ימים ואז חוזר מעצמו לסיווג האמיתי שלו, כדי שהדוח הבא יוכל להראות אם השינוי בוצע. הסימון נשמר בדפדפן הזה בלבד ושורד רענון.</p>
    </details></div></div>`}
+/* CRIT-6 (2.12): גובה הכותרת הנעוצה של הכרטיס → --ohead-h, כדי שהלשוניות ייעצו מתחתיה */
+(()=>{const d=document.getElementById('detail');if(!d)return;
+ const set=()=>{const h=d.querySelector('.ohead');d.style.setProperty('--ohead-h',(h?h.offsetHeight:0)+'px')};
+ const ro=typeof ResizeObserver==='function'?new ResizeObserver(set):null;
+ new MutationObserver(()=>{const h=d.querySelector('.ohead');if(ro&&h)ro.observe(h);set()}).observe(d,{childList:true})})();
 function detail(r){CURRENT_DETAIL=r;openDetail();const A=r.A;const ic={err:'✖',warn:'▲',ok:'✔',info:'ℹ',idea:'💡'};
  /* ============ חריגות בהיסטוריה ============
     נמדד: 248 פריטים בדוח מחזיקים פיק ו-30 מחזיקים צניחה, אבל «פיק»
@@ -13028,9 +13132,12 @@ function doSapMass(kind,onlyRows){
  ws['!cols']=[{wch:18},{wch:8},{wch:12},{wch:18},{wch:18},{wch:12},{wch:12},{wch:16}];
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'גיליון1');
  const d=new Date(),p2=n=>String(n).padStart(2,'0');
- const nm=kind==='slow'?'SAP_SlowStock':'SAP_Params';
- XLSX.writeFile(wb,`${nm}_${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.xlsx`);
- toast(`⭳ ${(aoa.length-1).toLocaleString('he-IL')} שורות${kind==='slow'?' · מלאי איטי/מת':''} · «פרופיל MRP» ריקה למילוי ידני`)}
+ const nm=kind==='slow'?'SAP_SlowStock':'SAP_Params',fname=`${nm}_${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.xlsx`;
+ XLSX.writeFile(wb,fname);
+ /* CRIT-2 (2.12): ההודעה נושאת את שם הקובץ, אומרת שהקובץ עדיין לא שינה דבר ב-SAP, ומובילה
+    למקום שבו רואים אם העדכון נקלט — «בקרת יישום» (אחרי העלאה לSAP וטעינת הדוח הבא). */
+ toast(`⭳ ${fname} · ${(aoa.length-1).toLocaleString('he-IL')} שורות${kind==='slow'?' · מלאי איטי/מת':''} · «פרופיל MRP» ריקה למילוי ידני · שום דבר לא השתנה ב-SAP עד שתעלה את הקובץ`,
+  {label:'בקרת יישום',run:()=>setMode('applied'),ms:12000})}
 /* ============ S2 · לפני קובץ SAP — מה ייכנס, מה לא, ולמה ============
    הקובץ נכתב ל-SAP, ועד עכשיו ההודעה היחידה הייתה מספר השורות *אחרי*
    ההורדה. כאן הוא מוצג לפני, יחד עם מה שבתצוגה ולא ייכנס ולמה.
@@ -13068,7 +13175,11 @@ function sapPlan(kind,view,pool){
  const why={};let out=0;
  for(const r of (pool||view||[])){if(inSet.has(r))continue;out++;
   const k=sapWhyOut(r,kind)||'other';why[k]=(why[k]||0)+1}
- return {rows:aoa.length-1,total:(pool||view||[]).length,out,why}}
+ /* CRIT-2 (2.12): מה הקובץ משנה — אותן שורות בדיוק (אותו מסנן), SS ו-ROP המוצעים מול הקיים */
+ const inc=(view||[]).filter(sapPred(kind)),dir=(a,b)=>a>b?'up':a<b?'down':'same';
+ const chg={rop:{up:0,down:0,same:0},ss:{up:0,down:0,same:0}};
+ for(const r of inc){chg.rop[dir(r.sugROP||0,r.rop||0)]++;chg.ss[dir(r.sugSS||0,r.ss||0)]++}
+ return {rows:aoa.length-1,total:(pool||view||[]).length,out,why,chg,sample:inc.slice(0,3)}}
 function sapPreview(kind,sel){
  if(sapNoList()&&!sel){toast(SAP_NO_LIST);return}
  if(sapNoBase()){toast(SAP_NO_BASE);return}
@@ -13078,8 +13189,16 @@ function sapPreview(kind,sel){
  const hidN=sel?sapHidden().length:0;
  const P=sapPlan(kind,view,pool);
  const N=n=>n.toLocaleString('he-IL');
+ /* CRIT-2 (2.12): שם המסך כפי שהוא במסילה (היה שם פנימי, «החלטות היום», בכל מסך), ובלי
+    סימון — נאמר במפורש שהקובץ נבנה מכל התצוגה, ולא רק ממה שסומן. */
+ const selN=(typeof SAPSEL!=='undefined'&&SAPSEL)?SAPSEL.size:0;
  const src=sel?`נבחרו ידנית: ${N(P.total)} פריטים${hidN?` · מתוכם ${N(hidN)} מוסתרים בסינון הנוכחי — הם בחישוב שלמטה`:''}`
-  :`בתצוגה הנוכחית («${esc((DEF.find(d=>d[0]===cur)||[,'רשימה'])[1])}»${track==='tier'?' · רצפת מדרגה':''}): ${N(P.total)} פריטים`;
+  :`בתצוגה הנוכחית («${esc(screenName())}»${track==='tier'?' · רצפת מדרגה':''}): ${N(P.total)} פריטים · ${selN?`${N(selN)} מסומנים, אבל הקובץ הזה נבנה מכל התצוגה — לקובץ של המסומנים בלבד: «קובץ SAP לנבחרים» בפס הבחירה`:'לא סומנו פריטים — הקובץ נבנה מכל התצוגה'}`;
+ const arrow=(o,k)=>[['up','↑ עולה'],['down','↓ יורד'],['same','ללא שינוי']].filter(([d])=>o[d]).map(([d,t])=>`${t} ${N(o[d])}`).join(' · ');
+ const chgHtml=P.rows?`<div class="calc" id="sapChg"><div class="ch">מה הקובץ משנה</div>
+   <table><tr><td>נקודת הזמנה (ROP)</td><td>${arrow(P.chg.rop)}</td></tr><tr><td>מלאי ביטחון (SS)</td><td>${arrow(P.chg.ss)}</td></tr></table>
+   <table class="sapsmp">${P.sample.map(r=>`<tr><td><bdi>${esc(r.pn)}</bdi></td><td>ROP מ-${N(r.rop||0)} ל-${N(r.sugROP||0)}</td><td>SS מ-${N(r.ss||0)} ל-${N(r.sugSS||0)}</td></tr>`).join('')}</table>
+   <div class="sapnote">הקובץ לא משנה דבר ב-SAP עד שתעלה אותו. אחרי ההעלאה והדוח הבא — «בקרת יישום» מראה מה נקלט.</div></div>`:'';
  const why=Object.entries(P.why).sort((a,b)=>b[1]-a[1])
   .map(([k,n])=>`<tr><td>${esc(SAP_WHY[k]||k)}</td><td class="sapn">${N(n)}</td></tr>`).join('');
  document.getElementById('mtitle').textContent=kind==='slow'?'מלאי איטי ל-SAP — לפני הייצוא':'עדכון ל-SAP — לפני הייצוא';
@@ -13091,6 +13210,7 @@ function sapPreview(kind,sel){
        :'אין בתצוגה הזאת פריט עם המלצת פרמטר שונה מהקיים')}</div></div>
   <div class="calc"><div class="ch">לא ייכללו<span class="res" id="sapOut">${N(P.out)}</span></div>
    ${why?`<table id="sapWhy">${why}</table>`:'<div class="sapnote">כל הפריטים ייכללו</div>'}</div>
+  ${chgHtml}
   <div class="row">${P.rows?`<button class="btn pri" id="sapGo">⭳ הורד קובץ · ${N(P.rows)} שורות</button>`:''}
    <button class="btn" id="sapCancel">${P.rows?'ביטול':'סגור'}</button></div></div>`;
  document.getElementById('modalwrap').classList.add('open');
@@ -13480,8 +13600,14 @@ document.getElementById('filtBtn').onclick=()=>{toggleWidget('filters');syncFilt
    כמו הכפתור «סינון» — hideWidget — כך שהמצב נשמר כמו קודם. */
 {const shut=()=>{if(!LAYOUT.hidden.includes('filters')){hideWidget('filters');syncFiltBtn()}};
  ['fsClose','fsShow','fscrim'].forEach(id=>{const e=document.getElementById(id);if(e)e.onclick=shut});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&matchMedia('(max-width:760px)').matches
-   &&!document.querySelector('.ddpanel.open'))shut()})}
+ /* CRIT-6 (2.12): Esc סוגר את הסינון גם במחשב — כשאין חלון, תפריט או כרטיס פתוחים לפניו
+    (אלה נסגרים קודם, באותו Esc). ומעבר מסך סוגר אותו: הסינון לא עובר בין מסכים (UX4),
+    ומגירה פתוחה דחפה את הרשימה 80px למטה במסך שאין בו סינון. */
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.querySelector('.ddpanel.open'))return;
+   if(matchMedia('(max-width:760px)').matches){shut();return}
+   const mw=document.getElementById('modalwrap');if(mw&&mw.classList.contains('open'))return;
+   if(typeof CURRENT_DETAIL!=='undefined'&&CURRENT_DETAIL)return;shut()});
+ window.__filtShut=shut}
 /* הדלת לפריטים המסומנים. מופיעה רק כשיש מה למצוא, ומחזירה ל"היום"
    בלחיצה שנייה כדי שלא ייווצר מסך ללא יציאה. */
 document.getElementById('riseBtn').onclick=()=>jumpTo('rise','month');
@@ -13491,13 +13617,16 @@ document.getElementById('riseBtn').onclick=()=>jumpTo('rise','month');
 function fitDoors(){
  const d=document.getElementById('doors');if(!d)return;
  const phd=d.closest('.phd');if(!phd)return;
- d.classList.remove('compact');phd.classList.remove('tight','wrap2');
+ d.classList.remove('compact');phd.classList.remove('tight','tight2','wrap2');
  if(phd.getBoundingClientRect().height>48||phd.scrollWidth>phd.clientWidth+1)
   d.classList.add('compact');
  /* UX6 — שלב שני, רק כשהכותרת עדיין אינה נכנסת: כפתורי הייצוא עוברים לסמל
     (ולתווית הקצרה, כשיש). השם המלא נשאר ב-title וב-aria-label. עד כאן מי
     ששילם על הצפיפות היה שם המסך — נחתך, ובמסכים הצפופים נעלם לגמרי. */
  if(phd.scrollWidth>phd.clientWidth+1)phd.classList.add('tight');
+ /* CRIT-3 (2.12): שלב ביניים — רק הפעולות המשניות (זירוז, מייל, הגעות) חוזרות לסמל בלבד;
+    «אקסל» ו-«SAP» שומרים מילה. השם המלא ב-title. נמדד: ב-1280 זה מספיק לשורה אחת. */
+ if(phd.scrollWidth>phd.clientWidth+1)phd.classList.add('tight2');
  /* שלב שלישי, אחרון: שורה שנייה. נמדד ב-1366 עם דוח ETA — «מלאי ביטחון ידני»
     עדיין חרג ב-90px אחרי שני השלבים. עדיף שורה נוספת מכפתור שיוצא מהמסך. */
  if(phd.scrollWidth>phd.clientWidth+1)phd.classList.add('wrap2');
@@ -13587,7 +13716,7 @@ function syncFiltBtn(){const b=document.getElementById('filtBtn');if(!b)return;
  /* אותו מבנה כמו שאר הפעולות — סמל + .lbl — כדי שתפריט «עוד»
     והתווית יתייחסו אליו בדיוק כמו לאחרים. קודם נכתב כאן טקסט שטוח
     והשם נעלם מהמבנה. */
- b.innerHTML='<span aria-hidden="true">☰</span><span class="lbl"> סינון</span>'
+ b.innerHTML=ico('filter')+'<span class="lbl"> סינון</span>'
   +(n?` <span class="fn">${n}</span>`:'')}
 document.getElementById('expXls').onclick=()=>doExpedite();
 {const mb=document.getElementById('lmailBtn');if(mb)mb.onclick=lineMailToggle;}
@@ -13675,15 +13804,18 @@ function syncDataState(){
       המקום הוא שבב קיים ולא רצועה חדשה: כרום נוסף גובה משלם
       בשורות רשימה, וזה הדבר שהמעתד התלונן עליו קודם. */
    const rgap=(ROWS.noPn||0)+(ROWS.dup||0);
+   /* CRIT-5 (2.12): השבב נחתך גם ב-1920. כשהמשוואה מסתדרת (נקראו = נוצלו) מספר אחד מספיק —
+      «900 פריטים»; כשאינה מסתדרת, שני המספרים והסימן, כמו קודם. המקור של חודש הבסיס נאמר
+      בשבב רק כשהוא נבחר ידנית או לא מאומת; «מהנתונים / מהכותרת» — בפירוט (title). */
    const req=ROWS.read
-     ? ` · ${ROWS.used.toLocaleString('he-IL')} מ-${ROWS.read.toLocaleString('he-IL')} שורות`+(rgap?' ⚠':'')
+     ? (rgap||ROWS.used!==ROWS.read?` · ${ROWS.used.toLocaleString('he-IL')} מ-${ROWS.read.toLocaleString('he-IL')} שורות`+(rgap?' ⚠':''):` · ${ROWS.used.toLocaleString('he-IL')} פריטים`)
      : '';
    z.classList.toggle('rgap',rgap>0);
    /* BASE_MONTH: השבב אומר את חודש הבסיס ואת המקור שלו — זה מה שקובע את
       החישוב. תאריך ההפקה, תאריך הייחוס והפעילות האחרונה — בפירוט. */
    const B=BASE;
    z.classList.toggle('bmwarn',!!B&&!B.verified);
-   z.textContent='ZMRP · '+(B?(B.verified?`בסיס ${HEB[B.m-1]} ${B.y} · ${BM_SRC[B.src]}`:'⚠ חודש בסיס לא מאומת')
+   z.textContent='ZMRP · '+(B?(B.verified?`בסיס ${HEB[B.m-1]} ${B.y}${B.src==='manual'?' · '+BM_SRC[B.src]:''}`:'⚠ חודש בסיס לא מאומת')
      :(ZDATE?ZDATE.toLocaleDateString('he-IL'):'ללא תאריך בדוח'))+req;
    z.title=(B?bmTitle(B)+'\n\n':'')+(ZDATE?`התאריך שמעל שורת הכותרות: ${ZDATE.toLocaleDateString('he-IL')}.`
      :'בקובץ אין תאריך מעל שורת הכותרות, ולכן תאריך הדוח אינו ידוע.')
@@ -14844,15 +14976,35 @@ const MREASONS=[
  ['over3y','פרמטר מעל מכירות 3 שנים',r=>!!r.over3y]];
 let MREASON='';
 function mreasonFn(k){const x=MREASONS.find(y=>y[0]===k);return x?x[2]:()=>true}
+/* ============ CRIT-7 (2.12) · «מאז הדוח הקודם» ============
+   הדוח עולה פעמיים ביום, והשאלה של 7:30 היא «מה השתנה». הנתון כבר היה — hNew (נכנס לתור
+   בהעלאה הזאת) ו-hWorse (החוסר גדל מההעלאה הקודמת) — ונראה רק כ«חדש» / «↑» בעמודת «ותק».
+   כאן הוא שורה בראש «חריגים לטיפול»: לחיצה מצמצמת את הרשימה אליהם, «הכל» מחזיר. סינון
+   תצוגה בלבד, כמו כפתורי הסיבה: המונה במסילה (navCount) ושום סיווג לא משתנים. בהעלאה
+   הראשונה אין «קודם», ולכן אין שורה. */
+let CHG='';
+const CHGS=[['new','נכנסו לתור',r=>!!r.hNew],['worse','החוסר גדל',r=>!!r.hWorse]];
+function chgFn(k){const x=CHGS.find(y=>y[0]===k);return x?x[2]:()=>true}
 function subChipSync(){const el=document.getElementById('mrRow');if(!el)return;
  const sc=document.getElementById('subChip');if(sc){sc.hidden=true;sc.innerHTML=''}
  const on=mode==='month'&&track==='month';
  el.hidden=!on;
  if(on){const base=decisionList('month');
+  /* CRIT-3 (2.12): כפתור סיבה עם 0 פריטים, או שווה ל«הכל», אינו מסנן דבר — הוא לא מוצג
+     (אלא אם הוא הסינון הפעיל). המונים עצמם לא השתנו. */
   el.innerHTML='<span class="mrlbl">סיבה:</span>'+[['','הכל',()=>true]].concat(MREASONS).map(([k,l,f])=>{const n=base.filter(f).length;
+   if(k&&MREASON!==k&&(n===0||n===base.length))return '';
    return `<button type="button" class="mrbtn${MREASON===k?' on':''}" data-mr="${k}" aria-pressed="${MREASON===k}"${n||!k?'':' disabled'}>${esc(l)} <b>${n.toLocaleString('he-IL')}</b></button>`}).join('');
   el.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{MREASON=b.dataset.mr;render()});
   return}
+ if(mode==='home'&&cur==='today'){const base=decisionList(track);
+  /* יש «קודם» רק אם לפחות פריט אחד כבר נראה בהעלאה קודמת */
+  if(base.some(r=>(r.hSeen||0)>1)){el.hidden=false;
+   el.innerHTML='<span class="mrlbl">מאז הדוח הקודם:</span>'+[['','הכל',()=>true]].concat(CHGS).map(([k,l,f])=>{const n=base.filter(f).length;
+    if(k&&!n&&CHG!==k)return '';
+    return `<button type="button" class="mrbtn${CHG===k?' on':''}" data-chg="${k}" aria-pressed="${CHG===k}">${esc(l)} <b>${n.toLocaleString('he-IL')}</b></button>`}).join('');
+   el.querySelectorAll('[data-chg]').forEach(b=>b.onclick=()=>{CHG=b.dataset.chg;render()});
+   return}}
  el.innerHTML=''}
 function homeRows(k){
  if(!QF)return [];
@@ -14976,6 +15128,11 @@ function tabStep(d){const tabs=[...document.querySelectorAll('#tabs .tab')];if(!
  const i=tabs.findIndex(t=>t.classList.contains('sel'));if(i<0)return;
  const n=tabs[Math.min(tabs.length-1,Math.max(0,i+d))];
  if(n&&n!==tabs[i]){n.click();if(navN())pickAt(0)}}
+function showKeys(){const K=[['↑ ↓','מעבר בין פריטים ברשימה'],['Enter','פתיחת כרטיס הפריט'],['D','סמן כטופל ועבור לבא (מקומי, ניתן לביטול)'],
+  ['C','העתקת מק״ט'],['← →','התחום הבא / הקודם במסילה'],['/  או  Ctrl+K','חיפוש'],['PageDown / PageUp','עמוד למטה / למעלה'],['Esc','סגירת כרטיס, חלון או תפריט'],['?','החלון הזה']];
+ document.getElementById('mtitle').textContent='קיצורי מקלדת';
+ document.getElementById('mbody').innerHTML=`<table class="keystbl">${K.map(([k,t])=>`<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(t)}</td></tr>`).join('')}</table>`;
+ document.getElementById('modalwrap').classList.add('open')}
 document.addEventListener('keydown',e=>{
  if((e.key==='k'||e.key==='K')&&(e.ctrlKey||e.metaKey)){e.preventDefault();focusQ();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -15000,6 +15157,8 @@ document.addEventListener('keydown',e=>{
  if(t.closest&&t.closest('button,a[href],summary,[role="menuitem"]'))return;
  const K=e.key;
  if(K==='/'){e.preventDefault();focusQ();return}
+ /* CRIT-3 (2.12): פס הקיצורים מוסתר ב-1366 (המחשב הנייד) — «?» פותח אותם בכל רוחב */
+ if(K==='?'||(e.code==='Slash'&&e.shiftKey)){e.preventDefault();showKeys();return}
  if(K==='ArrowDown'||K==='j'){e.preventDefault();moveSel(1);return}
  if(K==='ArrowUp'||K==='k'){e.preventDefault();moveSel(-1);return}
  if(K==='PageDown'){e.preventDefault();pageSel(1);return}

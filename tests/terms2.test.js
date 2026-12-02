@@ -31,7 +31,10 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
   const btns=[...document.querySelectorAll('#mrRow [data-mr]')].map(e=>({k:e.dataset.mr,n:+e.querySelector('b').textContent.replace(/\D/g,''),on:e.classList.contains('on'),dis:e.disabled}));
   const rowVis=!document.getElementById('mrRow').hidden;
   const per={};for(const [k,,f] of MREASONS)per[k]={want:list.filter(f).length};
+  /* CRIT-3 (2.12): כפתור עם 0 פריטים או ששווה ל«הכל» אינו מוצג — נבדק בנפרד למטה */
   for(const [k,,f] of MREASONS){if(!per[k].want)continue;
+   /* סיבה ששווה ל«הכל» מוסתרת — מפעילים אותה בקוד, והכפתור הפעיל מוצג ונלחץ כרגיל */
+   if(!document.querySelector(`#mrRow [data-mr="${k}"]`)){MREASON=k;render()}
    document.querySelector(`#mrRow [data-mr="${k}"]`).click();
    const v=currentRows();per[k].got=v.length;per[k].allMatch=v.every(f);per[k].on=document.querySelector(`#mrRow [data-mr="${k}"]`).classList.contains('on');
    per[k].trs=document.querySelectorAll('#tbl tbody tr[data-i]').length}
@@ -60,8 +63,11 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  ok('«נתוני אב חסרים»: רק זמן אספקה או רמת שירות חסרים, ואף אחד לא הוחמץ',R.qual.bad===0&&R.qual.missed===0&&R.nav.qual===R.qual.n,JSON.stringify(R.qual));
  ok('תור quality של המנוע גדול מהתחום — כלומר הסינון אכן עובד',R.qual.quality>R.qual.n,`${R.qual.quality} בתור · ${R.qual.n} בתחום`);
  ok('שורת הסיבה גלויה ברשימת הפרמטרים, ונסתרת במסך אחר',R.rowVis&&R.rowHidden,'');
- ok('שישה כפתורים: הכל + חמש סיבות, «הכל» פעיל ומונה = הרשימה',R.btns.length===6&&R.btns[0].k===''&&R.btns[0].on&&R.btns[0].n===R.n,JSON.stringify(R.btns));
- ok('מונה כל כפתור = הפריטים שעונים על הסיבה',R.btns.slice(1).every(x=>x.n===R.per[x.k].want&&x.dis===(x.n===0)),JSON.stringify(R.btns.slice(1).map(x=>[x.k,x.n,R.per[x.k].want])));
+ /* CRIT-3 (2.12): «הכל» ועוד כל סיבה שמסננת באמת (0 < n < הכל). סיבה עם 0, או ששווה ל«הכל», לא מוצגת. */
+ const shownK=Object.keys(R.per).filter(k=>R.per[k].want>0&&R.per[k].want<R.n);
+ ok('«הכל» + כל סיבה שמסננת באמת; «הכל» פעיל ומונה = הרשימה',R.btns.length===1+shownK.length&&R.btns[0].k===''&&R.btns[0].on&&R.btns[0].n===R.n&&shownK.every(k=>R.btns.some(x=>x.k===k)),JSON.stringify(R.btns));
+ ok('סיבה עם 0 פריטים או ששווה ל«הכל» — לא מוצגת',Object.keys(R.per).filter(k=>!shownK.includes(k)).every(k=>!R.btns.some(x=>x.k===k)&&(R.per[k].want===0||R.per[k].want===R.n)),JSON.stringify(Object.entries(R.per).map(([k,v])=>[k,v.want])));
+ ok('מונה כל כפתור = הפריטים שעונים על הסיבה',R.btns.slice(1).every(x=>x.n===R.per[x.k].want&&!x.dis),JSON.stringify(R.btns.slice(1).map(x=>[x.k,x.n,R.per[x.k].want])));
  const tested=Object.entries(R.per).filter(([,v])=>v.want>0);
  ok('לפחות שלוש סיבות עם פריטים בפיקסצ׳ר',tested.length>=3,tested.map(([k])=>k).join(','));
  ok('לחיצה על סיבה: בדיוק הפריטים שלה, הכפתור פעיל, והטבלה מציגה אותם',tested.every(([,v])=>v.got===v.want&&v.allMatch&&v.on&&v.trs===Math.min(v.want,v.trs)&&v.trs>0),JSON.stringify(R.per));
