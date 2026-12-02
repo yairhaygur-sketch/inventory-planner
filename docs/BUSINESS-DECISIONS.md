@@ -1173,3 +1173,19 @@ Financial calculations are based on:
 The system does not use selling price (BX) as part of inventory planning decisions.
 
 BZ is the single financial source of truth.
+
+- **2026-12-02 · Design critique, round 1: readability and «סמן כטופל»
+  (CRIT-1, approved 2.12).** From the first Impeccable critique (26/40).
+  Display only; no number, rule, list or export moved.
+  - **The row action «✓ טופל» → «סמן כטופל».** A green pill with a check and a
+    past-tense word on every catalog row read as "already handled". Now a
+    neutral button that names its action, green only on hover/focus. In the
+    catalog (part-number cell) it shows only on the hovered, selected or
+    focused row; Tab reaches it and shows it. Same action, same undo, same
+    shortcut (D). The green ✓ «טופל» stays for items that really are marked.
+  - **Dark mode:** the marking buttons in the item card had a dark background
+    and no text color — black on dark, 1.38:1. Now 8:1 or more.
+  - **Rows below the threshold in the excess screens:** were faded with
+    opacity .62 (2.6:1 on the value, 3.4:1 on model and description). Now a
+    lighter text color, 5:1 or more, in light and dark.
+

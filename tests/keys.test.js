@@ -86,14 +86,14 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
  await key('ArrowDown');const m1=(await st()).marks;
  await key('Shift+KeyD');ok('Shift+D לא מסמן',(await st()).marks===m1);
 
- /* ---- כפתור «✓ טופל» בשורה — אותה פעולה, אותו ביטול ---- */
+ /* ---- כפתור «סמן כטופל» בשורה (היה «✓ טופל», CRIT-1) — אותה פעולה, אותו ביטול ---- */
  await p.waitForTimeout(1800);
  const b0=await st();
  const pnBtn=await p.evaluate(()=>{const tr=document.querySelector('#tbl tbody [data-row]');
   const k=tr.querySelector('[data-done]').dataset.done;tr.querySelector('[data-done]').click();return k});
  await p.waitForTimeout(250);
  const b1=await st();
- ok('כפתור «✓ טופל» בשורה מציע גם הוא «בטל»',b1.undo&&b1.n===b0.n-1);
+ ok('כפתור «סמן כטופל» בשורה מציע גם הוא «בטל»',b1.undo&&b1.n===b0.n-1);
  await p.click('#toast .tundo');await p.waitForTimeout(300);
  ok('ו«בטל» מחזיר אותו',(await st()).marks===b0.marks,pnBtn.split('|').pop());
 

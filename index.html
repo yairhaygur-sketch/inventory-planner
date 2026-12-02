@@ -448,6 +448,8 @@ tbody tr:hover .xd,tbody tr.sel .xd,tbody tr:focus-within .xd{opacity:0;pointer-
 .marks button.dn2{border-color:#86efac;color:var(--grn)}
 .marks button.dn2:hover{background:var(--grn);color:var(--on-fill);border-color:var(--grn)}
 .marks button.dn2.on{background:var(--grn);border-color:var(--grn);color:var(--on-fill)}
+/* CRIT-1 (2.12): במצב כהה הכפתורים קיבלו רקע כהה בלי צבע טקסט — שחור על כהה, 1.38:1 */
+body.dark .marks button:not(.on):not(.dn2){color:var(--ink)}
 .marks button.clr:hover{border-color:var(--red);color:var(--red);background:var(--redL)}
 .marknote{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;font-family:inherit;outline:none}
 .acts{list-style:none;padding:0;margin:0;counter-reset:a}
@@ -542,7 +544,9 @@ body.dark .seg{background:#232833}
 tr.cutrow td{background:linear-gradient(90deg,var(--redL),transparent);border-top:2px dashed var(--red);border-bottom:1px solid var(--line2);
  font-size:12px;font-weight:700;color:var(--red);padding:6px 9px;white-space:normal}
 body.dark tr.cutrow td{background:linear-gradient(90deg,#3a1d21,transparent)}
-tr.below td{opacity:.62}
+/* CRIT-1 (2.12): היה opacity:.62 — מתחת לסף הניגודיות (2.6:1 על «שווי עודף», 3.4:1 על דגם ותיאור).
+   ההנמכה נשארת, בצבע טקסט שעובר 4.5:1 בבהיר ובכהה. */
+#tbl tbody tr.below td,#tbl tbody tr.below td *{color:var(--ink-3)}
 td.act1{white-space:normal;min-width:180px;max-width:320px;line-height:1.35}
 .rank{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:6px;background:var(--neutralL);
  color:var(--dim);font-size:12px;font-weight:800}
@@ -2177,6 +2181,11 @@ td.note .ocat{font-weight:700;color:var(--c,var(--ink));margin-inline-end:7px;wh
 #tbl .dn.undo:hover{background:var(--acc);color:var(--on-fill)}
 /* במסך הזה הפעולה היא כל העניין — היא לא מתחבאת עד ריחוף */
 body.mode-done #tbl .dn.undo{opacity:1;pointer-events:auto}
+/* CRIT-1 (2.12): «סמן כטופל» — פעולה ניטרלית; ירוק רק בריחוף. בקטלוג הוא יושב בתא המק״ט
+   ונראה רק בשורה שמרחפים עליה, שנבחרה או שבפוקוס (Tab מגיע אליו ומציג אותו). */
+#tbl .dn[data-done]{color:var(--ink-2);background:transparent;border:1px solid var(--line);font-weight:600}
+#tbl .dn[data-done]:hover,#tbl .dn[data-done]:focus-visible{background:var(--grn);border-color:var(--grn);color:var(--on-fill)}
+#tbl tbody tr:not(:hover):not(.sel):not(:focus-within) td.pnc .dn[data-done]{opacity:0}
 
 /* הכפתור יושב בכותרת התור, ליד "סמן N פריטים" — הוא שייך לעבודה
    ולא לפקדים הגלובליים, וכך גם נשאר מקום לתוויות בסרגל העליון. */
@@ -10277,7 +10286,9 @@ function covBarCell(r){const c=covParts(r);
   +`</span><span class="covp${c.pct?'':' mut'}">${c.pct}%</span></td>`}
 /* D2A — תיאור שנחתך ל-dlen תווים נקרא במלואו במעבר עכבר (ובכרטיס הפריט) */
 function dscTtl(t,n){t=String(t||'');return t.length>n?` title="${esc(t)}"`:''}
-function doneBtnHTML(r){return r.mark?'':`<button class="dn" data-done="${esc(markKey(r))}">✓ טופל</button>`}
+/* CRIT-1 (2.12): «✓ טופל» ירוק בכל שורה נקרא כמצב («כבר טופל»), לא כפעולה. הכפתור
+   אומר מה הוא עושה, בצבע ניטרלי; ירוק רק בריחוף, ו-✓ ירוק נשאר לפריטים שבאמת סומנו. */
+function doneBtnHTML(r){return r.mark?'':`<button class="dn" data-done="${esc(markKey(r))}" title="סמן כטופל (D) — מקומי, ניתן לביטול">סמן כטופל</button>`}
 /* ============ «✓ טופל» מחובר בכל טבלה ============
    החיבור ישב בשתיים מחמש פונקציות הרינדור. במרכז העבודה (renderAgenda)
    הכפתור הוצג ולא עשה דבר — הלחיצה עברה לשורה ופתחה את הכרטיס.
