@@ -7979,7 +7979,7 @@ function modeRows(m){const c=MODESET[m];if(!c||!QF)return [];
 const MODE_KEY='planner_mode_v1';
 function modeSaved(){try{const m=localStorage.getItem(MODE_KEY);return MODESET[m]?m:null}catch(_){return null}}
 function setMode(m,sub){if(!MODESET[m])return;mode=m;const c=MODESET[m];
- MREASON=(m==='month'&&MREASONS.some(x=>x[0]===sub))?sub:'';
+ MREASON=(m==='month'&&MREASONS.some(x=>x[0]===sub))?sub:'';CHG='';
  try{localStorage.setItem(MODE_KEY,m)}catch(_){}
  cur=c.cur;track=c.track;trackPicked=true;closeDetail();
  MODES.forEach(([k])=>document.body.classList.toggle('mode-'+k,k===m));
@@ -9717,6 +9717,7 @@ function currentRows(){
     לפי שווי בבלוקי מטבע; capPick רק מצמצם אותה לידית אחת. */
  if(cur==='today'&&track==='cap')return capRows();
  if(cur==='today'){const l=decisionList(track);
+   if(CHG&&mode==='home')return l.filter(chgFn(CHG));
    return MREASON&&track==='month'?l.filter(mreasonFn(MREASON)):l}
  /* הדלי הבוער — ממוין לפי שווי הפער, בתוך בלוק המטבע (מדיניות BZ) */
  if(track==='burn'){const by=burnRows().sort((a,b)=>(curPos(a)-curPos(b))||(burnVal(b)-burnVal(a)));
@@ -14970,6 +14971,15 @@ const MREASONS=[
  ['over3y','פרמטר מעל מכירות 3 שנים',r=>!!r.over3y]];
 let MREASON='';
 function mreasonFn(k){const x=MREASONS.find(y=>y[0]===k);return x?x[2]:()=>true}
+/* ============ CRIT-7 (2.12) · «מאז הדוח הקודם» ============
+   הדוח עולה פעמיים ביום, והשאלה של 7:30 היא «מה השתנה». הנתון כבר היה — hNew (נכנס לתור
+   בהעלאה הזאת) ו-hWorse (החוסר גדל מההעלאה הקודמת) — ונראה רק כ«חדש» / «↑» בעמודת «ותק».
+   כאן הוא שורה בראש «חריגים לטיפול»: לחיצה מצמצמת את הרשימה אליהם, «הכל» מחזיר. סינון
+   תצוגה בלבד, כמו כפתורי הסיבה: המונה במסילה (navCount) ושום סיווג לא משתנים. בהעלאה
+   הראשונה אין «קודם», ולכן אין שורה. */
+let CHG='';
+const CHGS=[['new','נכנסו לתור',r=>!!r.hNew],['worse','החוסר גדל',r=>!!r.hWorse]];
+function chgFn(k){const x=CHGS.find(y=>y[0]===k);return x?x[2]:()=>true}
 function subChipSync(){const el=document.getElementById('mrRow');if(!el)return;
  const sc=document.getElementById('subChip');if(sc){sc.hidden=true;sc.innerHTML=''}
  const on=mode==='month'&&track==='month';
@@ -14982,6 +14992,14 @@ function subChipSync(){const el=document.getElementById('mrRow');if(!el)return;
    return `<button type="button" class="mrbtn${MREASON===k?' on':''}" data-mr="${k}" aria-pressed="${MREASON===k}"${n||!k?'':' disabled'}>${esc(l)} <b>${n.toLocaleString('he-IL')}</b></button>`}).join('');
   el.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{MREASON=b.dataset.mr;render()});
   return}
+ if(mode==='home'&&cur==='today'){const base=decisionList(track);
+  /* יש «קודם» רק אם לפחות פריט אחד כבר נראה בהעלאה קודמת */
+  if(base.some(r=>(r.hSeen||0)>1)){el.hidden=false;
+   el.innerHTML='<span class="mrlbl">מאז הדוח הקודם:</span>'+[['','הכל',()=>true]].concat(CHGS).map(([k,l,f])=>{const n=base.filter(f).length;
+    if(k&&!n&&CHG!==k)return '';
+    return `<button type="button" class="mrbtn${CHG===k?' on':''}" data-chg="${k}" aria-pressed="${CHG===k}">${esc(l)} <b>${n.toLocaleString('he-IL')}</b></button>`}).join('');
+   el.querySelectorAll('[data-chg]').forEach(b=>b.onclick=()=>{CHG=b.dataset.chg;render()});
+   return}}
  el.innerHTML=''}
 function homeRows(k){
  if(!QF)return [];

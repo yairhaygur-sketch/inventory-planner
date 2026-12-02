@@ -1233,3 +1233,26 @@ BZ is the single financial source of truth.
     (`tests/contrast.js` checks both). This replaces CHART_SURF (one dark
     surface in both modes, recorded 21.11).
 
+- **2026-12-02 · Design critique, rounds 5–7: status, empty states, filter
+  panel, card, «since the last report» (CRIT-5/6/7, approved 2.12).** Display
+  only; no number, rule, list or export moved.
+  - **Status pill:** «ZMRP · בסיס ספטמבר 2026 · 900 פריטים» — one number when
+    every row was read; both numbers and ⚠ when not (as before). The base
+    month's source shows only when chosen manually or unverified; the rest is
+    in the tooltip. It no longer truncates.
+  - **Empty states give a way out:** «טען דוח ETA» where the screen is empty
+    for lack of an ETA report, «נקה סינון» where a filter hides everything.
+    «הזמנות רכש באיחור» without an ETA report shows «—» with an explanation,
+    not 0 — zero as data and zero as missing data are two states (principle 4).
+    The count itself (navCount) is unchanged.
+  - **Filter panel:** Esc closes it on desktop too (after a card, menu or
+    dialog), and moving to another screen from the rail closes it.
+  - **Item card:** red only on «פער» — «לקוח» is ink. The card header (part
+    number, description, tags) stays pinned while scrolling, with the tabs
+    below it.
+  - **«מאז הדוח הקודם»:** a row at the top of «חריגים לטיפול» — «נכנסו לתור N
+    · החוסר גדל M» — from the history the tool already kept (hNew / hWorse).
+    A click narrows the list; «הכל» brings it back; it resets when you leave
+    the screen. A view filter only: the rail count and every classification
+    are unchanged. On the first upload there is no «previous», so no row.
+
