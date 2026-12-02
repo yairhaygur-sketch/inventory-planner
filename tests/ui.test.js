@@ -2006,6 +2006,8 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
   const filtOpen=await p.evaluate(()=>!!document.querySelector('.ddbtn')
     &&document.querySelector('.ddbtn').getBoundingClientRect().width>0);
   if(!filtOpen){await p.click('#filtBtn');await p.waitForTimeout(600)}
+  /* OPEN7 #2 (2.12): תשעת המסננים מאחורי «עוד סינונים». בלי הפתיחה הרשימה ריקה והבדיקה עוברת בלי לבדוק */
+  await p.evaluate(()=>{const m=document.getElementById('fMore');if(m&&m.getAttribute('aria-expanded')!=='true')m.click()});await p.waitForTimeout(200);
   const dd=await p.evaluate(()=>{
     const bs=[...document.querySelectorAll('.ddbtn')].filter(b=>b.getBoundingClientRect().width>0);
     const out=[];

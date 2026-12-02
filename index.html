@@ -1916,6 +1916,10 @@ td.pnc{padding:5px 14px;font-size:13px}
 /* UX3 — תיקון ל-UX2: שם המסך עצמו התקצר («רכש…»). רק הסכומים (#lc) מתקצרים. */
 #w_queue .phd>span:first-child>.title{flex:0 0 auto}
 #w_queue .phd>span:first-child>#lc{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;contain:inline-size}
+/* OPEN7 #4: בלי «…» אחרי המונה — המשפט כולו או כלום */
+#w_queue .phd>span:first-child>#lc{text-overflow:clip}
+#lc.lcshort .lcs{display:none}
+#w_queue .phd>span:first-child>#lc:not(.lcshort):has(.lcs){contain:none;flex-shrink:0}
 
 /* סימון קבוצתי */
 .bulkwrap{position:relative;margin-inline-start:auto}
@@ -3283,6 +3287,14 @@ body{background:var(--paper)}
  min-width:0;flex:1 1 auto;overflow:hidden}
 .top .titleblock .ttl{display:none}
 .top .plannerGreeting{color:var(--shell-dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plannerGreeting[hidden]{display:none}
+/* OPEN7 #7: כפתור מצב כהה — ריבוע קטן בגובה הכפתורים שלידו */
+.top .lc>.btn.icobtn{width:34px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.top .lc>.btn.icobtn .ico{width:16px;height:16px}
+/* OPEN7 #6: שורת ההגדרה של השם בתפריט «⋯» */
+.menu .mi.plrow{display:flex;flex-direction:column;gap:4px;padding:6px 10px;font-size:12px;color:var(--ink-2)}
+.menu .mi.plrow input{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:var(--r-ctl);
+ background:var(--surface);color:var(--ink);min-width:0}
 /* הפעולות — בקצה, בלי גלישה */
 .top .lc{margin-inline-start:auto;gap:8px;flex:0 0 auto;overflow:visible}
 .top .lc>.btn,.top .lc>label.btn,.top .lc .menuwrap>.btn{height:34px;border-radius:8px;
@@ -3479,6 +3491,7 @@ html.lite #lite{display:block;color:var(--ink);font-size:var(--f-base);line-heig
 #lite td.w{white-space:normal;min-width:84px}
 /* TOPICS_UX ב (15.11): בינוני ונמוך */
 /* .vh — טקסט לקורא מסך בלבד. התא relative: בלעדיו האלמנט ממוקם מול המסמך, ו-Chromium מחזיר html בבדיקת פגיעה על כל השורה (נמדד) */
+#tbl .ocat.same .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 #lite td.n{position:relative} #lite .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 #lite .also{color:var(--ink-2);font-size:12px;margin-inline-start:6px}
 #lite .tdot{color:var(--accent-ink);font-weight:700;margin-inline-start:3px;cursor:help}
@@ -3762,6 +3775,40 @@ td.empty .emptyact{margin-inline-start:8px;vertical-align:middle;height:26px;pad
 .dh-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--ink-2);font-size:14px;flex-wrap:wrap}
 .dh-foot label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.dh-door{transition:none}.dh-door:hover{transform:none}}
+/* OPEN7 #2 (2.12) — «עוד סינונים» */
+.wfilters:not(.fopen) #sidefilters{display:none}
+.dash .wfilters .chips{flex:0 1 auto}
+.dash .wfilters.fopen .chips{flex:1 1 100%;order:9}
+.dash .wfilters .fmore{order:1}.dash .wfilters .fclear{order:2}
+.fmore{font-family:inherit;font-size:13px;font-weight:600;height:30px;padding:0 10px;border-radius:var(--r-ctl);cursor:pointer;
+ border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap;flex:0 0 auto}
+.fmore:hover{background:var(--surface-2)}
+.fmore b{color:var(--mark-line,var(--accent-ink))}
+.fmore .car{font-size:12px;color:var(--ink-3)}
+/* ============ AREA_COLOR (2.12) — כל תחום בצבע של הלוח שלו ============
+   מסך הפתיחה צבע ארבעה תחומים, ואחרי הלחיצה הגיע מסך אפור כמו כל השאר — שני כלים.
+   עכשיו אותו צבע ממשיך: פס דק בראש כרטיס המסך, נקודה לפני שם המסך, הסימון של
+   התחום הפעיל במסילה (גם בדלתות שבתוכו), וקו דק בראש הטבלה. רק ארבעת התחומים
+   של הלוחות; השאר נשארים בצבע הכללי. תצוגה בלבד — שום מספר, סיווג או ייצוא.
+   הגוונים של אזור העבודה כהים מעט מהלוחות (קו על לבן); במסילה הכהה ובמצב כהה —
+   בהירים יותר. */
+:root{--area-home:#C24A35;--area-line:#C98A1E;--area-month:#3A43A0;--area-cap:#227566;
+ --arail-home:#EE7A63;--arail-line:#EDB24C;--arail-month:#9BA2F0;--arail-cap:#52C2AA}
+body.dark{--area-home:#E57A64;--area-line:#EDB24C;--area-month:#9BA2F0;--area-cap:#52C2AA}
+body[data-area="home"]{--area:var(--area-home);--arail:var(--arail-home)}
+body[data-area="line"]{--area:var(--area-line);--arail:var(--arail-line)}
+body[data-area="month"]{--area:var(--area-month);--arail:var(--arail-month)}
+body[data-area="cap"]{--area:var(--area-cap);--arail:var(--arail-cap)}
+body[data-area] #w_queue>.wbody{box-shadow:inset 0 4px 0 var(--area)}
+/* סימון לפני שם המסך — מחוץ לזרימה, כדי שלא יגזול רוחב משורת כותרת צפופה (נמדד: 9px גלישה ב«רכש» ב-1440) */
+body[data-area] #w_queue .phd #lt{position:relative}
+body[data-area] #w_queue .phd #lt::before{content:"";position:absolute;inset-inline-start:-9px;top:12%;bottom:12%;width:4px;border-radius:2px;
+ background:var(--area)}
+body[data-area] #w_queue .rows{border-block-start:2px solid var(--area)}
+body[data-area] .rail .tabs .tab.navtab.sel{box-shadow:inset -3px 0 0 var(--arail)}
+body[data-area] .rail .tabs .tab.navtab.sel .nico{color:var(--arail)}
+body[data-area] .railsub2.sel::before{background:var(--arail)}
+body[data-area] .railsub2.sel{border-inline-start-color:var(--arail)}
 </style>
 </head>
 <body>
@@ -3809,6 +3856,8 @@ td.empty .emptyact{margin-inline-start:8px;vertical-align:middle;height:26px;pad
          שלושה תפריטים («קבצים», «עזרה», «עוד») הופכים לאחד, בחלוקה
          לפי סוג: עזרה · קבצים · הגדרות. «עזרה» נשאר שמו של הכפתור,
          ושתי כניסות העזרה הן עדיין שני פריטי התפריט הראשונים. -->
+    <!-- OPEN7 #7 (2.12): מצב כהה היה קבור ב«⋯». כפתור קטן בסרגל; הפריט בתפריט נשאר. -->
+    <button class="btn icobtn" id="darkQuick" type="button" aria-pressed="false" aria-label="מצב כהה" title="מצב כהה"></button>
     <div class="menuwrap"><button class="btn" id="helpBtn" aria-label="עזרה ועוד — קבצים, מצב כהה, גיבוי" aria-expanded="false" aria-controls="helpMenu"><span aria-hidden="true">⋯</span><span class="lbl"> עזרה ועוד</span> <span aria-hidden="true">▾</span></button>
       <!-- כפתורים ולא div: פריט תפריט שאי אפשר להגיע אליו ב-Tab
            ולהפעיל ב-Enter אינו נגיש, וטבעת מיקוד אינה מתקנת את זה. -->
@@ -3822,6 +3871,8 @@ td.empty .emptyact{margin-inline-start:8px;vertical-align:middle;height:26px;pad
         <div class="mi act" role="none"><button class="btn" role="menuitem" id="darkToggle" title="החלפת ערכת צבעים"><span aria-hidden="true">🌙</span><span class="lbl"> מצב כהה</span></button></div>
         <!-- BRAND (21.11): שורת המותג מתחת לשם הוסרה — הכלי משמש גם אחרים. חותמת הגרסה,
              הדרך היחידה לדעת איזו גרסה הדפדפן מגיש, עברה לכאן. -->
+        <!-- OPEN7 #6 (2.12): «מתכנן א׳» נלקח מהדוח וכתוב בסרגל. עכשיו זו הגדרה: ריקה — לא מוצג כלום. -->
+        <div class="mi plrow" role="none"><label for="plName">השם בסרגל העליון</label><input id="plName" type="text" maxlength="30" autocomplete="off" placeholder="ריק — לא מוצג"></div>
         <div class="mi ver" role="none">גרסה <span class="bld" id="bld" title="גרסת הקוד שהדפדפן טוען כרגע. אם היא לא מתעדכנת אחרי מיזוג — רענון קשיח: Ctrl+Shift+R">—</span></div>
         <div class="mi act" role="none"><button class="btn" role="menuitem" id="stBtn" title="גיבוי והעברה של הסימונים והזיכרון — מה שהחלטת, לא איך המסך נראה"><span aria-hidden="true">⇅</span><span class="lbl"> גיבוי והעברה</span></button></div>
       </div></div>
@@ -3885,6 +3936,9 @@ td.empty .emptyact{margin-inline-start:8px;vertical-align:middle;height:26px;pad
       <div id="sidefilters"></div>
       <div class="toggle" id="onlyTasks"><span class="sw"></span><span>הצג רק משימות</span></div>
       <div class="chips" id="chips"></div>
+      <!-- OPEN7 #2 (2.12): 14 פקדים בשתי שורות. עכשיו שורה אחת — החיפוש, «רק משימות» והסינונים
+           הפעילים כשבבים; תשעת המסננים מאחורי «עוד סינונים». שום מסנן לא הוסר. -->
+      <button type="button" class="fmore" id="fMore" aria-expanded="false" aria-controls="sidefilters">עוד סינונים <span class="car" aria-hidden="true">▾</span></button>
       <button class="fclear" id="fclr">▽ נקה פילטרים</button>
     </div></div>
     <div class="fsfoot"><button type="button" class="btn pri" id="fsShow">הצג <span id="fsN">0</span> פריטים</button></div>
@@ -7243,6 +7297,16 @@ function wireDrag(){
    המשפט לשורה עוטפת, והשורה חוזרת לגובהה כשסוגרים. */
 /* DESIGN-A (21.11): משפט קצר ומלא בשורה, וההסבר המלא בבועית. שורה שנחתכה באמצע
    מילה («כל שורה עונה על ארבע: כמה ח…») אינה אומרת דבר; full הוא אופציונלי. */
+/* contain:inline-size (UX3) גרם ל-#lc לקבל רק את רוחב המונה, ולכן המשפט נחתך תמיד. עכשיו המשפט
+   מקבל את רוחבו הטבעי, ואם שורת הכותרת גולשת בגללו — הוא יורד כולו. נמדד לפני ציור (rAF). */
+function lcFitNow(){const lc=document.getElementById('lc');if(!lc||!lc.querySelector('.lcs'))return;
+ const phd=lc.closest('.phd');if(!phd)return;
+ lc.classList.add('lcshort');const h0=phd.getBoundingClientRect().height;
+ lc.classList.remove('lcshort');
+ const over=lc.scrollWidth-lc.clientWidth>1||phd.scrollWidth-phd.clientWidth>1||phd.getBoundingClientRect().height>h0+2;
+ lc.classList.toggle('lcshort',over)}
+function lcFit(){requestAnimationFrame(lcFitNow);clearTimeout(lcFit.t2);lcFit.t2=setTimeout(lcFitNow,250)}
+addEventListener('resize',()=>{clearTimeout(lcFit.t);lcFit.t=setTimeout(lcFit,120)});
 function setPhdSub(t,full){const e=document.getElementById('phdSub');if(!e)return;
  const f=full||t;
  e.textContent=t;e.title=f;
@@ -7268,6 +7332,8 @@ let DARKON=false;try{const v=localStorage.getItem(DARK_KEY);if(v!=null)DARKON=v=
 function applyDark(on){document.body.classList.toggle('dark',on);
   const b=document.getElementById('darkToggle');
   if(b)b.innerHTML=(on?'☀️':'🌙')+'<span class="lbl"> '+(on?'מצב בהיר':'מצב כהה')+'</span>';
+  const q=document.getElementById('darkQuick');
+  if(q){q.innerHTML=ico(on?'sun':'moon');const t=on?'מצב בהיר':'מצב כהה';q.title=t;q.setAttribute('aria-label',t);q.setAttribute('aria-pressed',on?'true':'false')}
   if(typeof CURRENT_DETAIL!=='undefined'&&CURRENT_DETAIL)detail(CURRENT_DETAIL)}
 const FDEF=[['brand','מותג'],['model','דגם'],['matType','יבוא/מקומי'],['planner','מעתד'],['supplier','ספק'],['mkt1','קבוצת שיווק'],['grp','קבוצת חומרים'],['mrp','סוג MRP'],['abc','ABC']];
 /* המגירה נפתחת רק כשיש פריט להראות, ונסגרת ב-Esc או בכפתור */
@@ -7283,7 +7349,7 @@ const FDEF=[['brand','מותג'],['model','דגם'],['matType','יבוא/מקו�
    לכן ההחלטה היא לכל מצב בנפרד: דוחפים כשנשאר לתיאור מספיק, ומכסים
    כשלא. המדידה נעשית במצב הלא-דחוף, סינכרונית ולפני ציור, ולכן אין
    הבהוב; המעבר מושהה בזמן המדידה. */
-const PUSH_DESC_MIN=200;
+const PUSH_DESC_MIN=200;const PUSH_DESC_SLIM=90;
 function descCellW(){const t=document.getElementById('tbl');if(!t)return null;
  const ths=[...t.querySelectorAll('thead th')];
  const i=ths.findIndex(h=>/תיאור/.test(h.textContent));
@@ -7294,8 +7360,21 @@ function descCellW(){const t=document.getElementById('tbl');if(!t)return null;
  if(!f||!d||!window.ResizeObserver)return;
  const ro=new ResizeObserver(()=>d.style.setProperty('--fh',(f.offsetHeight?f.offsetTop+f.offsetHeight:0)+'px'));
  ro.observe(f);const k=document.getElementById('w_kpis');if(k)ro.observe(k)})();
+/* ============ OPEN7 #3 (2.12) — הכרטיס מצמצם את הטבלה, לא מכסה אותה ============
+   כשהכרטיס לא יכול לדחוף, הוא כיסה את צד שמאל של הטבלה — בדיוק השווי והפעולה.
+   עכשיו, לפני שמוותרים ומכסים, הטבלה מוותרת על עמודות משניות (מהסוף להתחלה),
+   ונמדדת שוב אחרי כל אחת. העיקריות — מק״ט, תיאור, הכמות, השווי, הפעולה וה«מה לתקן» —
+   נשארות תמיד. תצוגה בלבד: visCols, בורר העמודות והייצוא לא יודעים על זה,
+   וכשהכרטיס נסגר הכול חוזר. אם גם בלי המשניות זה לא נכנס — מכסים, כמו קודם. */
+const CARD_KEEP=new Set(['sel','pn','pnPlain','cPn','desc','cDesc','miss','missq','cMiss','val','act','fix','rop','ss',
+ 'capType','capVal','custVal','fgap','fval','tgap','tval','ugap','po','waiting']);
+function cardColsSet(keys){let st=document.getElementById('cardHideCss');
+ if(!st){st=document.createElement('style');st.id='cardHideCss';document.head.appendChild(st)}
+ const css=colHideCss(keys,'body.dopen ');
+ if(st.textContent!==css)st.textContent=css;
+ document.body.classList.toggle('cardslim',!!css)}
 function updatePush(){const b=document.body;
- if(!b.classList.contains('dopen')){b.classList.remove('push');return}
+ if(!b.classList.contains('dopen')){b.classList.remove('push');cardColsSet([]);return}
  const d=document.querySelector('.wdetail');if(!d)return;
  const dw=d.getBoundingClientRect().width;
  const had=b.classList.contains('push');
@@ -7315,15 +7394,24 @@ function updatePush(){const b=document.body;
        שהסתכלה רק על עמודת התיאור, ובפועל המשיך לכסות.
     2. עמודת התיאור נשארת קריאה. */
  const rows=document.querySelector('.rows'),tbl=document.getElementById('tbl');
- const fits=!!rows&&!!tbl&&tbl.getBoundingClientRect().width<=rows.clientWidth+1;
- const pushed=descCellW();
- const ok=fits&&pushed!=null&&pushed>=PUSH_DESC_MIN;
+ const measure=(min)=>{const fits=!!rows&&!!tbl&&tbl.getBoundingClientRect().width<=rows.clientWidth+1;
+  const pushed=descCellW();return fits&&pushed!=null&&pushed>=(min||PUSH_DESC_MIN)};
+ cardColsSet([]);vrefit(tbl);
+ let ok=measure();
+ /* OPEN7 #3 — ויתור על עמודות משניות, אחת־אחת מהסוף, עד שהדחיפה נכנסת */
+ if(!ok&&colReg()){const vc=visCols(),hid=[];
+  for(let i=vc.length-1;i>=0&&!ok;i--){if(CARD_KEEP.has(vc[i]))continue;
+   hid.push(vc[i]);cardColsSet(hid);vrefit(tbl);ok=measure()}
+  /* כשכל המשניות ירדו, תיאור קצר (≥90px, המלא ב-title) עדיף על כרטיס שמכסה את השווי והפעולה
+     (נמדד ב-1366: 107px לתיאור, וכל העיקריות גלויות) */
+  if(!ok)ok=measure(PUSH_DESC_SLIM);
+  if(!ok)cardColsSet([])}
  b.classList.toggle('push',ok);
  void b.offsetWidth;b.classList.remove('probing');
  vrefit(document.getElementById('tbl'));
  return ok!==had}
 function openDetail(){if(!LAYOUT.hidden.includes('detail')){document.body.classList.add('dopen');updatePush()}}
-function closeDetail(){document.body.classList.remove('dopen','push');
+function closeDetail(){document.body.classList.remove('dopen','push');cardColsSet([]);
  document.querySelectorAll('#tbl tbody tr.sel').forEach(x=>x.classList.remove('sel'));
  if(VL.tbl)VL.tbl.sel=-1}
 addEventListener('resize',()=>{clearTimeout(window._pushT);
@@ -7392,6 +7480,8 @@ const ICO={
  database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
  check:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+ moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
  filter:'<path d="M22 3H2l8 9.46V19l4 2v-8.54z"/>',
@@ -7412,6 +7502,8 @@ const NAV=[
  ['qual',   'נתוני אב חסרים',                 'database','var(--high)',    'נתוני אב חסרים'],
  ['catalog','קטלוג פריטים',                   'list','var(--calm)',    'קטלוג פריטים'],
  ['applied','בקרת יישום',                     'check','var(--calm)',    'בקרת יישום']];
+/* AREA_COLOR (2.12): ארבעת התחומים שיש להם לוח במסך הפתיחה — ראה ה-CSS */
+const AREA_COLOR=new Set(['home','line','month','cap']);
 /* הדלתות שבתוך כל תחום — כל מסלול ותיק מופיע כאן, ולכן נגיש. */
 const AREA_OF={home:'home',today:'today',burn:'today',cust:'today',done:'applied',
  line:'line',follow:'line',rise:'month',month:'month',floor:'month',trend:'month',first:'month',applied:'applied',
@@ -8015,6 +8107,7 @@ function modeRows(m){const c=MODESET[m];if(!c||!QF)return [];
 const MODE_KEY='planner_mode_v1';
 function modeSaved(){try{const m=localStorage.getItem(MODE_KEY);return MODESET[m]?m:null}catch(_){return null}}
 function setMode(m,sub){if(!MODESET[m])return;doorsHide();mode=m;const c=MODESET[m];
+ {const a=AREA_OF[m];if(AREA_COLOR.has(a))document.body.dataset.area=a;else delete document.body.dataset.area}
  MREASON=(m==='month'&&MREASONS.some(x=>x[0]===sub))?sub:'';CHG='';
  try{localStorage.setItem(MODE_KEY,m)}catch(_){}
  cur=c.cur;track=c.track;trackPicked=true;closeDetail();
@@ -8658,6 +8751,12 @@ function ddOpen(k,q,st,fv){const p=document.getElementById('dp_'+k);if(!p)return
  if(fv!=null){const c=cbs.find(c=>c.value===fv);if(c)c.focus({preventScroll:true})}
  p.onclick=ev=>ev.stopPropagation()}
 document.addEventListener('click',()=>{document.querySelectorAll('.ddpanel,.menu,.bulkmenu').forEach(p=>p.classList.remove('open'));closeColPop()});
+/* OPEN7 #2: «עוד סינונים» — פתוח/סגור, והכפתור אומר כמה מהמסננים שמאחוריו פעילים */
+let FMORE=false;
+function fMoreSync(){const b=document.getElementById('fMore'),w=document.getElementById('w_filters');if(!b||!w)return;
+ const n=FDEF.filter(([k])=>SEL[k]&&SEL[k].size).length;
+ w.classList.toggle('fopen',FMORE);b.setAttribute('aria-expanded',FMORE?'true':'false');
+ b.innerHTML=(FMORE?'פחות סינונים':'עוד סינונים')+(n?` <b>· ${n} פעילים</b>`:'')+` <span class="car" aria-hidden="true">${FMORE?'▴':'▾'}</span>`}
 function chips(){const o=[];FDEF.forEach(([k,l])=>SEL[k].forEach(v=>o.push(
   `<div class="chip"><b>${l}:</b>${v}<span data-k="${k}" data-v="${String(v).replace(/"/g,'&quot;')}">✕</span></div>`)));
  Object.keys(colFilters).forEach(c=>{const f=colFilters[c];const lbl=colFilterLabel(c);
@@ -8665,6 +8764,7 @@ function chips(){const o=[];FDEF.forEach(([k,l])=>SEL[k].forEach(v=>o.push(
    if(f.values&&f.values.size)o.push(`<div class="chip"><b>${lbl}:</b>${f.values.size} ערכים<span data-cf="${c}">✕</span></div>`);
    if(f.min!=null||f.max!=null)o.push(`<div class="chip"><b>${lbl}:</b>${f.min!=null?f.min:'…'}–${f.max!=null?f.max:'…'}<span data-cf="${c}">✕</span></div>`);});
  document.getElementById('chips').innerHTML=o.join('');
+ fMoreSync();
  /* אותם שבבים בדיוק, מעל הטבלה — כדי שסינון פעיל יישאר גלוי גם
     כשהמסילה מקופלת. סינון שנשכח פתוח ואינו נראה הוא מלכודת. */
  const top=document.getElementById('chipsTop');
@@ -9351,13 +9451,16 @@ function kpis(){
    מספרים לאותו שם. עכשיו שניהם נלקחים מ-navCount — המונה שהמסילה
    מציגה, שהוא אורך הרשימה שנפתחת בלחיצה. הסיווג עצמו לא זז. */
 let GREET_WHO='';
+/* OPEN7 #6: השם בסרגל הוא הגדרה של המשתמש. GREET_WHO (המתכנן הנפוץ בדוח) רק מוצע כדוגמה. */
+const PLNAME_KEY='planner_name_v1';let PLNAME='';try{PLNAME=localStorage.getItem(PLNAME_KEY)||''}catch(_){}
 function greetSync(){
  const home=navCount('home').n,cap=navCount('cap').n;
  if(ZN)ZN.tasks=home;
  const g=document.getElementById('plannerGreeting');
  /* DESIGN-A (21.11, אישור המעתד): המספרים יצאו מהסרגל העליון — הם בדיוק המונים
     שבמסילה מתחתיהם (DESIGN.md «הכותרת — למה שני מספרים» הוחלף). נשאר המתכנן. */
- if(g)g.textContent=GREET_WHO||'';
+ if(g){g.textContent=PLNAME;g.hidden=!PLNAME}
+ {const i=document.getElementById('plName');if(i&&GREET_WHO)i.placeholder='ריק — לא מוצג (למשל '+GREET_WHO+')'}
  return {home,cap}}
 /* שורת המצב של תחום — מופיעה ב-title של המסילה ובכותרת המסך. מקור
    אחד, כדי ששני המקומות לא יוכלו לומר דברים שונים. */
@@ -10642,7 +10745,9 @@ const SCOL={
     של התיאור: שם הוא מוסיף גלולה לתיאור, וכאן יש לסיווג עמודה משלו. */
  cat:{t:'סיווג',val:r=>String(r.cat||''),ttl:'הסיווג שהמנוע נתן לפריט',
   cell:(r,x)=>(x&&x.gmaj&&r.cat===x.gmaj)
-   ?`<td class="note"><span class="ocat same" title="${esc(r.cat)} — כמו כותרת הקבוצה">${r.pdi?PDI_SHORT:esc(r.cat)}</span></td>`
+   /* OPEN7 #1 (2.12): גם כטקסט שקט הוא חזר על הכותרת בכל שורה. עכשיו התא ריק לעין;
+      הסיווג נשאר לקורא מסך וב-title, והגלולה מופיעה רק כשהסיווג *שונה* מהקבוצה. */
+   ?`<td class="note"><span class="ocat same" title="${esc(r.cat)} — כמו כותרת הקבוצה"><span class="vh">${r.pdi?PDI_SHORT:esc(r.cat)}</span></span></td>`
    /* PDI — שם המצב ארוך (31 תווים יותר מהארוך שהיה); בטבלה גרסה קצרה, המלא ב-title, בכרטיס ובייצוא */
    :r.pdi?`<td class="note"><span class="ocat" style="${sCatStyle(r)}" title="${esc(r.cat)}">${PDI_SHORT}</span></td>`
    :`<td class="note"><span class="ocat" style="${sCatStyle(r)}">${esc(r.cat)}</span></td>`},
@@ -11497,6 +11602,7 @@ function renderAgenda(rows){
  vlist('tbl',ents,{view,ncol:NCOL(),wire:vwire(view),
   empty:`<tr><td colspan="${NCOL()}" class="empty">אין פריט שדורש החלטה הבוקר.</td></tr>`});
  LAST_VIEW=AGROUP.flatMap(([g])=>G[g]);       /* VIEW_SHEET — גם קבוצה מקופלת */
+ catHideSync(AGROUP.map(([g])=>G[g]));
  document.getElementById('pgL').textContent=
   pgTxt(idx,rows.length);
  /* התווית הקצרה היא שדה משלה ב-AGROUP ולא חיתוך מהכותרת:
@@ -11559,6 +11665,31 @@ function apCell(then,now,sug,st){
  if(st===null)return '<span class="mut">—</span>';
  const arrow=then!==now?`<span class="was">${then}</span>→<b>${now}</b>`:`${now}`;
  return `${arrow}${st==='done'?'':`<span class="sug"> (הוצע ${sug})</span>`}`}
+/* ============ OPEN7 #1 (2.12) — «סיווג» שחוזר על כותרת הקבוצה ============
+   כשהרשימה מקובצת וכל קבוצה כולה באותו סיווג, העמודה אומרת בכל שורה את מה
+   שכותרת הקבוצה כבר אמרה. היא מוסתרת בתצוגה בלבד: visCols, בורר העמודות
+   והייצוא לא יודעים על זה. ברשימה לא מקובצת היא לעולם לא מוסתרת — שם אין
+   כותרת שנושאת את הערך. */
+/* עמודה מוסתרת בטבלה נעולה (table-layout:fixed + colgroup): display:none על התאים מזיז
+   את התאים שאחריהם אל העמודה הריקה, ו-display:none על col מזיז את הרוחבות. לכן העמודה
+   נשארת במקומה ומתכווצת ל-0 — col ברוחב 0, ותא בלי ריפוד, מסגרת ותוכן גלוי. */
+/* המקום נקרא מהכותרת (th[data-ck]) ולא מנוחש: לקטלוג אין עמודת «#», ולשאר יש. */
+function colHideCss(keys,pre){const p=pre||'';
+ const ths=[...document.querySelectorAll('#tbl thead tr:last-child>th')];
+ const ns=keys.map(k=>ths.findIndex(h=>h.dataset.ck===k)+1).filter(n=>n>0);
+ if(!ns.length)return '';
+ return ns.map(n=>`${p}#tbl colgroup>col:nth-child(${n})`).join(',')+'{width:0!important}'
+  +ns.map(n=>`${p}#tbl tr>:nth-child(${n})`).join(',')+'{width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-color:transparent!important;overflow:hidden!important;font-size:0!important;line-height:0!important}'
+  +ns.map(n=>`${p}#tbl tr>:nth-child(${n}) *`).join(',')+'{visibility:hidden!important}'}
+function catHideSync(groups){let css='';
+ if(groups&&colReg()){const vc=visCols(),i=vc.findIndex(k=>k==='cat'||k==='cCat');
+  const ne=groups.filter(l=>l.length);
+  if(i>=0&&ne.length&&ne.every(l=>l.every(r=>String(r.cat||'')===String(l[0].cat||''))))
+   css=colHideCss([vc[i]])}
+ let st=document.getElementById('catHideCss');
+ if(!st){st=document.createElement('style');st.id='catHideCss';document.head.appendChild(st)}
+ if(st.textContent!==css)st.textContent=css;
+ document.getElementById('tbl').classList.toggle('cathide',!!css)}
 function renderApplied(rows){
  document.getElementById('tbl').dataset.track=track;
  document.querySelector('#tbl thead').innerHTML=decisionHead();
@@ -11572,6 +11703,11 @@ function renderApplied(rows){
   for(const r of list){const i=idx++;
    ents.push({k:'i',i,h:()=>`<tr data-row data-i="${i}" class="sev${r.sev}"><td class="rnk"><span class="rank">${i+1}</span></td>`
     +colRowHTML(r,{dlen:34})+'</tr>'})}}
+ /* OPEN7 #5 (2.12): שלוש קבוצות של 0 בלי מילה — המשתמש לא ידע מה אמור להופיע כאן ומתי.
+    המשפט אומר את זה, ונעלם ברגע שיש שורה אחת. */
+ if(!rows.length)ents.push({k:'g',h:`<tr class="apempty"><td colspan="${NCOL()}" class="empty">${APPLIED
+  ?'בהעלאה הקודמת לא היו המלצות לעדכון פרמטרים, ולכן אין כאן מה לבדוק.'
+  :'כאן יופיע מה שנקלט ב-SAP מתוך ההמלצות שלך. אחרי שתעלה ל-SAP קובץ «עדכון ל-SAP» ותטען את דוח ZMRP הבא, תראה כאן מה יושם, מה שונה אחרת ומה לא נגעו.'}</td></tr>`});
  const view=[];for(const [k] of AP_G)if(!GCOLL.has('ap:'+k))view.push(...rows.filter(r=>r.apStatus===k));
  vlist('tbl',ents,{view,ncol:NCOL(),wire:vwire(view),
   empty:`<tr><td colspan="${NCOL()}" class="empty">אין עם מה להשוות — צריך שתי העלאות של שני דוחות שונים.</td></tr>`});
@@ -11590,6 +11726,7 @@ function renderApplied(rows){
  LAST_VIEW=AP_G.flatMap(([k])=>rows.filter(r=>r.apStatus===k));   /* VIEW_SHEET */}
 function renderDecisions(rows){
  document.getElementById('tbl').dataset.track=track;
+ catHideSync(null);
  document.querySelector('#tbl thead').innerHTML=decisionHead();
  const c=cut80(rows,track),k=TRACKKEY[track];
  /* במצב "היום" הרשימה מסודרת בקבוצות, עם שורת כותרת מתקפלת בין קבוצה לקבוצה */
@@ -11619,6 +11756,7 @@ function renderDecisions(rows){
  /* VIEW_SHEET — אותו סדר, בלי החיתוך (lim/capView) ובלי דילוג על קבוצה מקופלת */
  LAST_VIEW=bySup?SG.flatMap(([,l])=>l):grouped?TGROUP.flatMap(([g])=>GB[g])
    :k?rows:(colReg()?wsortApply(rows):rows);
+ catHideSync(grouped&&!bySup?TGROUP.map(([g])=>GB[g]||[]):null);
  /* ============ RENDER_CAP ============
     «שינוי פרופיל MRP» בנה 5,046 שורות (כ-115 אלף רכיבים) ונפתח ב-4.3
     שניות על הדוח האמיתי, ולכן הרינדור נחתך ב-500. מאז D2A הרשימה
@@ -11857,7 +11995,7 @@ function renderDecisions(rows){
    לכמה שורות צוירו או אילו קבוצות פתוחות. המסך עצמו לא משתנה — כל
    מרנדר שומר את הרשימה המלאה לצד מה שהוא מצייר. האיפוס כאן מבטיח שמסך
    ששכח לשמור לא יירש את קודמו: viewExportRows נופל אז ל-currentRows(). */
-function render(){LAST_VIEW=null;sapBtnSync();capAllSync(null);if(!QF)return;
+function render(){LAST_VIEW=null;catHideSync(null);sapBtnSync();capAllSync(null);if(!QF)return;
  if(LITE){DL_CACHE={};tpRender();return}
  DL_CACHE={};XMAP=null;LINE_M=null;autoTrack();renderLine();arrSync();tiles();kpis();markTabsOverflow();
  if(typeof syncDoneBtn==='function')syncDoneBtn();
@@ -11895,7 +12033,10 @@ function render(){LAST_VIEW=null;sapBtnSync();capAllSync(null);if(!QF)return;
     «כסף תקוע», וזה לא מה שהמסך הזה עוסק בו. */
  {let st='';try{if(mode==='today'||(mode==='month'&&!MREASON))st=navSub(mode)}catch(_){}
   /* UX4 — מסונן: שורת המצב מתארת את כל התחום, ולכן אינה מוצגת ליד מונה של חלק ממנו */
-  {const lc=document.getElementById('lc'),cnt='('+rows.length.toLocaleString('he-IL')+')';lc.textContent=cnt+(st?' · '+st:'');
+  {const lc=document.getElementById('lc'),cnt='('+rows.length.toLocaleString('he-IL')+')';
+   /* OPEN7 #4 (2.12): «(27)…» — המשפט נחתך מיד אחרי המונה. עכשיו המונה והמשפט שני חלקים:
+      אם המשפט לא נכנס במלואו, הוא יורד כולו (נשאר ב-title), ולא נחתך באמצע מילה. */
+   lc.innerHTML='<span class="lcn">'+cnt+'</span>'+(st?'<span class="lcs"> · '+esc(st)+'</span>':'');lcFit();
    /* UX4 — המשפט שאחרי המונה מתקצר, המונה עצמו לעולם לא (ב-1440, עם תווית «מסונן», הוא ירד ל-0px) */
    lc.style.minWidth=(cnt.length+0.5)+'ch';
    /* UX2 — כשהשורה צרה, הסכומים שאחרי המונה מתקצרים ב«…»; המשפט המלא ב-title */
@@ -12902,6 +13043,11 @@ window.addEventListener('resize',()=>{if(qEl('qsug').classList.contains('open'))
 /* שלושת הכפתורים האלה ירדו עם הגרירה; החיווט שלהם נשאר והתייחס
    לאלמנטים שנמחקו מיד אחרי העלייה. */
 document.getElementById('darkToggle').onclick=()=>{DARKON=!DARKON;try{localStorage.setItem(DARK_KEY,DARKON?'1':'0')}catch(_){}applyDark(DARKON)};
+document.getElementById('darkQuick').onclick=()=>document.getElementById('darkToggle').click();
+document.getElementById('fMore').onclick=e=>{e.stopPropagation();FMORE=!FMORE;fMoreSync()};
+{const i=document.getElementById('plName');if(i){i.value=PLNAME;
+ i.addEventListener('input',()=>{PLNAME=i.value.trim();try{PLNAME?localStorage.setItem(PLNAME_KEY,PLNAME):localStorage.removeItem(PLNAME_KEY)}catch(_){}greetSync()});
+ i.addEventListener('keydown',e=>e.stopPropagation())}}
 const XCOLS=[['מק״ט',r=>r.pn],['תיאור',r=>r.desc],['דגם',r=>r.model],['מותג',r=>r.brand],['מעתד',r=>r.planner],['ספק',r=>r.supplier],
  ['קבוצת שיווק',r=>r.mkt1],['גיל מלאי',r=>ageLabel(r.ageTier)],['צריכה 3 שנים',r=>r.has3y?r.cons3y:''],['ימים מכניסה אחרונה',r=>r.entAge==null?'':r.entAge],['סוג MRP',r=>r.mrp],['ABC',r=>r.abc],['דפוס',r=>r.A.pattern],['סטטוס',r=>r.cat],['מפתח סימון',r=>markKey(r)],['רמת שירות חסרה',r=>r.srvMissing?'כן':''],['מחיר FOB חסר',r=>r.priceMissing?'כן':''],['מטבע FOB',r=>r.currency||''],
  ['מלאי פנוי',r=>r.free],['סה״כ מלאי',r=>r.stock],['הזמנות לקוח',r=>r.cust],['הזמנות חסומות',r=>r.custBlockedKnown?r.blockedCust:'—'],['רכש פתוח',r=>r.po],
@@ -14500,7 +14646,7 @@ function welWire(){
   if(!confirm('לצאת ממצב ההדגמה? נתוני הדוגמה יימחקו מהמסך והעבודה האמיתית תחזור.'))return;
   demoExit();ALL=[];Q=QF=null;
   ZDATE=null;ZLOAD=null;ZN=null;BASE=null;syncDataState();
-  document.getElementById('plannerGreeting').textContent='העלה דוח ZMRP כדי להתחיל';
+  {const g=document.getElementById('plannerGreeting');g.textContent='העלה דוח ZMRP כדי להתחיל';g.hidden=false}
   welToggle();render();toast('חזרת לעבודה האמיתית')};
  welToggle()}
 welWire();helpWire();moreWire();tourWire();prefsBoot();fitTop();
