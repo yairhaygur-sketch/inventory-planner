@@ -1204,3 +1204,32 @@ BZ is the single financial source of truth.
     sentence, and a «בקרת יישום» button (where an upload shows up after the
     next report).
 
+- **2026-12-02 · Design critique, rounds 3–4: icons, navigation, action bar,
+  colors (CRIT-3/4, approved 2.12 — «calm and professional», collapse the
+  periodic group).** Display only; no number, rule, list or export moved.
+  - **Icons:** one inline SVG set (24 grid, 1.75 stroke, currentColor) in the
+    rail and the action bar, instead of mixed Unicode glyphs (◱ ⚠ ⇄ ◆ ❤ ⚒ ☰ ⭳ ⇪
+    ☎ ✉ ◷ ▦ ⚑). «מלאי עודף ומת» is an archive box, not a heart. Rail icons are
+    monochrome; the active area takes the accent.
+  - **Navigation:** «בקרה תקופתית» collapses to one row (17 → 11 visible rail
+    links on «פרמטרי תכנון»); it opens on click and is always open while you
+    stand on one of its screens. A «דלג לרשימה» skip link, `aria-current` on
+    the active screen, the hidden file input out of the Tab order, and «?»
+    opens the keyboard shortcuts at every width (the hint strip is hidden at
+    1366).
+  - **Action bar:** at 1366 every export button keeps a word («אקסל», «SAP»,
+    «זירוז», «מייל», «הגעות») instead of an icon alone. On «מעקב רכש» the
+    secondary actions (expediting, supplier mail, arrivals) are quiet buttons;
+    nothing was hidden. Reason chips that filter nothing (0 items, or equal to
+    «הכל») are not shown unless active.
+  - **Colors:** one accent — petrol — for selection, focus, the active area
+    and the logo (the yellow «shelf» mark and the old blue were two accent
+    systems). «חדש» is gray, not green. The uncovered part of the coverage bar
+    is a softened red; full red stays on the shortage number. Money totals in
+    group headers are in ink, not the classification color.
+  - **Foreign components:** the dark strip on «מעקב רכש» and the dark chart
+    panel in the item card now follow the work area — light in light mode,
+    dark in dark mode. The chart has a validated palette for each surface
+    (`tests/contrast.js` checks both). This replaces CHART_SURF (one dark
+    surface in both modes, recorded 21.11).
+
