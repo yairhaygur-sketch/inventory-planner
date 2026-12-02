@@ -1368,3 +1368,26 @@ BZ is the single financial source of truth.
     menu) likewise counts 6 instead of 5.
   - **Unchanged:** every calculation, classification, count, list and export
     (business-guard on the real report: 0 differences).
+
+
+- **2026-12-02 · More re-critique fixes (RECRIT2, «תמשיך בתיקונים»).**
+  Display only.
+  - **Report chip in the top bar:** it was cut at 1366 («· היו…») while about
+    290px of the bar stayed empty. From 1281px it may now be wider. The top
+    bar still does not overflow at 1366, 1440 or 1920.
+  - **Classification pills in מעקב רכש:** «ייתכן שאזל ולא נרשם» was cut by
+    5px. The pill uses negative side margins (−5px each), but the width cap
+    (100% of the cell) did not count them. The cap now adds the 10px back.
+  - **Collapsed band in מעקב רכש:** the one-line sentence ends in «…» by
+    design. The full sentence is now in its tooltip.
+  - **⧉N next to the part number:** the part-number column header now explains
+    it: the item is also in N other work lists. Hover shows which; the card
+    links to them.
+  - **Item card:** the consumption chart and the note field were 100% wide
+    *plus* 10px side margins, so in RTL they stuck out 10px past the left of
+    their box. They now fit.
+  - **Left as is:** the eight buttons in the מעקב רכש header, panel sizes by
+    urgency, and the coloured group stripe on table rows. These are design
+    choices, not defects; changing them needs a decision.
+  - **Tests:** a new recrit2.test.js (10 checks).
+  - **Unchanged:** every calculation, classification, count, list and export.

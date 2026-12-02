@@ -3825,6 +3825,15 @@ body[data-area] .railsub2.sel{border-inline-start-color:var(--arail)}
 td.num .neg{unicode-bidi:isolate;direction:ltr}
 .mi .mkbd{margin-inline-start:auto;font-family:var(--num);font-size:12px;font-weight:700;color:var(--ink-3);
  border:1px solid var(--line);border-radius:4px;padding:0 5px;line-height:18px}
+/* CRIT3 (2.12) — המשך הערות הביקורת החוזרת, תצוגה בלבד */
+/* שבב הסיווג יושב ב-margin-inline:-5px (שורה 2992), אבל max-width:100% (vfix) מודד את תוכן התא
+   בלי השוליים — 10px חסרו, ו«ייתכן שאזל ולא נרשם» נחתך ב«מעקב רכש» (נמדד: 129 מול 124) */
+.vfix tbody td.note .ocat{max-width:calc(100% + 10px)}
+/* שבב הדוח בסרגל העליון נחתך ב-1366 («· היו…») בזמן שבסרגל נשארו כ-290px פנויים */
+@media(min-width:1281px){.top .fchip{max-width:480px}.top .fchip .lbl{max-width:390px}}
+/* בכרטיס: canvas הצריכה ושדה ההערה הם width:100% *ועוד* margin של 10px מכל צד (.dsec>*) — ב-RTL
+   הם בלטו 10px מעבר לשמאל המסגרת שלהם, והגרף נראה מוזח (נמדד: 5–459 בתוך 14–470) */
+.dsec>canvas,.dsec>.marknote{width:calc(100% - 20px)}
 </style>
 </head>
 <body>
@@ -8607,6 +8616,8 @@ function renderLine(){
  const cb=el.querySelector('#lmailCopy');if(cb)cb.onclick=lineMailCopy;
  const kb=el.querySelector('#lmailClose');if(kb)kb.onclick=lineMailToggle;
  el.querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>lineSelect(b.dataset.ls));
+ /* CRIT3 (2.12): ברצועה המקופלת המשפט נחתך ב-«…» («161 עם ל…») — המשפט המלא ב-title */
+ el.querySelectorAll('.lband.mini .lhero .ht').forEach(ht=>{ht.title=ht.textContent.replace(/\s+/g,' ').trim()});
 }
 /* ============ ARRIVALS_FULL — לוח הגעות בכלי המלא (החלטת המעתד 20.11, כמו בתצוגת 4 הנושאים) ============
    כפתור «לוח הגעות» בכותרת של «רכש ואספקות» מחליף את הטבלה בלוח, ולחיצה נוספת מחזירה.
@@ -10642,7 +10653,7 @@ const SCOL={
   xval:r=>String(r.pn||''),
   cell:r=>{const xb=xBadge(r);
    return `<td${xb?' class="xdc"':''}><span class="obj">${hlMark(r.pn,SQ)}</span>${xb}<span class="ract">${copyBtn(r.pn)}</span></td>`}},
- pn:{t:'מק״ט',val:r=>String(r.pn||''),ttl:'מק״ט הפריט. «✓ טופל» מסמן אותו ומוציא אותו מתור העבודה',
+ pn:{t:'מק״ט',val:r=>String(r.pn||''),ttl:'מק״ט הפריט. «✓ טופל» מסמן אותו ומוציא אותו מתור העבודה. ⧉N ליד המק״ט — הפריט נמצא גם ב-N רשימות עבודה נוספות; ריחוף מראה באילו, והכרטיס מקשר אליהן',
   cell:r=>{const xb=xBadge(r);
    return `<td${xb?' class="xdc"':''}><span class="obj">${hlMark(r.pn,SQ)}</span>${xb}<span class="ract">${copyBtn(r.pn)}${doneBtnHTML(r)}</span></td>`}},
  /* ============ DESC_EN · להראות למה השורה התאימה ============
