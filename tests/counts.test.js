@@ -43,7 +43,10 @@ const snap=p=>p.evaluate(()=>{
  const sub={},title={};
  for(const a of Object.keys(main)){setMode(a);
   for(const e of document.querySelectorAll('[data-nav-level="sub"]')){
-   sub[e.dataset.nav]=num(e.querySelector('[data-count]')?.textContent);title[e.dataset.nav]=e.title}}
+   /* CRIT-5 (2.12): בלי דוח ETA «הזמנות רכש באיחור» מציג «—» ולא 0 (אפס כחוסר בנתון). «—» נספר כ-0
+      רק כשהשבב עצמו אומר «אין דוח ETA» — והמסך שנפתח נבדק כרגיל מול המספר הזה. */
+   const ce=e.querySelector('[data-count]');
+   sub[e.dataset.nav]=ce&&ce.textContent.trim()==='—'&&/אין דוח ETA/.test(ce.title||'')&&!ETA?0:num(ce?.textContent);title[e.dataset.nav]=e.title}}
  const scr={};
  for(const m of Object.keys(MODESET)){setMode(m);
   let n;try{n=m==='moves'?movRows().length:currentRows().length}catch(_){n=null}
