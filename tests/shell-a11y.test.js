@@ -166,7 +166,8 @@ const act=p=>p.evaluate(()=>{const a=document.activeElement;return a.id||a.datas
   await p.setViewportSize({width:1440,height:900});
   ok('UX3 · שם המסך שלם בכל 25 המסכים, גם כשיש כפתורי ייצוא (1366/1440/1920, כולל חיתוך על ידי האזור העוטף)',!tcut.length,tcut.join(','));
   /* ============ UX6 · בקרה תקופתית ============ */
-  {const g=await p.evaluate(()=>{setMode('prof');const ks=[...document.querySelectorAll('#railsub > *')].map(e=>e.classList.contains('railgrp')?'@'+e.textContent.trim():e.dataset.m);
+  {const g=await p.evaluate(()=>{setMode('prof');/* CRIT-3 (2.12): כותרת הקבוצה היא כפתור מתקפל עם חץ ומונה — השם ב-.gl */
+    const ks=[...document.querySelectorAll('#railsub > *')].map(e=>e.classList.contains('railgrp')?'@'+(e.querySelector('.gl')||e).textContent.trim():e.dataset.m);
     setMode('qual');const qs=[...document.querySelectorAll('#railsub [data-m]')].map(e=>e.dataset.m);setMode('prof');
     return {ks,qs,area:AREA_OF.prof,title:document.getElementById('lt').textContent}});
    /* TERMS (21.11): «שינוי סוג MRP» סוגר את קבוצת «בקרה תקופתית» — אחרי רשימות העיון
