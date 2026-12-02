@@ -1778,7 +1778,7 @@ tr.grp b{font-size:12.5px;color:var(--gc,var(--ink))}
 tr.grp .gcar{font-family:var(--num);font-size:12px;color:var(--gc,var(--dim));margin-inline-end:7px}
 tr.grp .gn{font-family:var(--num);font-size:12.5px;font-weight:800;color:var(--gc,var(--ink));margin-inline-start:8px}
 tr.grp .gs{font-size:12px;color:var(--dim);margin-inline-start:12px}
-tr.grp .gu{font-family:var(--num);font-size:12px;font-weight:700;color:var(--gc,var(--dim));float:left}
+tr.grp .gu{font-family:var(--num);font-size:12px;font-weight:700;color:var(--dim);float:left}/* CRIT-4: סכומי הכסף בכותרת הקבוצה בדיו, לא בצבע הסיווג */
 tr.grp.coll b,tr.grp.coll .gn{opacity:.75}
 /* בקטלוג יש עשר עמודות. ב-1180 הגרף החודשי יורד — הוא כפול לכרטיס הפריט,
    ובלעדיו כל שאר העמודות נכנסות בלי גלילה אופקית. */
@@ -2097,7 +2097,7 @@ td .mut{color:var(--dimmer)}
 #tbl .covb i{display:block;height:100%}
 #tbl .covb .s{background:var(--bar)}
 #tbl .covb .o{background:repeating-linear-gradient(135deg,var(--acc) 0 2px,transparent 2px 4px)}
-#tbl .covb .g{background:var(--red)}
+#tbl .covb .g{background:color-mix(in srgb,var(--red) 38%,transparent)}/* CRIT-4: החלק הלא מכוסה — אדום מרוכך; האדום המלא שמור למספר החוסר */
 #tbl .covb .u{background:repeating-linear-gradient(135deg,var(--red) 0 2px,var(--redL) 2px 4px)}
 #tbl .covp{display:inline-block;min-width:28px;margin-inline-start:5px;font-size:var(--f-xs);
  color:var(--ink-2);text-align:end}
@@ -2943,7 +2943,7 @@ tr.grp.sup b{font-size:var(--f-md)}
    הטקסט בפועל מתחילה 14px מהקצה ולא 18 */
 #tbl thead th[data-ck="cPn"] .thc{padding-inline-start:14px}
 .ag{font-family:var(--num);font-size:var(--f-xs);font-weight:700;color:var(--dimmer);white-space:nowrap}
-.ag.new{color:var(--grn)}
+.ag.new{color:var(--ink-3)}/* CRIT-4: «חדש» אינו הצלחה — אפור, לא ירוק */
 .ag.stuck{color:var(--org)}
 .ag i{font-style:normal;color:var(--red);margin-inline-start:1px}
 #histChip{cursor:default}
@@ -3208,26 +3208,29 @@ tbody tr.vsp.g>td{border-inline-start:3px solid transparent!important}
    מבנה השורות, התור והגיליון אינם כאן — הם D2–D4.
    ====================================================================== */
 :root{
- --mark:#F4C430; --mark-ink:#2B2200; --mark-bg:#FDF3CF; --mark-line:#E2B524;
+ /* CRIT-4 (2.12, «שקט ומקצועי»): מבטא אחד — כחול-פטרול — לבחירה, לפוקוס ולתחום הפעיל.
+    הצהוב «מדף» והכחול הישן היו שתי מערכות הדגשה. נמדד: --mark על הסרגל 7.9:1, --mark-line
+    על לבן 3.7:1 (סימון גרפי ≥3:1), --mark-ink על --mark 8.4:1. */
+ --mark:#5BBAD0; --mark-ink:#0B2A31; --mark-bg:#E3F2F6; --mark-line:#2A8FA6;
  --paper:#ECEEED; --surface:#FFFFFF; --surface-2:#F5F6F5; --line:#DDE1DF; --line-soft:#E9ECEA;
  --ink:#17191D; --ink-2:#41444B; --ink-3:#575A61;
  --accent:#23262C; --accent-ink:#23262C; --accent-bg:#EEF0EF; --accent-line:#C6CBC8;
  --steady:#386A99;
  --shell:#17191D; --shell-ink:#ECEBE6; --shell-dim:#B4B3AD; --shell-mute:#A3A29C;
- --shell-track:#2A2D33; --shell-btn:#24272D; --shell-btn-h:#2F333A; --shell-acc:#F4C430;
+ --shell-track:#2A2D33; --shell-btn:#24272D; --shell-btn-h:#2F333A; --shell-acc:#5BBAD0;
  --bg:#ECEEED; --panel:#FFFFFF; --panel2:#F5F6F5; --panel0:#ECEEED;
  --dim:#41444B; --dimmer:#575A61; --soft:#41444B; --line2:#E9ECEA;
  --acc:#23262C; --accD:#23262C; --accL:#EEF0EF; --accBorder:#C6CBC8;
  --blue:#386A99; --blueL:#E3ECF4;
 }
 body.dark{
- --mark:#F4C430; --mark-ink:#2B2200; --mark-bg:#3A3215; --mark-line:#8C7420;
+ --mark:#5BBAD0; --mark-ink:#0B2A31; --mark-bg:#16323A; --mark-line:#3D9DB3;
  --paper:#16171A; --surface:#1D1F23; --surface-2:#23262B; --line:#30333A; --line-soft:#272A30;
  --ink:#ECEBE6; --ink-2:#C4C3BD; --ink-3:#A6A5A0;
  --accent:#E3E1DA; --accent-ink:#ECEBE6; --accent-bg:#2A2D33; --accent-line:#454951;
  --steady:#79A7D6;
  --shell:#0F1013; --shell-ink:#ECEBE6; --shell-dim:#B0AFA9; --shell-mute:#A09F99;
- --shell-track:#25282E; --shell-btn:#1E2025; --shell-btn-h:#2A2D33; --shell-acc:#F4C430;
+ --shell-track:#25282E; --shell-btn:#1E2025; --shell-btn-h:#2A2D33; --shell-acc:#5BBAD0;
  --bg:#16171A; --panel:#1D1F23; --panel2:#23262B; --panel0:#16171A;
  --dim:#C4C3BD; --dimmer:#A6A5A0; --soft:#C4C3BD; --line2:#272A30;
  --acc:#E3E1DA; --accD:#ECEBE6; --accL:#2A2D33; --accBorder:#454951;
@@ -3692,6 +3695,10 @@ button.railsect.railgrp{display:flex;align-items:center;gap:6px;width:calc(100% 
 button.railsect.railgrp:hover{color:var(--shell-ink);background:var(--shell-btn)}
 button.railsect.railgrp .gn{margin-inline-start:auto;font-family:var(--num);opacity:.8}
 button.railsect.railgrp .gch{font-size:10px;width:10px}
+/* CRIT-3 (2.12): בסרגל «מעקב רכש» עמדו 9 פעולות באותו משקל. העיקריות (אקסל, SAP) נשארות כפתור;
+   המשניות (זירוז, מייל לספקים, לוח הגעות) — שקטות, ומקבלות מסגרת בריחוף. אף פעולה לא הוסתרה. */
+.phdexp #expXls,.phdexp #lmailBtn,.phdexp #arrBtn{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-2)}
+.phdexp #expXls:hover,.phdexp #lmailBtn:hover,.phdexp #arrBtn:hover,.phdexp #lmailBtn[aria-pressed="true"],.phdexp #arrBtn[aria-pressed="true"]{border-color:var(--line);background:var(--surface-2,var(--panel2));color:var(--ink)}
 .skiplink{position:fixed;inset-inline-start:12px;top:-60px;z-index:9999;background:var(--ink);color:var(--surface,#fff);padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none}
 .skiplink:focus{top:10px}
 .keystbl td{padding:6px 10px;border-bottom:1px solid var(--line)} .keystbl kbd{font-family:var(--num);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;white-space:nowrap}
@@ -14916,7 +14923,10 @@ function subChipSync(){const el=document.getElementById('mrRow');if(!el)return;
  const on=mode==='month'&&track==='month';
  el.hidden=!on;
  if(on){const base=decisionList('month');
+  /* CRIT-3 (2.12): כפתור סיבה עם 0 פריטים, או שווה ל«הכל», אינו מסנן דבר — הוא לא מוצג
+     (אלא אם הוא הסינון הפעיל). המונים עצמם לא השתנו. */
   el.innerHTML='<span class="mrlbl">סיבה:</span>'+[['','הכל',()=>true]].concat(MREASONS).map(([k,l,f])=>{const n=base.filter(f).length;
+   if(k&&MREASON!==k&&(n===0||n===base.length))return '';
    return `<button type="button" class="mrbtn${MREASON===k?' on':''}" data-mr="${k}" aria-pressed="${MREASON===k}"${n||!k?'':' disabled'}>${esc(l)} <b>${n.toLocaleString('he-IL')}</b></button>`}).join('');
   el.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{MREASON=b.dataset.mr;render()});
   return}
