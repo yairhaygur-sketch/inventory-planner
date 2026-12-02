@@ -492,6 +492,7 @@ body.dark .cantknow .ck{border-color:#2b3a63;color:#93b4f5}
 .sapprev{padding:14px 16px}.sapprev .sapsrc{font-size:12.5px;color:var(--ink-2);margin-bottom:10px}
 .sapprev .sapnote{padding:9px 12px;font-size:12.5px;color:var(--ink-2)}
 .sapprev table{table-layout:fixed}.sapprev td{white-space:normal}
+.sapprev #sapChg td{font-family:var(--num)} .sapprev .sapsmp td{color:var(--ink-2);font-size:12.5px;font-weight:400;text-align:start}
 .sapprev td.sapn{width:5.5em;text-align:end;font-family:var(--num);font-weight:700;white-space:nowrap}
 .mi.act .btn.na{opacity:.5;cursor:not-allowed}
 .sapprev .row{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap}
@@ -13028,9 +13029,12 @@ function doSapMass(kind,onlyRows){
  ws['!cols']=[{wch:18},{wch:8},{wch:12},{wch:18},{wch:18},{wch:12},{wch:12},{wch:16}];
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'גיליון1');
  const d=new Date(),p2=n=>String(n).padStart(2,'0');
- const nm=kind==='slow'?'SAP_SlowStock':'SAP_Params';
- XLSX.writeFile(wb,`${nm}_${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.xlsx`);
- toast(`⭳ ${(aoa.length-1).toLocaleString('he-IL')} שורות${kind==='slow'?' · מלאי איטי/מת':''} · «פרופיל MRP» ריקה למילוי ידני`)}
+ const nm=kind==='slow'?'SAP_SlowStock':'SAP_Params',fname=`${nm}_${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.xlsx`;
+ XLSX.writeFile(wb,fname);
+ /* CRIT-2 (2.12): ההודעה נושאת את שם הקובץ, אומרת שהקובץ עדיין לא שינה דבר ב-SAP, ומובילה
+    למקום שבו רואים אם העדכון נקלט — «בקרת יישום» (אחרי העלאה לSAP וטעינת הדוח הבא). */
+ toast(`⭳ ${fname} · ${(aoa.length-1).toLocaleString('he-IL')} שורות${kind==='slow'?' · מלאי איטי/מת':''} · «פרופיל MRP» ריקה למילוי ידני · שום דבר לא השתנה ב-SAP עד שתעלה את הקובץ`,
+  {label:'בקרת יישום',run:()=>setMode('applied'),ms:12000})}
 /* ============ S2 · לפני קובץ SAP — מה ייכנס, מה לא, ולמה ============
    הקובץ נכתב ל-SAP, ועד עכשיו ההודעה היחידה הייתה מספר השורות *אחרי*
    ההורדה. כאן הוא מוצג לפני, יחד עם מה שבתצוגה ולא ייכנס ולמה.
@@ -13068,7 +13072,11 @@ function sapPlan(kind,view,pool){
  const why={};let out=0;
  for(const r of (pool||view||[])){if(inSet.has(r))continue;out++;
   const k=sapWhyOut(r,kind)||'other';why[k]=(why[k]||0)+1}
- return {rows:aoa.length-1,total:(pool||view||[]).length,out,why}}
+ /* CRIT-2 (2.12): מה הקובץ משנה — אותן שורות בדיוק (אותו מסנן), SS ו-ROP המוצעים מול הקיים */
+ const inc=(view||[]).filter(sapPred(kind)),dir=(a,b)=>a>b?'up':a<b?'down':'same';
+ const chg={rop:{up:0,down:0,same:0},ss:{up:0,down:0,same:0}};
+ for(const r of inc){chg.rop[dir(r.sugROP||0,r.rop||0)]++;chg.ss[dir(r.sugSS||0,r.ss||0)]++}
+ return {rows:aoa.length-1,total:(pool||view||[]).length,out,why,chg,sample:inc.slice(0,3)}}
 function sapPreview(kind,sel){
  if(sapNoList()&&!sel){toast(SAP_NO_LIST);return}
  if(sapNoBase()){toast(SAP_NO_BASE);return}
@@ -13078,8 +13086,16 @@ function sapPreview(kind,sel){
  const hidN=sel?sapHidden().length:0;
  const P=sapPlan(kind,view,pool);
  const N=n=>n.toLocaleString('he-IL');
+ /* CRIT-2 (2.12): שם המסך כפי שהוא במסילה (היה שם פנימי, «החלטות היום», בכל מסך), ובלי
+    סימון — נאמר במפורש שהקובץ נבנה מכל התצוגה, ולא רק ממה שסומן. */
+ const selN=(typeof SAPSEL!=='undefined'&&SAPSEL)?SAPSEL.size:0;
  const src=sel?`נבחרו ידנית: ${N(P.total)} פריטים${hidN?` · מתוכם ${N(hidN)} מוסתרים בסינון הנוכחי — הם בחישוב שלמטה`:''}`
-  :`בתצוגה הנוכחית («${esc((DEF.find(d=>d[0]===cur)||[,'רשימה'])[1])}»${track==='tier'?' · רצפת מדרגה':''}): ${N(P.total)} פריטים`;
+  :`בתצוגה הנוכחית («${esc(screenName())}»${track==='tier'?' · רצפת מדרגה':''}): ${N(P.total)} פריטים · ${selN?`${N(selN)} מסומנים, אבל הקובץ הזה נבנה מכל התצוגה — לקובץ של המסומנים בלבד: «קובץ SAP לנבחרים» בפס הבחירה`:'לא סומנו פריטים — הקובץ נבנה מכל התצוגה'}`;
+ const arrow=(o,k)=>[['up','↑ עולה'],['down','↓ יורד'],['same','ללא שינוי']].filter(([d])=>o[d]).map(([d,t])=>`${t} ${N(o[d])}`).join(' · ');
+ const chgHtml=P.rows?`<div class="calc" id="sapChg"><div class="ch">מה הקובץ משנה</div>
+   <table><tr><td>נקודת הזמנה (ROP)</td><td>${arrow(P.chg.rop)}</td></tr><tr><td>מלאי ביטחון (SS)</td><td>${arrow(P.chg.ss)}</td></tr></table>
+   <table class="sapsmp">${P.sample.map(r=>`<tr><td><bdi>${esc(r.pn)}</bdi></td><td>ROP מ-${N(r.rop||0)} ל-${N(r.sugROP||0)}</td><td>SS מ-${N(r.ss||0)} ל-${N(r.sugSS||0)}</td></tr>`).join('')}</table>
+   <div class="sapnote">הקובץ לא משנה דבר ב-SAP עד שתעלה אותו. אחרי ההעלאה והדוח הבא — «בקרת יישום» מראה מה נקלט.</div></div>`:'';
  const why=Object.entries(P.why).sort((a,b)=>b[1]-a[1])
   .map(([k,n])=>`<tr><td>${esc(SAP_WHY[k]||k)}</td><td class="sapn">${N(n)}</td></tr>`).join('');
  document.getElementById('mtitle').textContent=kind==='slow'?'מלאי איטי ל-SAP — לפני הייצוא':'עדכון ל-SAP — לפני הייצוא';
@@ -13091,6 +13107,7 @@ function sapPreview(kind,sel){
        :'אין בתצוגה הזאת פריט עם המלצת פרמטר שונה מהקיים')}</div></div>
   <div class="calc"><div class="ch">לא ייכללו<span class="res" id="sapOut">${N(P.out)}</span></div>
    ${why?`<table id="sapWhy">${why}</table>`:'<div class="sapnote">כל הפריטים ייכללו</div>'}</div>
+  ${chgHtml}
   <div class="row">${P.rows?`<button class="btn pri" id="sapGo">⭳ הורד קובץ · ${N(P.rows)} שורות</button>`:''}
    <button class="btn" id="sapCancel">${P.rows?'ביטול':'סגור'}</button></div></div>`;
  document.getElementById('modalwrap').classList.add('open');

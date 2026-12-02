@@ -1189,3 +1189,18 @@ BZ is the single financial source of truth.
     opacity .62 (2.6:1 on the value, 3.4:1 on model and description). Now a
     lighter text color, 5:1 or more, in light and dark.
 
+- **2026-12-02 · Design critique, round 2: the SAP export moment (CRIT-2,
+  approved 2.12).** The one file that changes something real. **The file's
+  content is unchanged** — only what the window says before it and the message
+  after it.
+  - **Screen name:** the window names the screen as the rail does (it said
+    «החלטות היום», an internal name, on every screen).
+  - **Nothing marked:** it says the file is built from the whole view; with
+    items marked, it says so and points to «קובץ SAP לנבחרים».
+  - **What the file changes:** ROP and SS — up / down / unchanged — counted
+    from the very rows in the file, three sample rows («ROP מ-16 ל-44»), and
+    «the file changes nothing in SAP until you upload it».
+  - **After the download:** the message carries the file name, the same
+    sentence, and a «בקרת יישום» button (where an upload shows up after the
+    next report).
+
