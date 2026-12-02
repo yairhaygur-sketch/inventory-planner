@@ -3728,6 +3728,40 @@ td.empty .emptyact{margin-inline-start:8px;vertical-align:middle;height:26px;pad
 #track .profxt th,#track .profxt td{padding:4px 8px;border-bottom:1px solid var(--line2);text-align:start;white-space:nowrap}
 #track .profxt td:nth-child(2),#track .profxt td:nth-child(7){white-space:normal}
 #track .profxt .btn{padding:2px 8px}
+/* ============ HOME_DOORS (2.12, אושר: «ארבע דלתות», בהדרגה) ============
+   מסך פתיחה מעל אזור העבודה, אחרי טעינת דוח: ארבעה לוחות, בכל אחד מספר אחד ומשפט אחד,
+   והדחוף — הגדול. כל לוח מוביל לרשימה הקיימת; המספר בלוח = המונה במסילה (navCount).
+   המסכים שמאחוריו לא השתנו. ?nobrief / תצוגת 4 הנושאים — בלי מסך פתיחה. */
+.doorsHome{position:fixed;inset-inline:0;bottom:0;top:var(--top-h,52px);z-index:60;background:var(--paper,#ECEEED);
+ overflow:auto;padding:28px 32px 22px;display:flex;flex-direction:column;gap:18px}
+.doorsHome[hidden]{display:none}
+.dh-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.dh-head h1{margin:0;font-size:30px;font-weight:400;color:var(--ink)}
+.dh-head h1 b{font-weight:800}
+.dh-skip{font:inherit;font-size:14px;background:none;border:0;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.dh-grid{flex:1;min-height:440px;display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:16px}
+.dh-door{position:relative;overflow:hidden;border:0;border-radius:22px;padding:58px 28px 26px;display:flex;flex-direction:column;justify-content:flex-end;
+ align-items:flex-start;text-align:start;cursor:pointer;font:inherit;color:#fff;box-shadow:0 10px 30px -18px rgba(0,0,0,.45);transition:transform .18s ease,box-shadow .18s ease}
+.dh-door:hover{transform:translateY(-2px);box-shadow:0 16px 36px -18px rgba(0,0,0,.5)}
+.dh-door:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.dh-door .dh-k{position:absolute;top:22px;inset-inline-start:28px;font-size:14px;font-weight:500}
+.dh-door .dh-n{font-family:var(--num);font-weight:800;font-size:clamp(52px,min(8vw,11vh),120px);line-height:.95;letter-spacing:-.02em}
+.dh-door .dh-t{font-size:clamp(18px,1.6vw,24px);font-weight:700;margin-top:8px}
+.dh-door .dh-s{font-size:14px;margin-top:4px}
+.dh-door .dh-go{margin-top:16px;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.2)}
+.dh-door .dh-art{position:absolute;inset-inline-end:24px;top:24px;width:clamp(72px,8vw,130px);height:auto;opacity:.35}
+.dh-door.d1{grid-row:1 / span 2;grid-column:1;background:linear-gradient(160deg,#C24A35,#9E3424)}
+.dh-door.d1 .dh-n{font-size:clamp(96px,min(14vw,24vh),220px)}
+@media (max-height:820px){.dh-door:not(.d1) .dh-s{display:none}.dh-door .dh-go{margin-top:10px}.dh-grid{min-height:380px}}
+.dh-door.d1 .dh-go{background:#fff;color:#9E3424}
+.dh-door.d2{grid-column:2 / span 2;background:linear-gradient(160deg,#EDB24C,#DD9C2E);color:#2B1C05}
+.dh-door.d2 .dh-go{background:rgba(43,28,5,.12)}
+.dh-door.d3{background:linear-gradient(160deg,#3A43A0,#2D347F)}
+.dh-door.d4{background:linear-gradient(160deg,#227566,#1A5E52)}
+.dh-door.zero .dh-n{opacity:.75}
+.dh-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--ink-2);font-size:14px;flex-wrap:wrap}
+.dh-foot label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.dh-door{transition:none}.dh-door:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -7980,7 +8014,7 @@ function modeRows(m){const c=MODESET[m];if(!c||!QF)return [];
    רענון, והמסך עצמו לא. */
 const MODE_KEY='planner_mode_v1';
 function modeSaved(){try{const m=localStorage.getItem(MODE_KEY);return MODESET[m]?m:null}catch(_){return null}}
-function setMode(m,sub){if(!MODESET[m])return;mode=m;const c=MODESET[m];
+function setMode(m,sub){if(!MODESET[m])return;doorsHide();mode=m;const c=MODESET[m];
  MREASON=(m==='month'&&MREASONS.some(x=>x[0]===sub))?sub:'';CHG='';
  try{localStorage.setItem(MODE_KEY,m)}catch(_){}
  cur=c.cur;track=c.track;trackPicked=true;closeDetail();
@@ -14115,7 +14149,7 @@ function zCommit(r,job){const t0=job.t0,opt=job.opt,best=r.best;try{
      שם המסך אבל לא את ה-track שלו, ובלי הקריאה הזאת המסילה סימנה
      «מרכז עבודה» בזמן שהטבלה הציגה את «רכש ואספקות». */
   setMode(modeSaved()||mode);
-  colFilters={};apply();welToggle();LOADMS=Math.round(performance.now()-t0);showBrief(HRUN)}catch(err){console.error(err);
+  colFilters={};apply();welToggle();LOADMS=Math.round(performance.now()-t0);showBrief(HRUN);doorsShow(true)}catch(err){console.error(err);
   /* ============ LOAD_ERR_SCOPE ============
      ה-try הזה עוטף את *כל* הצינור — פענוח, סיווג, רינדור ושחזור
      המסך האחרון. כלומר תקלה בכל אחד מהם הציגה «שגיאה בקריאת הקובץ»
@@ -14760,6 +14794,49 @@ const BRIEF_SKIP=LITE||(()=>{try{return new URLSearchParams(location.search).has
    תפתח את התדריך היא תפתח אותו בכל טעינה לנצח — כלומר תבטל את השער
    כולו. נשמרת חתימה, ומשווים. */
 function diagSig(){return (DIAG&&DIAG.warn)?DIAG.warn.join('|'):''}
+/* ============ HOME_DOORS · מסך «ככה נראה היום» (2.12) ============
+   ארבעה לוחות, מספר אחד ומשפט אחד בכל אחד; הדחוף ביותר — הגדול. המספר הוא navCount של
+   אותו תחום, כלומר בדיוק המונה שבמסילה, ולחיצה פותחת את אותה רשימה קיימת. נפתח אחרי
+   טעינת דוח (לא ב-?nobrief ולא בתצוגת 4 הנושאים), ונפתח שוב בלחיצה על שם הכלי.
+   אפשר לבחור «לפתוח תמיד ישר לרשימה» — ואז רק הלחיצה על השם פותחת אותו. */
+const DOORS_KEY='planner_doors_skip_v1';
+function doorsSkipPref(){try{return localStorage.getItem(DOORS_KEY)==='1'}catch(_){return false}}
+const DOORS=[
+ ['home','d1','מתחילים כאן','דברים שמחכים להחלטה שלך','בראש הרשימה: לקוחות שמחכים ואין להם רכש','להתחיל','inbox'],
+ ['follow','d2','רכש','משלוחים לזרז מול ספקים','רכש פתוח שאיחר או שאין לו תאריך הגעה','לזרז','truck'],
+ ['month','d3','SAP','פרמטרים לעדכן ב-SAP','נקודת הזמנה ומלאי ביטחון שלא תואמים לצריכה','לעדכן','sliders'],
+ ['cap','d4','מלאי','פריטים בעודף, איטי או מת','מלאי שעומד במחסן — מה אפשר לעצור או לשחרר','לבדוק','archive']];
+function doorsGreet(){const h=new Date().getHours();return h>=5&&h<12?'בוקר טוב.':h<17?'צהריים טובים.':'ערב טוב.'}
+function doorsShow(fromLoad){const el=document.getElementById('doorsHome');if(!el)return;
+ if(fromLoad&&(BRIEF_SKIP||doorsSkipPref()))return;
+ if(typeof ALL==='undefined'||!ALL||!ALL.length)return;
+ const N=n=>n.toLocaleString('he-IL');
+ const art=k=>ICO[k]?`<svg class="dh-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`:'';
+ const doors=DOORS.map(([k,c,kick,t,sub,go,ic])=>{const n=navCount(k).n;
+  return `<button type="button" class="dh-door ${c}${n?'':' zero'}" data-door="${k}" aria-label="${esc(t)}: ${N(n)} — ${esc(go)}">
+   <span class="dh-k">${esc(kick)}</span>${art(ic)}<span class="dh-n" dir="ltr">${N(n)}</span><span class="dh-t">${esc(t)}</span>
+   <span class="dh-s">${esc(sub)}</span><span class="dh-go">${esc(go)} <span aria-hidden="true">←</span></span></button>`}).join('');
+ /* «מאז הדוח הקודם» — אותם hNew/hWorse שבשורה שבראש «חריגים לטיפול»; בהעלאה ראשונה — לא נאמר */
+ const base=(QF&&MODESET.home)?decisionList(MODESET.home.track):[];
+ const hasPrev=base.some(r=>(r.hSeen||0)>1);
+ const chg=hasPrev?`מאז הדוח הקודם: ${N(base.filter(r=>r.hNew).length)} נכנסו לתור · ${N(base.filter(r=>r.hWorse).length)} החוסר שלהם גדל`:'הדוח הראשון שנטען — אין עדיין דוח קודם להשוואה';
+ el.innerHTML=`<div class="dh-head"><h1 id="dhTitle">${doorsGreet()} <b>ככה נראה היום:</b></h1>
+   <button type="button" class="dh-skip" id="dhSkip">ישר לרשימה</button></div>
+  <div class="dh-grid">${doors}</div>
+  <div class="dh-foot"><span>${esc(chg)}</span>
+   <label><input type="checkbox" id="dhPref"${doorsSkipPref()?' checked':''}> לפתוח תמיד ישר לרשימה (המסך הזה — בלחיצה על «Inventory Planner»)</label></div>`;
+ const top=document.querySelector('.top');if(top)el.style.setProperty('--top-h',Math.round(top.getBoundingClientRect().bottom)+'px');
+ el.hidden=false;document.body.classList.add('doors-on');
+ el.querySelectorAll('[data-door]').forEach(b=>b.onclick=()=>{doorsHide();const k=b.dataset.door;if(k==='today')shortOpen();else setMode(k)});
+ document.getElementById('dhSkip').onclick=()=>doorsHide();
+ document.getElementById('dhPref').onchange=e=>{try{localStorage.setItem(DOORS_KEY,e.target.checked?'1':'0')}catch(_){}};
+ /* בלי פוקוס אוטומטי — הוא צייר מסגרת שחורה סביב הלוח הראשון; Tab מגיע אליו ראשון */
+ el.scrollTop=0}
+function doorsHide(){const el=document.getElementById('doorsHome');if(!el||el.hidden)return;el.hidden=true;document.body.classList.remove('doors-on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('doors-on')){e.stopImmediatePropagation();doorsHide()}},true);
+{const b=document.querySelector('.top .brand');if(b){b.setAttribute('role','button');b.tabIndex=0;b.title='מסך הבית — ככה נראה היום';b.style.cursor='pointer';
+  b.addEventListener('click',()=>doorsShow(false));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doorsShow(false)}})}}
+
 /* ============ הסיכום — ארבע השאלות, ומה קורה כשאין מול מה להשוות ============
    הרצועה מסכמת מה זז מאז ההעלאה הקודמת. בהעלאה הראשונה אין בסיס
    להשוואה, ולכן היא אומרת זאת במפורש ואינה מציגה אף פריט כ«שינוי»
@@ -16228,5 +16305,6 @@ if(LITE){
    אינם בקוד. שמירת פריסת העמודות נעשית בבורר העמודות. */
 
 </script>
+<section id="doorsHome" class="doorsHome" hidden aria-labelledby="dhTitle"></section>
 </body>
 </html>
