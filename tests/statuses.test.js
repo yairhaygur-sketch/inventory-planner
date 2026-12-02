@@ -9,7 +9,12 @@ const HDR=['מק"ט מוביל','תיאור חומר','תיאור חומר2','ש
  'מלאי מרלוג','הז. רכש','בהעברה','אספקות פת.','כמות בהז.פ','סוג חומר','תיא.קבוצ.חומרים','קב.חו.חיצו','טקסט ארוך',
  'תב.אח.הש.','ת.היר.1 מח','ת.היר.2 מח','היררכייה1','היררכייה1','היררכייה2','היררכייה2','היררכייה3','היררכייה3',
  'צר.השנה','צר.שנה-1','צר.שנה-2','צר.החודש',...MON,"תאר' מכירה","תאר' כניסה"];
-const D=n=>{const d=new Date(Date.now()-n*864e5);
+/* CLOCK (2.12): הדוח כאן נבנה מ-Date.now() והדף ספר מהיום, בלי שעון קבוע. עם תחילת דצמבר
+   חודש הבסיס זז, חלון הקצב זז איתו, והבקרה «פריט פעיל» נתנה ROP 119 במקום 120 — גם על main
+   נקי (ה-CI של main עבר ב-30.11). המספרים כאן נקבעו ב-20.11 (LTV_15), ולכן גם הדוח וגם הדף
+   רצים בשעון הזה. שום ציפייה לא שונתה. */
+const NOW=Date.parse('2026-11-20T08:00:00+02:00');
+const D=n=>{const d=new Date(NOW-n*864e5);
  return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`};
 const mk=(pn,o={})=>{const m=o.months||Array(11).fill(0),y=m.reduce((a,b)=>a+b,0);
  return [pn,'בדיקה '+pn,'T '+pn,'ספק',o.status||'01',o.stx||'פעיל',o.mrp||'ND','A',
@@ -146,6 +151,7 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
  await ctx.route('**/cdn.sheetjs.com/**',r=>r.fulfill({contentType:'application/javascript',body:sheetjs}));
  const errs=[];
  const load=async f=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
+  await p.clock.setFixedTime(new Date(NOW));
   await p.goto('file://'+path.join(SD,'..','index.html')+'?nobrief=1');
   await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(400);
   await p.setInputFiles('#f',f);
