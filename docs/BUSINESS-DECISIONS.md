@@ -1275,3 +1275,47 @@ BZ is the single financial source of truth.
   - **Unchanged:** every screen behind it, and every calculation, list,
     count and export (business-guard: 0 differences).
 
+
+- **2026-12-02 · The seven open critique items, and one colour per area
+  (OPEN7 + AREA_COLOR, approved 2.12).** The planner said the new home screen
+  was nice but disconnected: colour panels, then the same grey table. He asked
+  to close everything still open from the first critique and to carry the
+  panel colours into the tool.
+  - **Area colour:** the four areas that have a home-screen panel keep its
+    colour after the click — חריגים לטיפול coral, מעקב רכש amber, פרמטרי תכנון
+    indigo, מלאי עודף green. It shows as a thin band at the top of the screen
+    card, a short mark before the screen name, the marker of the active area
+    in the rail (and its inner doors), and a thin line above the table. Other
+    areas keep the neutral colour. Lighter shades in dark mode.
+  - **#1 «סיווג» repeating the group header:** a row whose class equals the
+    group's main class now shows an empty cell (the class stays for screen
+    readers and in the tooltip); a pill appears only when it differs. When
+    every group is uniform, the column collapses to zero width. Never in an
+    ungrouped list. Column picker and exports are untouched.
+  - **#2 Filter panel:** one row — free-text question, «רק משימות», the active
+    filters as chips, «עוד סינונים» (says how many of the nine are active) and
+    «נקה». The nine dropdowns are behind «עוד סינונים»; none was removed.
+  - **#3 Open card:** before falling back to covering the table, the table
+    gives up secondary columns one by one from the end and is measured again.
+    מק״ט, תיאור, quantity, value, action and «מה לתקן» always stay. When the
+    card closes, everything returns. The slim mode is used only if the
+    description stays ≥90px and the screen header stays on one line; otherwise
+    it covers as before (at 1366: חריגים, רכש and the catalogue now push; at
+    1440 also פרמטרים; at 1920 also עודף). One old test (bug 18: «at 1512 the
+    card covers») now accepts either covering without shrinking or the slim
+    push with value and action visible — the approved decision.
+  - **#4 Title cut after the count («(27)…»):** measured — the sentence after
+    the count was clipped at every width (UX3's `contain:inline-size` gave it
+    only the count's width), so it was never readable. The row now shows the
+    count only; the sentence stays in the tooltip and the summary line.
+  - **#5 Empty «בקרת יישום»:** a sentence says what will appear here and when
+    (after uploading a «עדכון ל-SAP» file and loading the next ZMRP report).
+  - **#6 «מתכנן א׳» in the top bar:** it was the most common planner in the
+    report. It is now a setting in «⋯ עזרה ועוד» («השם בסרגל העליון»); empty
+    by default, and empty shows nothing.
+  - **Table line:** drawn on the sticky header, not as a border on the scroll
+    box (a 2px border broke the scroll-cover check in virtual.test).
+  - **#7 Dark mode:** a small moon/sun button in the top bar; the menu item
+    stays.
+  - **Unchanged:** every calculation, classification, count, list and export
+    (business-guard on the real report: 0 differences).

@@ -1017,6 +1017,10 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
    const di=ths.findIndex(h=>/תיאור/.test(h.textContent));
    return {open:document.body.classList.contains('dopen'),
      push:document.body.classList.contains('push'),
+     /* OPEN7 #3 (2.12): «הכרטיס מצמצם את הטבלה» — עמודות משניות מכווצות, השווי והפעולה גלויים */
+     slim:document.body.classList.contains('cardslim'),
+     keyVis:['val','act','fix','capVal'].map(k=>t.querySelector(`thead th[data-ck="${k}"]`)).filter(Boolean)
+       .every(h=>{const r=h.getBoundingClientRect();return r.width>1&&Math.max(0,Math.min(r.right,db.right)-Math.max(r.left,db.left))<2}),
      overlap:Math.round(Math.max(0,Math.min(tb.right,db.right)-Math.max(tb.left,db.left))),
      shrank:Math.round(tb.width)<s0.w-100,
      shutW:s0.w,openW:Math.round(tb.width),
@@ -1067,16 +1071,20 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
       («לא דוחפת ⇒ הרשימה לא זזה») נמדד כאן דרך מחלקת ה-body, והמדידה
       הזאת התבררה כלא יציבה בין מעברי מצב — ולכן היא לא נקבעת כאן
       כאילו היא אמת. */
-   const bad=r.push&&(r.overlap>5||r.over||!r.shrank||r.desc<200);
+   /* OPEN7 #3: בדחיפה מצומצמת (cardslim) הסף לתיאור הוא 90px (המלא ב-title), והעיקריות חייבות להיות גלויות */
+   const bad=r.push&&(r.overlap>5||r.over||!r.shrank||r.desc<(r.slim?90:200)||(r.slim&&!r.keyVis));
    if(r.push)pushed++;
-   if(bad)inv.push(`${w}/${m} ${r.push?'דוחפת':'מכסה'} ${r.shutW}→${r.openW} חפיפה${r.overlap} תיאור${r.desc}${r.over?' גלישה':''}`);}}
+   if(bad)inv.push(`${w}/${m} ${r.push?'דוחפת':'מכסה'}${r.slim?' מצומצמת':''} ${r.shutW}→${r.openW} חפיפה${r.overlap} תיאור${r.desc}${r.over?' גלישה':''}${r.slim&&!r.keyVis?' עיקרית מוסתרת':''}`);}}
  ok('בכל מצב ובכל רוחב: כשדוחפת — אין חפיפה, אין גלישה, והתיאור קריא',
    inv.length===0,inv.join(' · ')||`${pushed} דוחפות מתוך 24 צירופים`);
  await p.evaluate(()=>{closeDetail();setMode('today')});await p.waitForTimeout(400);
  const dwMid=await dwAt(1512);
- ok('ב-1512 המגירה מכסה — הרשימה לא מצטמצמת (תקלה 18 לא חוזרת)',
-   dwMid.open&&dwMid.overlap>100&&!dwMid.shrank,
-   `חפיפה ${dwMid.overlap}px · ${dwMid.shutW}→${dwMid.openW}`);
+ /* תקלה 18: הרשימה הצטמצמה ועמודת התיאור נעשתה בלתי קריאה. OPEN7 #3 (אושר 2.12) שינה את
+    ההחלטה: כשאין מקום, הטבלה מוותרת על עמודות משניות במקום שהכרטיס יכסה את השווי והפעולה.
+    הטענה שנשמרת: או מכסה בלי לצמצם, או מצמצמת — ואז רק במצב המצומצם, עם תיאור ≥90px והעיקריות גלויות. */
+ ok('ב-1512: מכסה בלי לצמצם, או מצמצמת עמודות משניות — והתיאור והעיקריות קריאים (תקלה 18 לא חוזרת)',
+   dwMid.open&&((dwMid.overlap>100&&!dwMid.shrank)||(dwMid.push&&dwMid.slim&&dwMid.overlap<5&&dwMid.desc>=90&&dwMid.keyVis)),
+   `חפיפה ${dwMid.overlap}px · ${dwMid.shutW}→${dwMid.openW} · ${dwMid.slim?'מצומצמת':'מלאה'} · תיאור ${dwMid.desc}`);
  ok('גם במצב המכסה אין גלישה או שבירת שורות',!dwMid.over&&dwMid.wrapped===0);
  await p.setViewportSize({width:1512,height:860});
  await p.evaluate(()=>closeDetail());await p.waitForTimeout(350);
@@ -2006,6 +2014,8 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
   const filtOpen=await p.evaluate(()=>!!document.querySelector('.ddbtn')
     &&document.querySelector('.ddbtn').getBoundingClientRect().width>0);
   if(!filtOpen){await p.click('#filtBtn');await p.waitForTimeout(600)}
+  /* OPEN7 #2 (2.12): תשעת המסננים מאחורי «עוד סינונים». בלי הפתיחה הרשימה ריקה והבדיקה עוברת בלי לבדוק */
+  await p.evaluate(()=>{const m=document.getElementById('fMore');if(m&&m.getAttribute('aria-expanded')!=='true')m.click()});await p.waitForTimeout(200);
   const dd=await p.evaluate(()=>{
     const bs=[...document.querySelectorAll('.ddbtn')].filter(b=>b.getBoundingClientRect().width>0);
     const out=[];
