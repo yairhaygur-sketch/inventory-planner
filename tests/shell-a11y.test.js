@@ -131,10 +131,11 @@ const act=p=>p.evaluate(()=>{const a=document.activeElement;return a.id||a.datas
   /* ============ UX3 · סיכומים ורצועות מקופלים ============ */
   await p.evaluate(()=>{try{localStorage.removeItem('planner_captop_open_v1')}catch(_){};CAPTOP_OPEN=false;setMode('cap')});await p.waitForTimeout(400);
   const c0=await p.evaluate(()=>{const el=document.getElementById('capTop');const b=el.querySelector('.captog');
-   return {h:Math.round(el.getBoundingClientRect().height),mini:el.classList.contains('mini'),tiles:el.querySelectorAll('.ctile').length,
+   return {h:Math.round(el.getBoundingClientRect().height),mini:el.classList.contains('mini'),tiles:el.querySelectorAll('.ctile').length,other:!!el.querySelector('.ctile.other'),
     panels:el.querySelectorAll('.cpanel').length,panelsVis:[...el.querySelectorAll('.cpanel')].some(x=>x.getBoundingClientRect().height>0),
     cut:[...el.querySelectorAll('.ctile .cm,.ctile .ct')].filter(e=>e.scrollWidth>e.clientWidth+1).length,aria:b&&b.getAttribute('aria-expanded')}});
-  ok('UX3 · «בריאות המלאי»: הסיכום מקופל כברירת מחדל — 4 אריחים בשורה, בלי לוחות הספקים',c0.mini&&c0.tiles===4&&!c0.panelsVis&&c0.h<=100&&c0.aria==='false',JSON.stringify(c0));
+  /* CRIT5 (3.12, אושר): אריח חמישי «שאר הפריטים» (B.other) — האריחים מסתכמים ל«הכול»; גובה ≤100 כמקודם */
+  ok('UX3 · «בריאות המלאי»: הסיכום מקופל כברירת מחדל — 5 אריחים (כולל «שאר הפריטים»), בלי לוחות הספקים',c0.mini&&c0.tiles===5&&c0.other&&!c0.panelsVis&&c0.h<=100&&c0.aria==='false',JSON.stringify(c0));
   ok('UX3 · ואף סכום באריח אינו נחתך',c0.cut===0,c0.cut+' נחתכו');
   ok('UX3 · לוחות הספקים נשארים בדף — מוסתרים, לא נמחקים',c0.panels>0,c0.panels+' לוחות');
   await p.click('#capTop .captog');await p.waitForTimeout(300);

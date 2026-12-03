@@ -1414,3 +1414,29 @@ BZ is the single financial source of truth.
     title.
   - **Tests:** a new recrit3.test.js (8 checks).
   - **Unchanged:** every calculation, classification, count, list and export.
+- **2026-12-03 · The three P1 items from the third critique (CRIT5,
+  «שלוש ה-P1 · ניגודיות + מקלדת · ללא פעולה להשאיר עכשיו»).** Display only.
+  - **Home-screen buttons:** the white «לזרז» / «לבדוק» labels on the
+    teal and green panels were 3.7–3.9:1. Every panel's button is now solid
+    white with text in the panel's own colour, as on the first panel (7.2–11:1,
+    in light and dark mode).
+  - **Keyboard in the table:** Tab used to walk two buttons in every row (about
+    340 stops on חוסרים). Each table (#tbl, #movtbl) is now one Tab stop with a
+    label that names the keys. The arrows move the selection, Enter opens the
+    card, D marks the selected row as handled, and C copies its PN. The
+    in-row buttons stay clickable with the mouse but are out of the Tab order.
+    C was already listed in the «קיצורי מקלדת» window but did nothing; it now
+    works. The screen title (#lt, #movlt) is an h1 instead of a span, with
+    the same look.
+  - **«מלאי עודף ומת»:**
+    - A fifth tile, «שאר הפריטים», shows the existing remainder
+      (`B.other`: items with excess value that are not עודף / איטי / מת).
+      The tiles now add up to «הכול» (in the demo, 54 + 10 + 38 + 209 = 311).
+      It was already counted and described in a note in the expanded view.
+      When collapsed, the tile shows only its count.
+    - «כיסוי» shows its unit, «ח׳». The export value (xval) is unchanged.
+    - «ללא פעולה» keeps its name, because it is the engine's classification
+      and also appears in exports. Hovering it shows a short explanation:
+      no parameter to change in SAP, and the stock is still on hand.
+  - **Tests:** a new recrit4.test.js (16 checks).
+  - **Unchanged:** every calculation, classification, count, list and export.
