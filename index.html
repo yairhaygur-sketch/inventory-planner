@@ -308,6 +308,16 @@ button.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #subChip b,#subChip .subx{flex:0 0 auto}
 #w_queue .phd>span:first-child>.title{white-space:nowrap}
 .phd h1.title{display:inline;margin:0;line-height:inherit}
+/* TODAY1: ארבעה טאבים דקים מעל הרשימה — טוקני הכלי, צבע התחום בקו התחתון בלבד */
+.qtabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.qtab{display:inline-flex;align-items:baseline;gap:7px;padding:7px 12px 6px;border:0;border-bottom:2px solid transparent;background:none;
+ color:var(--ink-2);font:inherit;font-size:var(--f-sm,13px);font-weight:600;cursor:pointer;margin-bottom:-1px}
+.qtab:hover{color:var(--ink)}
+.qtab .n{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-3);font-weight:600}
+.qtab .n.zero{font-weight:400}
+.qtab.on{color:var(--ink);border-bottom-color:var(--c)}
+.qtab.on .n{color:var(--ink)}
+.qtab:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 /* UX4 — עם תווית «מסונן», ההסבר הקבוע מתקצר ראשון, לפני התווית */
 #w_queue .phd:has(#subChip:not([hidden])) #phdSub{flex:1 1 0}
 #subChip .subx{background:none;border:0;padding:0 2px;color:inherit;font:inherit;cursor:pointer;line-height:1}
@@ -4015,6 +4025,7 @@ td.num .neg{unicode-bidi:isolate;direction:ltr}
     <div class="whead"><span class="hnd">⠿</span><span class="wt">תור עבודה</span><span class="wsub" id="qsub"></span><span class="wsp"><span class="wx" data-hide="queue" title="הסתר">✕</span></span></div>
     <div class="wbody"><div class="qbody">
       <div class="qpanel">
+        <div class="qtabs" id="qtabs" role="toolbar" aria-label="מה לעשות היום — ארבע רשימות" hidden></div>
         <div class="phd"><span><h1 class="title" id="lt">—</h1> <span class="sub" id="lc"></span></span>
           <span class="chips inline" id="chipsTop"></span><span class="chips inline" id="subChip" hidden></span>
           <button class="btn" id="filtBtn" title="הצג או קפל את מסילת הסינון"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg><span class="lbl"> סינון</span></button><button type="button" id="kpiTog" title="קיפול רצועת המדדים — מחזיר גובה לרשימה">▴ מדדים</button><button type="button" id="denTog" title="צפיפות השורות — «צפופה» מורידה ריפוד בלבד, הגופן אינו קטן">≡ צפיפות</button><button type="button" id="colsBtn" aria-haspopup="true" aria-expanded="false" title="אילו עמודות מוצגות בטבלה. הבחירה נשמרת לכל תצוגה בנפרד">▦ עמודות</button><button type="button" id="phdInfo" class="subinfo" aria-expanded="false" aria-controls="phdSub" title="הצג את ההסבר המלא">ⓘ</button><span class="sub" id="phdSub">לחיצה על כותרת — מיון וסינון · ✓ טופל מעלה מהרשימה</span>
@@ -9563,6 +9574,17 @@ function navSub(k){
 /* CRIT-5 (2.12): «אפס כנתון ואפס כחוסר בנתון הם שני מצבים» (עיקרון 4). «הזמנות רכש באיחור 0»
    בלי דוח ETA אינו «אף אחד לא באיחור» — אין תאריכים בכלל. המונה (data-count) לא השתנה. */
 const noEta=k=>k==='stale'&&!ETA;
+/* ============ TODAY1 (3.12, אושר: «מהראשון כן») — הרשימה נפתחת מיד, עם ארבעה טאבים דקים ============
+   אחרי טעינת דוח נפתח ישר תור «חריגים לטיפול» (במקום מסך הלוחות). מעל הרשימה — ארבעה טאבים
+   לפי פעולה, אותם ארבעה יעדים ואותם מונים כמו בלוחות (navCount). לחיצה = setMode, אותו מסך.
+   שום רשימה, מונה או ייצוא לא השתנו; המסילה נשארת כמו שהיא. */
+const QTABS=[['home','לטפל בחריגים','area-home'],['follow','לעקוב אחרי רכש','area-line'],['month','לעדכן פרמטרים','area-month'],['cap','לבדוק עודפים','area-cap']];
+function qtabsRender(){const el=document.getElementById('qtabs');if(!el)return;
+ const has=typeof ALL!=='undefined'&&ALL&&ALL.length;el.hidden=!has||cur==='moves';if(el.hidden)return;
+ el.innerHTML=QTABS.map(([k,t,c])=>{const n=navCount(k).n,a=AREA_OF[k]||k;
+  const on=mode===k||(a===k&&(AREA_OF[mode]||mode)===k);
+  return `<button type="button" class="qtab${on?' on':''}" data-qtab="${k}" style="--c:var(--${c})" aria-pressed="${on}"${on?' aria-current="page"':''} title="${esc(t)} — ${esc(NAV_WHAT[k]||'')}"><span class="t">${esc(t)}</span><span class="n${n?'':' zero'}" dir="ltr">${n.toLocaleString('he-IL')}</span></button>`}).join('');
+ el.querySelectorAll('[data-qtab]').forEach(b=>b.onclick=()=>setMode(b.dataset.qtab))}
 let RAILGRP_OPEN=false;try{RAILGRP_OPEN=localStorage.getItem('planner_railgrp')==='1'}catch(_){}
 function tiles(){
  const t=document.getElementById('tabs');
@@ -9583,6 +9605,7 @@ function tiles(){
    ${info?'':`<span class="bdg${n?'':' zero'}" data-count="${n}">${k==='moves'?'▤':n.toLocaleString('he-IL')}</span>`}
    <span class="m what">${esc(NAV_WHAT[k]||'')}</span>${sub(k)?`<span class="m stat">${esc(sub(k))}</span>`:''}</button>`};
  t.innerHTML=NAV.map(a=>ent(a[0],a[1],a[2],a[3],'',a[4])).join('');
+ qtabsRender();
  /* דלתות המשנה של התחום הפעיל — כל מסלול ותיק נשאר נגיש */
  const area=AREA_OF[mode]||mode;
  const subs=SUBNAV[area]||[];
@@ -15026,8 +15049,9 @@ function diagSig(){return (DIAG&&DIAG.warn)?DIAG.warn.join('|'):''}
    אותו תחום, כלומר בדיוק המונה שבמסילה, ולחיצה פותחת את אותה רשימה קיימת. נפתח אחרי
    טעינת דוח (לא ב-?nobrief ולא בתצוגת 4 הנושאים), ונפתח שוב בלחיצה על שם הכלי.
    אפשר לבחור «לפתוח תמיד ישר לרשימה» — ואז רק הלחיצה על השם פותחת אותו. */
-const DOORS_KEY='planner_doors_skip_v1';
-function doorsSkipPref(){try{return localStorage.getItem(DOORS_KEY)==='1'}catch(_){return false}}
+/* TODAY1: ברירת המחדל התהפכה — אחרי טעינה נפתחת הרשימה. מי שרוצה את מסך הלוחות בכל טעינה מסמן זאת בו */
+const DOORS_ONLOAD_KEY='planner_doors_onload_v1';
+function doorsOnLoadPref(){try{return localStorage.getItem(DOORS_ONLOAD_KEY)==='1'}catch(_){return false}}
 /* CRIT2 (2.12): הכותרת הקטנה בכל לוח = שם התחום במסילה (NAV), לא כינוי שני; לוח הרכש סופר
    «לזירוז» (follow) ולכן אומר גם «מתוך» המונה של «מעקב רכש» במסילה — שני המספרים, אותו מקור */
 const DOORS=[
@@ -15037,7 +15061,7 @@ const DOORS=[
  ['cap','d4','מלאי','פריטים בעודף, איטי או מת','מלאי שעומד במחסן — מה אפשר לעצור או לשחרר','לבדוק','archive']];
 function doorsGreet(){const h=new Date().getHours();return h>=5&&h<12?'בוקר טוב.':h<17?'צהריים טובים.':'ערב טוב.'}
 function doorsShow(fromLoad,kb){const el=document.getElementById('doorsHome');if(!el)return;
- if(fromLoad&&(BRIEF_SKIP||doorsSkipPref()))return;
+ if(fromLoad&&(BRIEF_SKIP||!doorsOnLoadPref()))return;
  if(typeof ALL==='undefined'||!ALL||!ALL.length)return;
  const N=n=>n.toLocaleString('he-IL');
  const art=k=>ICO[k]?`<svg class="dh-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`:'';
@@ -15055,7 +15079,7 @@ function doorsShow(fromLoad,kb){const el=document.getElementById('doorsHome');if
    <button type="button" class="dh-skip" id="dhSkip">ישר לרשימה</button></div>
   <div class="dh-grid">${doors}</div>
   <div class="dh-foot"><span>${esc(chg)}</span>
-   <label><input type="checkbox" id="dhPref"${doorsSkipPref()?' checked':''}> לפתוח תמיד ישר לרשימה (המסך הזה — בלחיצה על «Inventory Planner»)</label></div>`;
+   <label><input type="checkbox" id="dhPref"${doorsOnLoadPref()?' checked':''}> לפתוח את המסך הזה בכל טעינת דוח (ברירת המחדל: ישר לרשימה; המסך תמיד בלחיצה על «Inventory Planner»)</label></div>`;
  const top=document.querySelector('.top');if(top)el.style.setProperty('--top-h',Math.round(top.getBoundingClientRect().bottom)+'px');
  el.hidden=false;document.body.classList.add('doors-on');
  /* CRIT2: Tab הגיע למסילה שמאחורי המסך — עכשיו מה שמאחור אינרטי. הפוקוס עובר למסך עצמו
@@ -15065,7 +15089,7 @@ function doorsShow(fromLoad,kb){const el=document.getElementById('doorsHome');if
  {const tb=document.getElementById('tour');if(tb&&TOURI>=0){tb.hidden=true;tourSpot(null)}}
  el.querySelectorAll('[data-door]').forEach(b=>b.onclick=()=>{doorsHide();const k=b.dataset.door;if(k==='today')shortOpen();else setMode(k)});
  document.getElementById('dhSkip').onclick=()=>doorsHide();
- document.getElementById('dhPref').onchange=e=>{try{localStorage.setItem(DOORS_KEY,e.target.checked?'1':'0')}catch(_){}};
+ document.getElementById('dhPref').onchange=e=>{try{localStorage.setItem(DOORS_ONLOAD_KEY,e.target.checked?'1':'0')}catch(_){}};
  el.scrollTop=0;el.tabIndex=-1;{const f=kb&&el.querySelector('.dh-door');(f||el).focus({preventScroll:true})}}
 function doorsHide(){const el=document.getElementById('doorsHome');if(!el||el.hidden)return;el.hidden=true;document.body.classList.remove('doors-on');
  {const sh=document.getElementById('shell');if(sh)sh.inert=false}

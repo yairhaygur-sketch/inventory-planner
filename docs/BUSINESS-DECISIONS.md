@@ -1440,3 +1440,34 @@ BZ is the single financial source of truth.
       no parameter to change in SAP, and the stock is still on hand.
   - **Tests:** a new recrit4.test.js (16 checks).
   - **Unchanged:** every calculation, classification, count, list and export.
+- **2026-12-03 · The list opens straight after loading, with four thin tabs
+  (TODAY1, «מהראשון כן»).** The first step of the «לטיפול היום» proposal.
+  Display and navigation only.
+  - **After a report loads,** the «חריגים לטיפול» queue opens directly,
+    instead of the four large panels.
+    - The panels screen still opens from «Inventory Planner».
+    - Its checkbox is reversed. It used to read «לפתוח תמיד ישר לרשימה»; it now
+      reads «לפתוח את המסך הזה בכל טעינת דוח», for anyone who wants the panels
+      on every load (`planner_doors_onload_v1`). The old key
+      `planner_doors_skip_v1` is no longer read.
+  - **Above the list** there are four tabs by action, in the tool's own look:
+    the surface, the tokens, and the area colour on the active tab's underline
+    only.
+    - The tabs are «לטפל בחריגים | לעקוב אחרי רכש | לעדכן פרמטרים | לבדוק
+      עודפים».
+    - They lead to the same four destinations as the panels (home · follow ·
+      month · cap), with the same counts (navCount).
+    - A click calls setMode and switches the list in the same screen.
+    - A sub-route stays under its tab, for example a list inside «מלאי עודף
+      ומת».
+    - The rail stays as it was.
+  - **The first tab is «לטפל בחריגים»,** not «לטפל בחוסרים» as proposed. The
+    rail already has «חוסרים ולקוחות» (another list, 172 in the demo), and
+    the same word on two different lists would confuse.
+  - **Tests:**
+    - New: today1.test.js (16 checks).
+    - home-doors.test.js was updated to the approved behaviour. After loading,
+      the list is open and the panels are closed. The panels open from
+      «Inventory Planner». The reversed checkbox persists. No check was
+      removed.
+  - **Unchanged:** every calculation, classification, count, list and export.
