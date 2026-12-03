@@ -1391,3 +1391,26 @@ BZ is the single financial source of truth.
     choices, not defects; changing them needs a decision.
   - **Tests:** a new recrit2.test.js (10 checks).
   - **Unchanged:** every calculation, classification, count, list and export.
+
+
+- **2026-12-03 · The three design choices left from the critique (RECRIT3,
+  «בכולם כן»).** Display only.
+  - **Coloured side stripes:** the 3px severity stripe beside each row's rank
+    number and the colour stripe on group headers are gone. The colour of the
+    rank pill now carries the severity, with the same tokens (3 critical ·
+    2 high · 1 steady · 0 calm). Group headers keep their coloured name and
+    count. No severity or classification changed.
+  - **The eight controls in the מעקב רכש header:** moving actions into a menu
+    would have hidden buttons that tests and keyboard users reach directly
+    (#expXls, #lmailBtn, #arrBtn in 8 test files). זירוז / מייל / הגעות
+    were already borderless. A thin divider now separates them from «אקסל» and
+    «SAP», so the header reads as three groups: filter/view, mark +
+    export/SAP, and supplier actions. No button moved or was removed.
+  - **Home-screen panel sizes:** size now means urgency, not position.
+    «חריגים לטיפול» (today's decisions) is the large panel. The other three
+    are equal, one row each, with the number beside the title. Before, the
+    purchasing panel (5 items) was twice as wide as פרמטרים (27). The large
+    icon stays only on the first panel; in the narrow rows it overlapped the
+    title.
+  - **Tests:** a new recrit3.test.js (8 checks).
+  - **Unchanged:** every calculation, classification, count, list and export.
