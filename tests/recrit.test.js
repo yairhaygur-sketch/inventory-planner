@@ -23,7 +23,12 @@ const load=async p=>{await p.setInputFiles('#f',XL);await p.waitForFunction(()=>
   ok('משתמש חדש: הסיור נפתח בצעד 1',T0.i===0&&T0.vis,JSON.stringify(T0));
   await load(p);
   const T1=await p.evaluate(()=>({i:TOURI,tour:!document.getElementById('tour').hidden,doors:!document.getElementById('doorsHome').hidden,spot:document.querySelectorAll('.tourspot').length}));
-  ok('אחרי טעינה: מסך הפתיחה פתוח והסיור ממתין מאחוריו (לא מוצג)',T1.doors&&!T1.tour&&T1.i===1&&T1.spot===0,JSON.stringify(T1));
+  /* TODAY1 (3.12, אושר): אחרי טעינה נפתחת הרשימה — מסך הלוחות סגור והסיור ממשיך מיד בצעד 2 */
+  ok('TODAY1 · אחרי טעינה: מסך הלוחות סגור, והסיור מוצג בצעד 2',!T1.doors&&T1.tour&&T1.i===1&&T1.spot===1,JSON.stringify(T1));
+  /* פתיחת מסך הלוחות (לחיצה על שם הכלי) — הסיור נעלם מאחוריו, והמקלדת נשארת בתוכו */
+  await p.click('.top .brand');await p.waitForTimeout(150);
+  const T1b=await p.evaluate(()=>({i:TOURI,tour:!document.getElementById('tour').hidden,doors:!document.getElementById('doorsHome').hidden,spot:document.querySelectorAll('.tourspot').length}));
+  ok('מסך הלוחות פתוח: הסיור ממתין מאחוריו (לא מוצג)',T1b.doors&&!T1b.tour&&T1b.i===1&&T1b.spot===0,JSON.stringify(T1b));
   const K=await p.evaluate(()=>({inert:document.getElementById('shell').inert,focus:document.activeElement&&document.activeElement.id,ring:getComputedStyle(document.activeElement).outlineStyle}));
   ok('מקלדת: מה שמאחורי המסך אינרטי, והפוקוס על המסך עצמו — בלי טבעת',K.inert===true&&K.focus==='doorsHome'&&K.ring==='none',JSON.stringify(K));
   /* סדר Tab: «ישר לרשימה» (בכותרת), ואז הלוחות לפי הסדר */
@@ -48,10 +53,12 @@ const load=async p=>{await p.setInputFiles('#f',XL);await p.waitForFunction(()=>
  {const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+HTML);await p.evaluate(()=>{try{localStorage.clear();localStorage.setItem('planner_tour_v1','1')}catch(_){}});await p.reload();
   await load(p);
+  /* TODAY1: מסך הלוחות לא נפתח בטעינה — פותחים אותו משם הכלי, ומוודאים שיש ארבעה לוחות (בלי זה הבדיקות למטה עוברות על רשימה ריקה) */
+  await p.click('.top .brand');await p.waitForTimeout(150);
   const D=await p.evaluate(()=>{const ds=[...document.querySelectorAll('#doorsHome [data-door]')];
    const rail={};document.querySelectorAll('#tabs .navtab').forEach(t=>rail[t.dataset.nav]={name:t.querySelector('.t').textContent.trim(),n:t.querySelector('.bdg')?t.querySelector('.bdg').dataset.count:null});
    return {rail,doors:ds.map(d=>({k:d.dataset.door,kick:d.querySelector('.dh-k').textContent.trim(),n:d.querySelector('.dh-n').textContent.replace(/\D/g,''),of:(d.querySelector('.dh-of')||{}).textContent||''})),AREA_OF}});
-  ok('שם התחום בכל לוח = השם שלו במסילה',D.doors.every(d=>D.rail[D.AREA_OF[d.k]]&&d.kick===D.rail[D.AREA_OF[d.k]].name),JSON.stringify(D.doors.map(d=>[d.k,d.kick])));
+  ok('שם התחום בכל לוח = השם שלו במסילה',D.doors.length===4&&D.doors.every(d=>D.rail[D.AREA_OF[d.k]]&&d.kick===D.rail[D.AREA_OF[d.k]].name),JSON.stringify(D.doors.map(d=>[d.k,d.kick])));
   const f=D.doors.find(d=>d.k==='follow');
   ok('לוח הרכש: «לזירוז» מתוך המונה של «מעקב רכש» במסילה',f&&f.of.replace(/\D/g,'')===D.rail.line.n&&+f.n<=+D.rail.line.n,JSON.stringify(f)+' rail='+D.rail.line.n);
   ok('לוחות שהם התחום עצמו — בלי «מתוך»',D.doors.filter(d=>d.k!=='follow').every(d=>!d.of),'');

@@ -1466,7 +1466,7 @@ BZ is the single financial source of truth.
     the same word on two different lists would confuse.
   - **Tests:**
     - New: today1.test.js (16 checks).
-    - home-doors.test.js was updated to the approved behaviour. After loading,
+    - home-doors.test.js and recrit.test.js were updated to the approved behaviour. After loading,
       the list is open and the panels are closed. The panels open from
       «Inventory Planner». The reversed checkbox persists. No check was
       removed.
