@@ -307,6 +307,7 @@ button.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #subChip .sct{overflow:hidden;text-overflow:ellipsis;min-width:0;cursor:default;font-weight:600}
 #subChip b,#subChip .subx{flex:0 0 auto}
 #w_queue .phd>span:first-child>.title{white-space:nowrap}
+.phd h1.title{display:inline;margin:0;line-height:inherit}
 /* UX4 — עם תווית «מסונן», ההסבר הקבוע מתקצר ראשון, לפני התווית */
 #w_queue .phd:has(#subChip:not([hidden])) #phdSub{flex:1 1 0}
 #subChip .subx{background:none;border:0;padding:0 2px;color:inherit;font:inherit;cursor:pointer;line-height:1}
@@ -1502,6 +1503,13 @@ td.miss .posq{color:var(--dim)}
 .ctile.excess{border-inline-start-color:var(--high)}
 .ctile.slow{border-inline-start-color:var(--trend)}
 .ctile.dead{border-inline-start-color:var(--ink-3)}
+/* CRIT5 (3.12): אריח החמישי — שאר הפריטים, כדי שהאריחים יסתכמו ל«הכול» */
+.ctiles:has(.ctile.other){grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1240px){.ctiles:has(.ctile.other){grid-template-columns:repeat(2,minmax(0,1fr))}}
+#capTop.mini .ctile.other{flex:0 1 auto}#capTop.mini .ctile.other .cm{display:none}   /* מקופל: רק המספר, כדי שהשורה לא תישבר — הסכומים בפירוט */
+td.num .unit{color:var(--ink-3);font-weight:400}
+/* CRIT5: הטבלה היא עצירת Tab אחת — חצים בתוכה; טבעת מיקוד על הטבלה כולה */
+#tbl:focus-visible,#movtbl:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .ctile .cn{font-family:var(--num);font-variant-numeric:tabular-nums;
  font-size:20px;font-weight:800;color:var(--ink);line-height:1.1}
 .ctile .ct{font-size:var(--f-sm);font-weight:700;color:var(--ink-2)}
@@ -3771,6 +3779,8 @@ td.empty .emptyact{margin-inline-start:8px;vertical-align:middle;height:26px;pad
 .dh-door.d1 .dh-n{font-size:clamp(96px,min(14vw,24vh),220px)}
 @media (max-height:820px){.dh-door:not(.d1) .dh-s{display:none}.dh-door .dh-go{margin-top:10px}.dh-grid{min-height:380px}}
 .dh-door.d1 .dh-go{background:#fff;color:#86245A}
+/* CRIT5 (3.12): לבן על הטורקיז/הירוק היה 3.7–3.9:1 — הכפתור לבן מלא וטקסט בצבע הלוח, כמו בלוח הראשון */
+.dh-door.d2 .dh-go{background:#fff;color:#11606F}.dh-door.d3 .dh-go{background:#fff;color:#2D347F}.dh-door.d4 .dh-go{background:#fff;color:#1A5E52}
 .dh-door.d2{grid-column:2 / span 2;background:linear-gradient(160deg,#17778A,#11606F)}
 .dh-door.d3{background:linear-gradient(160deg,#3A43A0,#2D347F)}
 .dh-door.d4{background:linear-gradient(160deg,#227566,#1A5E52)}
@@ -4005,7 +4015,7 @@ td.num .neg{unicode-bidi:isolate;direction:ltr}
     <div class="whead"><span class="hnd">⠿</span><span class="wt">תור עבודה</span><span class="wsub" id="qsub"></span><span class="wsp"><span class="wx" data-hide="queue" title="הסתר">✕</span></span></div>
     <div class="wbody"><div class="qbody">
       <div class="qpanel">
-        <div class="phd"><span><span class="title" id="lt">—</span> <span class="sub" id="lc"></span></span>
+        <div class="phd"><span><h1 class="title" id="lt">—</h1> <span class="sub" id="lc"></span></span>
           <span class="chips inline" id="chipsTop"></span><span class="chips inline" id="subChip" hidden></span>
           <button class="btn" id="filtBtn" title="הצג או קפל את מסילת הסינון"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg><span class="lbl"> סינון</span></button><button type="button" id="kpiTog" title="קיפול רצועת המדדים — מחזיר גובה לרשימה">▴ מדדים</button><button type="button" id="denTog" title="צפיפות השורות — «צפופה» מורידה ריפוד בלבד, הגופן אינו קטן">≡ צפיפות</button><button type="button" id="colsBtn" aria-haspopup="true" aria-expanded="false" title="אילו עמודות מוצגות בטבלה. הבחירה נשמרת לכל תצוגה בנפרד">▦ עמודות</button><button type="button" id="phdInfo" class="subinfo" aria-expanded="false" aria-controls="phdSub" title="הצג את ההסבר המלא">ⓘ</button><span class="sub" id="phdSub">לחיצה על כותרת — מיון וסינון · ✓ טופל מעלה מהרשימה</span>
           <span class="kbd" title="ניווט מקלדת — לעבור על התור בלי עכבר"><b>↑↓</b> פריט <b>←→</b> טאב <b>Enter</b> פתח <b>D</b> טופל <b>/</b> חיפוש <b>?</b> כל הקיצורים</span>
@@ -4066,7 +4076,7 @@ td.num .neg{unicode-bidi:isolate;direction:ltr}
         <p class="shortlink" id="shortlink" hidden><span id="shortlinkTx"></span>
           <button type="button" id="shortlinkGo">לרשימת החוסרים</button></p>
         <div class="seg" id="track"></div>
-        <div class="rows"><table id="tbl" tabindex="-1"><thead></thead><tbody></tbody></table></div>
+        <div class="rows"><table id="tbl" tabindex="0" aria-label="רשימת הפריטים — חצים למעלה ולמטה למעבר, Enter לכרטיס, D סמן כטופל, C העתקת מק״ט"><thead></thead><tbody></tbody></table></div>
         <!-- ARRIVALS_FULL · לוח ההגעות במקום הטבלה, רק ב«רכש ואספקות» (arrSync) -->
         <div class="arrb" id="arrb" hidden></div>
         <!-- ============ קובץ SAP מתוך בחירה — עיצוב שלב 6ב ============
@@ -4095,8 +4105,8 @@ td.num .neg{unicode-bidi:isolate;direction:ltr}
     <div class="wbody"><div class="qbody">
       <div class="tabs" id="movtabs"></div>
       <div class="qpanel">
-        <div class="phd"><span class="title" id="movlt">—</span><button type="button" id="colsBtnM" aria-haspopup="true" aria-expanded="false" title="אילו עמודות מוצגות בטבלה. הבחירה נשמרת לכל טאב תנועות בנפרד">▦ עמודות</button><span class="sub">🟢 0–30 · 🟡 31–90 · 🔴 90+ ימים · לחיצה על כותרת — מיון וסינון</span></div>
-        <div class="rows"><table id="movtbl"><thead></thead><tbody></tbody></table></div>
+        <div class="phd"><h1 class="title" id="movlt">—</h1><button type="button" id="colsBtnM" aria-haspopup="true" aria-expanded="false" title="אילו עמודות מוצגות בטבלה. הבחירה נשמרת לכל טאב תנועות בנפרד">▦ עמודות</button><span class="sub">🟢 0–30 · 🟡 31–90 · 🔴 90+ ימים · לחיצה על כותרת — מיון וסינון</span></div>
+        <div class="rows"><table id="movtbl" tabindex="0" aria-label="רשימת התנועות — חצים למעלה ולמטה למעבר, Enter לכרטיס, C העתקת מק״ט"><thead></thead><tbody></tbody></table></div>
         <div class="pager"><span id="movpg"></span><span id="movpgR">CF=מכירה אחרונה · CG=כניסה אחרונה</span></div>
       </div>
     </div></div>
@@ -10983,16 +10993,16 @@ const SCOL={
     הראשי של הקבוצה. */
  capType:{t:'סוג העודף',ttl:'מה מחזיק את המלאי במחסן — עודף, איטי, מת, או ללא פעולה',
   val:r=>String(r.cat||''),xval:r=>String(r.cat||''),
-  cell:r=>`<td><span class="badge" style="${sCatStyle(r)}"${r.pdi?` title="${esc(r.cat)}"`:''}>${r.pdi?PDI_SHORT:esc(r.cat||'')}</span></td>`},
+  cell:r=>`<td><span class="badge" style="${sCatStyle(r)}"${r.pdi?` title="${esc(r.cat)}"`:(r.cat==='ללא פעולה'?` title="${CAP_NOACT}"`:'')}>${r.pdi?PDI_SHORT:esc(r.cat||'')}</span></td>`},
  capVal:{t:'שווי עודף',ttl:'השווי שיושב בפריט לפי מחיר ה-FOB. הדירוג הוא בתוך המטבע בלבד',
   val:r=>r.expCap||0,xval:r=>Math.round(r.expCap||0),
   cell:r=>`<td class="num val"><span class="stake cap">${money(r.expCap||0,r.currency)}</span>${r.slowEst?`<span class="est" title="${SLOW_EST}">אומדן</span>`:''}</td>`},
  capPct:{t:'% מצטבר מהשווי',ttl:'האחוז המצטבר בתוך בלוק המטבע — לא חוצה מטבעות',
   cell:(r,x)=>`<td class="num"><span class="cum">${x&&x.pct!=null?x.pct:0}%</span></td>`},
- capCov:{t:'כיסוי',ttl:'חודשי כיסוי לפי מלאי, רכש ומלאי בהעברה. + = כולל רכש פתוח',
+ capCov:{t:'כיסוי',ttl:'חודשי כיסוי (ח׳ = חודשים) לפי מלאי, רכש ומלאי בהעברה. + = כולל רכש פתוח',
   val:r=>r.covA==null?-1:r.covA,xval:r=>r.covA==null?'':+r.covA.toFixed(1),
   cell:r=>`<td class="num"${(r.po>0||r.transfer>0)?` title="כולל ${r.po} יח׳ ברכש${r.transfer>0?` ו-${r.transfer} בהעברה`:''}"`:''}>`
-   +(r.covA==null?'<span class="mut">—</span>':r.covA.toFixed(1))+(r.po>0?'<span class="sug">+</span>':'')+'</td>'},
+   +(r.covA==null?'<span class="mut">—</span>':r.covA.toFixed(1)+'<span class="unit"> ח׳</span>')+(r.po>0?'<span class="sug">+</span>':'')+'</td>'},
  /* ============ מצב טיפול — עמודה נפרדת מהחומרה ============
     החומרה היא מה שהמנוע קבע על הפריט (צבע השורה); מצב הטיפול הוא
     מה שאתה עשית. שני צירים, שתי עמודות, ואף אחד מהם אינו נגזר
@@ -11624,7 +11634,12 @@ function vwire(view){return ()=>{
  document.querySelectorAll('#tbl tbody tr.grp').forEach(tr=>tr.onclick=()=>toggleGroup(tr.dataset.g));
  wireMarkBtns();
  document.querySelectorAll('#tbl tbody tr[data-i]').forEach(tr=>tr.onclick=()=>vpick(tr,view[+tr.dataset.i]));
- wireCopy()}}
+ wireCopy();rowBtnsOffTab('#tbl')}}
+/* CRIT5 (3.12): Tab עבר על שני כפתורים בכל שורה (~340 עצירות בתור אחד). הכפתורים
+   נשארים ללחיצה בעכבר, ובמקלדת: D מסמן טופל ו-C מעתיק — על השורה הנבחרת */
+function rowBtnsOffTab(sel){document.querySelectorAll(sel+' tbody button').forEach(b=>b.tabIndex=-1)}
+function copySel(){const i=selIndex();if(i<0)return false;
+ const tr=vgo(navSt(),i),b=tr&&tr.querySelector('.cp');if(!b)return false;b.click();return true}
 /* ============ D2A · מסכי הכסף: 80% כברירת מחדל, «הצג את כל הפריטים» ============
    ההחלטה של המעתד: התצוגה נשארת הפריטים שמרכזים 80% מהשווי בכל מטבע
    (capView), ומי שרוצה את השאר פותח אותם. בתצוגה המלאה קו ה-80% נשאר
@@ -12224,7 +12239,7 @@ function renderMoves(){const mt=document.getElementById('movtabs');if(!mt)return
  vlist('movtbl',view.map((r,i)=>({k:'i',i,h:()=>`<tr data-row data-mi="${i}">`+colRowHTML(r,{dlen:26},mv)+'</tr>'})),
   {view,ncol,empty:`<tr><td colspan="${ncol}" class="empty">אין תנועות בקטגוריה זו${(cS+cE)===0?' — ודא שעמודות CF/CG מכילות תאריכים':''}</td></tr>`,
    wire:()=>{document.querySelectorAll('#movtbl tbody tr[data-mi]').forEach(tr=>tr.onclick=()=>vpick(tr,view[+tr.dataset.mi]));
-    wireCopy(document.getElementById('movtbl'))}});
+    wireCopy(document.getElementById('movtbl'));rowBtnsOffTab('#movtbl')}});
  document.getElementById('movpg').textContent=`מוצג 1-${view.length.toLocaleString('he-IL')} מתוך ${rows.length.toLocaleString('he-IL')}`;
  /* מעבר בין טאבים מחליף עמודות, ולכן גם את רוחביהן ואת ידיות
     הגרירה — הן חייבות להיבנות מחדש ולא רק בציור של render(). */
@@ -15182,6 +15197,8 @@ function showMovesPanel(on){showBody(on?'moves':'queue')}
    · «רקע» אינו נעלם. רוב הפריטים בעלי כסף תקוע אינם עודף, אינם
      איטיים ואינם מתים — והרצועה אומרת זאת, כדי ששלושת הדליים לא
      ייראו כמו כל הסיפור. */
+/* CRIT5 (3.12): «ללא פעולה» נשאר שם הסיווג (הוא גם בייצוא) — רק הסבר קצר במעבר עכבר */
+const CAP_NOACT='ללא פעולה = אין פרמטר לשנות ב-SAP: פריט לא פעיל, בגמר מלאי או בתכנון ידני. המלאי עדיין במחסן, ולכן השווי שלו מוצג כאן';
 function capBuckets(){
  const list=decisionList('cap');
  const B={excess:[],slow:[],dead:[],other:[]};
@@ -15241,6 +15258,7 @@ function renderCapTop(){
    ${tile('עודף מלאי',B.excess,'excess','מלאי מעל מה שהקצב מצדיק')}
    ${tile('מלאי איטי',B.slow,'slow','תנועה איטית לפי גיל המלאי')}
    ${tile('מלאי מת',B.dead,'dead','בלי תנועה בחלון שנמדד')}
+   ${B.other.length?tile('שאר הפריטים',B.other,'other','בסיווג אחר — ברשימה שלמטה'):''}
    <button type="button" class="btn captog" aria-expanded="${CAPTOP_OPEN?'true':'false'}" aria-controls="capTop" title="הפירוט לפי ספק וההערות — נפתח ונסגר, והבחירה נזכרת">${CAPTOP_OPEN?'▲ קפל את הפירוט':'▼ פירוט לפי ספק'}</button>
   </div>
   ${B.other.length?`<p class="cnote">${B.other.length.toLocaleString('he-IL')} מתוך ${list.length.toLocaleString('he-IL')} הפריטים עם שווי עודף אינם עודף, אינם איטיים ואינם מתים — הם ברשימה שלמטה תחת הסיווג שלהם.</p>`:''}
@@ -15469,6 +15487,7 @@ document.addEventListener('keydown',e=>{
  if(K==='Enter'){e.preventDefault();openSel();return}
  if(K===' '){e.preventDefault();return}    /* לא מסמן, וגם לא מגלגל את העמוד מתחת לתור */
  if(e.code==='KeyD'&&!e.shiftKey){e.preventDefault();markSelHandled();return}
+ if(e.code==='KeyC'&&!e.shiftKey){if(copySel())e.preventDefault();return}
  /* RTL: חץ שמאל = הטאב הבא ברצועה */
  if(K==='ArrowLeft'){e.preventDefault();tabStep(1);return}
  if(K==='ArrowRight'){e.preventDefault();tabStep(-1);return}});
