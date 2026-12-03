@@ -3834,6 +3834,36 @@ td.num .neg{unicode-bidi:isolate;direction:ltr}
 /* בכרטיס: canvas הצריכה ושדה ההערה הם width:100% *ועוד* margin של 10px מכל צד (.dsec>*) — ב-RTL
    הם בלטו 10px מעבר לשמאל המסגרת שלהם, והגרף נראה מוזח (נמדד: 5–459 בתוך 14–470) */
 .dsec>canvas,.dsec>.marknote{width:calc(100% - 20px)}
+/* ============ CRIT4 (2.12, «בכולם כן») — שלוש החלטות העיצוב שנשארו מהביקורת ============ */
+/* 1 · פס החומרה בצד השורה (3px לצד מספר השורה) ופס הצבע בכותרת הקבוצה — פס צבעוני בצד של פריט
+   רשימה, הדפוס הראשון שבודק העיצוב תופס. החומרה עוברת לגלולת המספר עצמה (אותם טוקנים:
+   3 critical · 2 high · 1 steady · 0 calm), והקבוצה נשארת עם שם וספירה בצבע שלה. הסיווג לא זז. */
+#tbl tr[class*="sev"]>td.rnk{border-inline-start-color:transparent}
+#tbl tr.grp td{border-inline-start-color:transparent}
+#tbl tr.sev3 .rank{background:var(--critical-bg);color:var(--critical)}
+#tbl tr.sev2 .rank{background:var(--high-bg);color:var(--high)}
+#tbl tr.sev1 .rank{background:var(--steady-bg);color:var(--steady)}
+#tbl tr.sev0 .rank{background:var(--calm-bg);color:var(--calm)}
+/* 2 · כותרת המסך: «אקסל» ו-«SAP» הם הפעולות; זירוז / מייל / הגעות כבר שקטים (שורה 3734) —
+   עכשיו גם מופרדים מהן בקו דק, כך ששמונת הפקדים נקראים כשלוש קבוצות ולא כשורה אחת */
+.phdexp #expXls:not([hidden]){margin-inline-start:6px;position:relative}
+.phdexp #expXls:not([hidden])::before{content:"";position:absolute;inset-inline-start:-7px;top:7px;bottom:7px;width:1px;background:var(--line)}
+/* 3 · מסך הפתיחה: הגודל אומר דחיפות, לא מקום. «חריגים לטיפול» (ההחלטות של היום) — הגדול;
+   שלושת האחרים — שווים, שורה לכל אחד. קודם לוח «רכש» עם 5 פריטים היה ברוחב כפול מ«פרמטרים» עם 27 */
+.dh-grid{grid-template-columns:1.1fr 1.5fr;grid-template-rows:repeat(3,1fr)}
+.dh-door.d1{grid-row:1 / span 3}
+.dh-door:not(.d1){grid-column:2;grid-row:auto;padding:16px 28px;display:grid;justify-content:stretch;align-items:center;
+ grid-template-columns:auto 1fr auto;grid-template-areas:"n k go" "n t go" "n s go";column-gap:24px;row-gap:2px}
+.dh-door:not(.d1) .dh-k{position:static;grid-area:k;align-self:end;opacity:.9}
+.dh-door:not(.d1) .dh-nn{grid-area:n;flex-direction:column;align-items:flex-start;gap:0;min-width:2.2ch}
+.dh-door:not(.d1) .dh-n{font-size:clamp(44px,min(5vw,9vh),84px)}
+.dh-door:not(.d1) .dh-of{font-size:14px}
+.dh-door:not(.d1) .dh-t{grid-area:t;margin:0;font-size:clamp(17px,1.4vw,21px)}
+.dh-door:not(.d1) .dh-s{grid-area:s;margin:0;align-self:start}
+.dh-door:not(.d1) .dh-go{grid-area:go;margin:0;align-self:center}
+/* הסמל הגדול נשאר רק בלוח הראשון — בשורה הצרה הוא עלה על הכותרת (נמדד: «פריטים בעודף…» ב-1366) */
+.dh-door:not(.d1) .dh-art{display:none}
+@media (max-height:820px){.dh-door:not(.d1) .dh-s{display:none}.dh-door:not(.d1){grid-template-areas:"n k go" "n t go"}}
 </style>
 </head>
 <body>
