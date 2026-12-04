@@ -1,7 +1,9 @@
 /* ============ D2GAP (4.12) — שני הפערים שנשארו מ-D2 (תצוגה בלבד) ============
    1 · טבלת התנועות: כל שורה 28px כמו בשאר הטבלאות (הייתה 31px). הפס הצבעוני ותג הימים
        הגביהו אותה. ותג הדגמים ⧉ יושב ליד המק״ט, בתוך התא שלו (בטבלת התנועות כל התגים
-       נערמו בנקודה אחת בשולי המסך).
+       נערמו בנקודה אחת בשולי המסך). וגם כשהרשימה ננעלת לרוחבים קבועים (מעל 200 שורות,
+       כמו בדוח האמיתי): שם המק״ט הגביה את השורה ל-29px. 56 שורות ההדגמה לא ננעלות
+       לבד, ולכן הבדיקה נועלת אותן בכוח (vlock — אותו קוד שרץ על הדוח האמיתי).
    2 · «מה לתקן» לא נשבר לשתי שורות: שורה אחת, «…» בסוף, והמשפט המלא בבועית ובתא עצמו
        (textContent). הרוחבים לא זזים ואין גלישה אופקית. במסלולי החוסרים — בדיוק כמו קודם.
    על ההדגמה המובנית. משפט ארוך מוזרק לשורה אחת בזיכרון הדף, כי משפטי ההדגמה קצרים. */
@@ -41,6 +43,18 @@ const LONG='לעדכן נקודת הזמנה ומלאי ביטחון ב-SAP לפ
   M.every(m=>m.dot.join()==='16'&&m.age.length&&m.age.every(h=>h<=18)&&m.ageFs.join()==='12px'),JSON.stringify(M.map(m=>[m.tab,m.dot,m.age,m.ageFs])));
  ok(W+' · תג הדגמים ⧉ בתוך תא המק״ט של השורה שלו (לא בשולי המסך)',
   M.every(m=>m.xd>0&&m.xdIn===m.xd),JSON.stringify(M.map(m=>[m.tab,m.xdIn+'/'+m.xd])));
+ /* …וכשהרשימה ננעלת (vfix): המק״ט הופך ל-inline-block, וזה בדיוק המצב של הדוח האמיתי */
+ const L=[];
+ for(const tab of ['sales','entries','stuck']){
+  await p.evaluate(t=>{setMode('moves');movTab=t;render()},tab);await p.waitForTimeout(350);
+  L.push(await p.evaluate(()=>{const st=VL.movtbl;vlock(st,0,st.ents.length);const t=document.getElementById('movtbl');
+   const rows=[...t.querySelectorAll('tbody tr[data-mi]')].filter(r=>r.getBoundingClientRect().height>0);
+   const obj=[...t.querySelectorAll('tbody tr[data-mi] .obj')];
+   return {tab:movTab,vfix:t.classList.contains('vfix'),n:rows.length,
+    hs:[...new Set(rows.map(r=>Math.round(r.getBoundingClientRect().height*10)/10))],
+    ib:obj.length>0&&obj.every(e=>getComputedStyle(e).display==='inline-block')}}))}
+ ok(W+' · …וגם כשהרשימה ננעלת לרוחבים קבועים (מעל 200 שורות, כמו בדוח האמיתי): 28px ולא 29px',
+  L.every(m=>m.vfix&&m.ib&&m.n>0&&m.hs.length===1&&m.hs[0]===28),JSON.stringify(L.map(m=>[m.tab,m.vfix,m.ib,m.n,m.hs])));
 
  /* ======================= 2 · «מה לתקן» בשורה אחת ======================= */
  const rowInfo=()=>p.evaluate(()=>{const t=document.getElementById('tbl');

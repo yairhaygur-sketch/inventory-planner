@@ -3744,9 +3744,20 @@ body:not(.dense) #tbl tbody tr[data-i],body:not(.dense) #movtbl tbody tr[data-mi
        ב-1366. ‎line-clamp‎ על עטיפה פנימית שומר את הרוחבים בדיוק (הגודל
        הטבעי של התוכן לא משתנה), מציג שורה אחת עם «…», והמשפט המלא נשאר
        בבועית ובכרטיס. במסלולי החוסרים התא כבר ‎nowrap‎ עם «…» (מעל), ולכן
-       העטיפה שם נשארת שורתית ולא נוגעת בכלום. תצוגה בלבד. */
+       העטיפה שם נשארת שורתית ולא נוגעת בכלום. תצוגה בלבד.
+   3 · ובדוח האמיתי טבלת התנועות נשארה 29px (‎29.06‎) גם אחרי 1: מעל 200
+       שורות הרשימה ננעלת לרוחבים קבועים (vfix), ושם המק״ט (‎.obj‎) הופך
+       ל-inline-block של 19px עם ‎vertical-align:middle‎. בשורת טקסט רגילה
+       (‎line-height:normal‎ — ‎19.06px‎ ב-Heebo 13px) הוא דחף אותה ל-20.06px.
+       ב-#tbl זה לא קורה, כי מ-D1 יש שם ‎line-height:1.12‎ ומרכוז אנכי לכל מה
+       שבתא — וטבלת התנועות מקבלת את אותם שני כללים. נמדד ב-1366: 28px
+       בהדגמה (56 שורות, לא ננעלת), בהדגמה כשנועלים אותה (vlock), ובדוח
+       האמיתי (4,467 שורות, ננעלת); הטקסט יושב בדיוק כמו בקטלוג (אותם
+       היסטים, נעול ולא נעול) והרוחבים לא זזו. במצב צפיפות — 27px (היה 28–29). */
 #movtbl tbody tr[data-mi] .dot{height:16px}
 #movtbl tbody tr[data-mi] .agebadge{padding-block:0;line-height:16px}
+#movtbl tbody td{line-height:1.12}
+#movtbl tbody td>*{vertical-align:middle}
 #tbl:not([data-track="short"]):not([data-track="line"]) td.act1>.a1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
 #tbl tr.grp>td{height:21px}
 #tbl tr.grp.cur>td{height:19px;padding-block:0}
