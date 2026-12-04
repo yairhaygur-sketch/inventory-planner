@@ -1582,3 +1582,33 @@ BZ is the single financial source of truth.
     was removed or changed.
   - **Unchanged:** every calculation, classification, count, list and export.
     Display only.
+- **2026-12-04 · «חסר ETA» is not «0» (ETA0).** Step 4 of the «לטיפול היום»
+  proposal: «אפור כשחסר נתון. למשל, "חסר ETA" הוא לא "0 איחורים"».
+  - **Measured before the change:** in the full tool, «הזמנות רכש באיחור»
+    already shows «—» without an ETA report (CRIT-5, 2.12). Columns that need
+    ETA are hidden or show «—» without it, and the exports leave them empty.
+    One place still showed
+    a zero: in the 4-topics view, «ייגמר לפני האספקה הבאה» showed 0 when no ETA
+    report was loaded. That sub-category compares the day stock runs out with
+    the next delivery date in the ETA report, so without the report there is
+    nothing to compare, and 0 read as «no item will run out».
+  - **Now, without an ETA report:**
+    - «ייגמר לפני האספקה הבאה» shows «—» in grey (`--ink-3`), on the overview
+      and on the tile in the «מלאי 0 / צפוי להיגמר» tab. A tooltip and the
+      screen-reader text say: «אין דוח ETA — אין מועד אספקה להשוות אליו. זה
+      נתון חסר, לא «אפס».»
+    - Clicking the tile shows that sentence with a link to upload the ETA
+      report, instead of «אין שורות בסינון הנוכחי».
+    - With an ETA report the real number shows, as before.
+  - **The planner chose this one of four (4.12).** Three were offered and not
+    chosen, so they stay as they are:
+    - «אין דוח ETA» and «בלי מחיר» in the «מעקב הזמנות רכש» band stay orange.
+    - «← LT חסר» in the ROP/SS columns stays red.
+    - The top file chip does not show an ETA status; it stays in the menu.
+  - **Unchanged:** the lists, the tab counts, a real zero in every other
+    sub-category, the 4-topics CSV, and every calculation, classification,
+    count and export of the full tool.
+  - **Tests:** new eta0.test.js (17 checks). Against main, 6 of them fail. No
+    check was removed or changed. topics.test.js and topics-home.test.js read
+    the chip and tile numbers as digits; «—» reads as 0, which is still the
+    length of the empty list, so they pass unchanged.

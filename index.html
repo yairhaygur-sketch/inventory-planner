@@ -3613,6 +3613,8 @@ html.lite #tpd:not([hidden]){display:flex;flex-direction:column;position:fixed;t
 #lite .tpboard .hc:hover:not(:disabled){border-color:var(--acc)}
 #lite .tpboard .hc:disabled{opacity:.55;cursor:default}
 #lite .tpboard .hc.urg{border-color:var(--red);color:var(--red)}
+/* ETA0: נתון חסר — «—» באפור, לא מספר */
+#lite .tpboard .hc b.na,#lite .tile .v.na{color:var(--ink-3);font-weight:600}
 #lite .tphome .hfoot{margin:16px 0 0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 #lite .lnk{all:unset;cursor:pointer;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 #lite .lnk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -15720,6 +15722,13 @@ function tpZeroDate(r){const d=tpdDays(r);if(d==null)return null;
  const t=new Date(etaToday()+'T00:00:00');t.setDate(t.getDate()+d);return ymd(t)}
 function tpBeforeEta(r){if(!ETA||!r||r.mark||r.isOD||r.isPDItem||r.noStock||!(r.free>0)||!r.etaHas||!r.etaFirst)return false;
  const z=tpZeroDate(r);return !!z&&z<r.etaFirst}
+/* ETA0 (4.12) — צעד 4 בהצעת «לטיפול היום»: «"חסר ETA" הוא לא "0 איחורים"». בלי דוח ETA אין
+   מועד אספקה להשוות אליו, ו«ייגמר לפני האספקה הבאה 0» נקרא כמו «אף פריט לא ייגמר». עכשיו «—»
+   באפור, עם הסבר, בסקירה ובאריח שבלשונית. זה הכלל של «הזמנות רכש באיחור» בכלי המלא (CRIT-5):
+   אפס כנתון ואפס כחוסר בנתון הם שני מצבים. הרשימה, המונים בלשוניות וה-CSV ללא שינוי.
+   המעתד בחר רק את זה מתוך ארבעה (4.12). השאר נשארו כמו שהם. */
+const TP_NA_ETA='אין דוח ETA — אין מועד אספקה להשוות אליו. זה נתון חסר, לא «אפס».';
+const tpCatNA=k=>k==='eta'&&!ETA;
 /* ============ TREND_RAW — הסכום בדוח מול הסכום המנוקה (2.11) ============
    חודשים 1–3 = שלושת החודשים המלאים האחרונים (בלי החודש הנוכחי), 4–6 = שלפניהם */
 const tpRawSum=(r,a)=>(r.months||[]).slice(a,a+3).reduce((x,y)=>x+y,0);
@@ -16467,8 +16476,8 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
     כמו בלשונית ובאריחים (אותן פונקציות). לחיצה על נושא או על תת-קטגוריה נכנסת אליו. אין סכום כספי — כמו בשאר התצוגה */
  if(TP.view==='home'){if(TP.open)tpdClose();
   const rowsH=TP_REAL.map((k,i)=>{const T2=TOPICS[k],L=rowsBy[k],u=URG_TAB[k];
-   const cats=T2.cats.map(([ck,cl,cc,cf])=>{const n=L.filter(cf).length;
-    return `<button type="button" class="hc ${cc}${u&&u[0]===ck&&n?' urg':''}" data-tp-go="${k}" data-tp-gocat="${ck}" ${n?'':'disabled'}><span>${esc(cl)}</span><b>${n.toLocaleString('he-IL')}</b></button>`}).join('');
+   const cats=T2.cats.map(([ck,cl,cc,cf])=>{const n=L.filter(cf).length,na=tpCatNA(ck);   /* ETA0 */
+    return `<button type="button" class="hc ${na?'gry':cc}${u&&u[0]===ck&&n?' urg':''}" data-tp-go="${k}" data-tp-gocat="${ck}" ${n?'':'disabled'}${na?` title="${esc(TP_NA_ETA)}"`:''}><span>${esc(cl)}</span>${na?`<b class="na" aria-hidden="true">—</b><span class="vh">${esc(TP_NA_ETA)}</span>`:`<b>${n.toLocaleString('he-IL')}</b>`}</button>`}).join('');
    return `<tr><th scope="row"><button type="button" class="ht" data-tp-go="${k}"><span class="hn">${i+1}. ${esc(T2.t)}</span><span class="hs">${esc(T2.short||'')}</span></button></th>
     <td class="hcnt"><button type="button" data-tp-go="${k}" aria-label="${esc(T2.t)}: ${L.length} פריטים">${L.length.toLocaleString('he-IL')}</button></td><td class="hcats">${cats}</td></tr>`}).join('');
   const nAll=rowsBy.all?rowsBy.all.length:0,nDone=((QF&&QF.all)||[]).filter(tpDone).length,nNeu=tpNeuRows().length;
@@ -16485,7 +16494,9 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
    <div class="bar">${tpQBox()}${tpResetBtn()}</div>
    ${TP.neuOpen?tpNeuPanel():''}${tpArrivals()}</main>`;return}
  const tiles=[['','הכול','gry',()=>true]].concat(T.cats).map(([k,l,c,f])=>
-  `<button type="button" class="tile ${c} ${(TP.cat[t]||'')===k?'on':''}" data-tp-cat="${k}" aria-pressed="${(TP.cat[t]||'')===k}"><span>${esc(l)}</span><span class="v">${all.filter(f).length.toLocaleString('he-IL')}</span></button>`).join('');
+  `<button type="button" class="tile ${tpCatNA(k)?'gry':c} ${(TP.cat[t]||'')===k?'on':''}" data-tp-cat="${k}" aria-pressed="${(TP.cat[t]||'')===k}"${tpCatNA(k)?` title="${esc(TP_NA_ETA)}"`:''}><span>${esc(l)}</span>${tpCatNA(k)
+   ?`<span class="v na" aria-hidden="true">—</span><span class="vh">${esc(TP_NA_ETA)}</span>`   /* ETA0 */
+   :`<span class="v">${all.filter(f).length.toLocaleString('he-IL')}</span>`}</button>`).join('');
  const fOn=TP_FILT.filter(([k])=>TP.f[k]),fOpen=!!TP.fOpen;
  const cfChips=Object.entries(TP.cf[t]||{}).map(([k,f])=>{const c=tpCol(t,k);if(!c)return '';const d=f.values?f.values.slice(0,2).join(', ')+(f.values.length>2?` +${f.values.length-2}`:''):[f.search?`«${f.search}»`:'',f.min!=null?`מ-${f.min}`:'',f.max!=null?`עד ${f.max}`:''].filter(Boolean).join(' ');
   return `<span class="fchip">${esc(c.l)}: ${esc(d)}<button type="button" data-tp="cfunset" data-k="${esc(k)}" aria-label="הסרת סינון ${esc(c.l)}">✕</button></span>`}).join('');
@@ -16511,7 +16522,7 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
     return `<select data-tpf="${k}" aria-label="${esc(l)}" class="${TP.f[k]?'on':''}"><option value="">${esc(all)}</option>${vals.map(v=>`<option value="${esc(v)}" ${TP.f[k]===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`}).join('')}
    ${Object.values(TP.f).some(Boolean)?'<button class="btn" type="button" data-tp="fclear">נקה סינון</button>':''}</div>
   ${TP.neuOpen?tpNeuPanel():''}${TP.colsOpen?tpColsPanel(t,plOne):''}${t==='fix'?tpOffList():''}${tpDoneList()}
-  ${list.length?`<div class="tw"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>${list.length>TP.lim?`<div class="more"><button class="btn" type="button" data-tp="more">הצג עוד 200</button><span class="mini">מוצגות ${TP.lim.toLocaleString('he-IL')} מתוך ${list.length.toLocaleString('he-IL')}</span></div>`:''}</div>`:'<p class="mini">אין שורות בסינון הנוכחי.</p>'}</main>`;
+  ${list.length?`<div class="tw"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>${list.length>TP.lim?`<div class="more"><button class="btn" type="button" data-tp="more">הצג עוד 200</button><span class="mini">מוצגות ${TP.lim.toLocaleString('he-IL')} מתוך ${list.length.toLocaleString('he-IL')}</span></div>`:''}</div>`:(tpCatNA(TP.cat[t]||'')?`<p class="mini">${esc(TP_NA_ETA)} <label class="lnk" for="fe">העלאת דוח ETA</label></p>`:'<p class="mini">אין שורות בסינון הנוכחי.</p>')}</main>`;   /* ETA0: הרשימה ריקה כי אין דוח, לא כי אין פריטים */
  TP.shown=shown;TP.list=list;
  {const st=el.querySelector('.tpstick');if(st)el.style.setProperty('--tpstick',Math.ceil(st.getBoundingClientRect().height)+'px')}
  /* הכרטיס נשאר פתוח מעל רשימה שהסינון או המיון שינו — רק המיקום שלו מתעדכן */
