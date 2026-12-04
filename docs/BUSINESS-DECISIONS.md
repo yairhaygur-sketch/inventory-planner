@@ -1508,3 +1508,36 @@ BZ is the single financial source of truth.
       picker, as a user would, before checking how it behaves in a grouped
       list. It resets the picker at the end. No check was removed.
   - **Unchanged:** every calculation, classification, count, list and SAP file.
+- **2026-12-04 · Each list remembers where you left it (POS1).** Step 2 of the
+  «לטיפול היום» proposal: «הכרטיס נשאר; נסגר במעבר תור, והסינון והמיקום
+  נשמרים כשחוזרים לתור».
+  - **Measured before the change:**
+    - The card already closed on a list switch.
+    - Search and filters (drawer, columns) already apply across the whole tool
+      and are not reset on a switch.
+    - What was lost was the position: on return the list jumped to the top and
+      the row you were on was forgotten.
+    - A new list opened mid-way. The box kept the previous list's scroll; for
+      example, «עודפים» opened at 516px after «חריגים» had been scrolled to
+      900.
+    - A second report opened at the first report's scroll.
+  - **Now:**
+    - On return, the same row is at the top of the window (same part number,
+      same offset), and the row you were on is marked. Enter opens it, and the
+      rail arrow keys return to it, including after the card was closed with ✕
+      or Esc.
+    - Someone who scrolled far from that row comes back to where they
+      scrolled, not to the row.
+    - A first visit, a new report, or a row that has since left the list
+      (marked handled, another filter) starts from the top.
+    - The memory is per screen, held in the page only, and cleared on a report
+      load.
+  - **Unchanged, by the planner's choice:** the list chips («מאז הדוח הקודם»,
+    «סיבה») still reset when you leave the screen, as decided in UX4 and
+    CRIT-7 and tested in routes and crit5. Asked whether to keep them as well,
+    the planner answered «להשאיר את האיפוס (מומלץ)». When you come back, the
+    tab's number matches the list.
+  - **Tests:** new pos1.test.js (18 checks). Against main, 11 of them fail, so
+    the test measures the change. No check was removed or changed.
+  - **Unchanged:** every calculation, classification, count, list and export.
+    Display and navigation only.

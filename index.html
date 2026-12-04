@@ -7498,7 +7498,8 @@ function closeDetail(){const wasPush=document.body.classList.contains('push');do
  /* OPEN7 #3: הרוחבות ננעלו במצב הדחוף/המצומצם — בסגירה הם מותאמים מחדש לרוחב המלא */
  if(wasPush){const t=document.getElementById('tbl');if(t)vrefit(t)}
  document.querySelectorAll('#tbl tbody tr.sel').forEach(x=>x.classList.remove('sel'));
- if(VL.tbl)VL.tbl.sel=-1}
+ /* POS1: השורה נזכרת גם אחרי סגירה (Esc או ✕), בשביל החזרה לרשימה (qmemSave) */
+ if(VL.tbl){if(VL.tbl.sel>=0)VL.tbl.last=VL.tbl.sel;VL.tbl.sel=-1}}
 addEventListener('resize',()=>{clearTimeout(window._pushT);
  window._pushT=setTimeout(updatePush,120)});
 let ALL=[],SEL={},Q=null,QF=null,HRUN=null,APPLIED=null,cur='today',sortCol='sev',sortDir='desc',onlyTasks=false,CURRENT_DETAIL=null;
@@ -8191,7 +8192,47 @@ function modeRows(m){const c=MODESET[m];if(!c||!QF)return [];
    רענון, והמסך עצמו לא. */
 const MODE_KEY='planner_mode_v1';
 function modeSaved(){try{const m=localStorage.getItem(MODE_KEY);return MODESET[m]?m:null}catch(_){return null}}
-function setMode(m,sub){if(!MODESET[m])return;doorsHide();mode=m;const c=MODESET[m];
+/* ============ POS1 — כל רשימה זוכרת איפה עזבת אותה (צעד 2 בהצעה, 3.12) ============
+   מתוך ההצעה של המעתד ל«לטיפול היום»: «הכרטיס נשאר; נסגר במעבר תור,
+   והסינון והמיקום נשמרים כשחוזרים לתור». נמדד לפני השינוי:
+   - הכרטיס כבר נסגר במעבר מסך (closeDetail שבתוך setMode).
+   - החיפוש והסינון (מגירה, עמודות) חלים על כל הכלי ולא מתאפסים במעבר.
+   - מה שאבד: המיקום. הגלילה קפצה לראש, והשורה הנבחרת נשכחה.
+   שבבי הרשימה («מאז הדוח הקודם», «סיבה») ממשיכים להתאפס ביציאה, כפי
+   שהוחלט ב-UX4 וב-CRIT-7 ונבדק ב-routes וב-crit5. המעתד נשאל ובחר
+   «להשאיר את האיפוס» (4.12): בחזרה, המספר בטאב תואם את הרשימה.
+   הזיכרון נשמר לכל מסך בנפרד, בזיכרון הדף בלבד, ומתנקה בטעינת דוח.
+   העוגן הוא המק״ט של השורה שבראש החלון, ולא מספר הפיקסלים: אם הרשימה
+   השתנתה בינתיים (פריט טופל, סינון אחר), פריט שיצא ממנה מחזיר לראש. */
+const QMEM={};
+function qmemClear(){for(const k in QMEM)delete QMEM[k]}
+function qmemSave(){const s=navSt();if(!s||!MODESET[mode])return;
+ const ix=tr=>tr.dataset.i!=null?tr.dataset.i:tr.dataset.mi,bt=s.box.getBoundingClientRect().top;
+ let anc=null;
+ for(const tr of s.nodes){const i=tr&&tr.isConnected?ix(tr):null;if(i==null||!s.view[+i])continue;
+  const r=tr.getBoundingClientRect();if(r.bottom>bt){anc={pn:s.view[+i].pn,off:r.top-bt};break}}
+ /* השורה שעמדת עליה: הנבחרת, או זו שהכרטיס שלה נסגר (closeDetail שומר אותה ב-last) */
+ const si=s.sel>=0?s.sel:(s.last!=null?s.last:-1);
+ QMEM[mode]={anc,sel:si>=0&&s.view[si]?s.view[si].pn:null}}
+function qmemRestore(){const s=navSt();if(!s)return;const q=QMEM[mode]||{},box=s.box;
+ const at=pn=>pn==null?-1:s.view.findIndex(x=>x&&x.pn===pn);
+ const a=q.anc?at(q.anc.pn):-1,j=a>=0?s.items[a]:null;
+ /* ביקור ראשון, דוח חדש, או עוגן שיצא מהרשימה: מראש הרשימה. עד עכשיו נשארה
+    בתיבה הגלילה של המסך הקודם, ורשימה חדשה נפתחה באמצע (נמדד ב-main:
+    «חריגים» בגלילה 900, ואז «עודפים» נפתח ב-516px) */
+ if(j==null){box.scrollTop=0;vdraw(s)}
+ else{
+  box.scrollTop=s.tb.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop+vsum(s,0,j)-q.anc.off;vdraw(s);
+  /* הגבהים שמחוץ לחלון הם הערכה; אחרי הציור מיישרים לפי השורה עצמה */
+  const tr=j>=s.a&&j<s.b?s.nodes[j-s.a]:null;
+  if(tr){const d=tr.getBoundingClientRect().top-box.getBoundingClientRect().top-q.anc.off;if(Math.abs(d)>.5){box.scrollTop+=d;vdraw(s)}}}
+ /* השורה מסומנת בלי לגלול אליה: מי שגלל הרחק ממנה חוזר למקום שגלל אליו.
+    שורה שמחוץ לחלון תסומן כשתצויר (vdraw), ו-Enter גולל אליה ופותח */
+ const i=at(q.sel),k=i>=0?s.items[i]:null;
+ if(k!=null){s.sel=i;if(k>=s.a&&k<s.b)s.nodes[k-s.a].classList.add('sel')}}
+function setMode(m,sub,fresh){if(!MODESET[m])return;doorsHide();if(fresh)qmemClear();else qmemSave();
+ /* LAST_SEL הוא מספר שורה ברשימה שעזבת, ובחדשה הוא פתח פריט אחר. השורה עצמה נשמרה ב-QMEM */
+ LAST_SEL=-1;mode=m;const c=MODESET[m];
  /* CRIT2: צעד 2 של הסיור מבקש לבחור תחום — מי שבחר, עבר לצעד הבא; הסיור לא נשאר תקוע עליו */
  try{if(TOURI===1){const tb=document.getElementById('tour');if(tb&&!tb.hidden){TOURI=2;setTimeout(tourShow,0)}}}catch(_){/* TOURI עוד לא הוגדר בטעינה */}
  {const a=AREA_OF[m];if(AREA_COLOR.has(a))document.body.dataset.area=a;else delete document.body.dataset.area}
@@ -8204,7 +8245,7 @@ function setMode(m,sub){if(!MODESET[m])return;doorsHide();mode=m;const c=MODESET
  document.body.classList.toggle('mode-trend',m==='trend');
  document.body.classList.toggle('mode-cust',m==='cust');
  document.body.classList.toggle('mode-applied',m==='applied');
- render()}
+ render();qmemRestore()}
 const TRACKKEY={cap:'expCap'};
 let track='line', trackPicked=false;
 /* "החלטות היום" הוא המסך הראשי. אם מסלול החוסרים ריק — ויכול להיות ריק
@@ -14411,7 +14452,7 @@ function zCommit(r,job){const t0=job.t0,opt=job.opt,best=r.best;try{
      setMode נקרא תמיד ולא רק כשיש מה לשחזר: `let mode` קובע את
      שם המסך אבל לא את ה-track שלו, ובלי הקריאה הזאת המסילה סימנה
      «מרכז עבודה» בזמן שהטבלה הציגה את «רכש ואספקות». */
-  setMode(modeSaved()||mode);
+  setMode(modeSaved()||mode,undefined,true);   /* POS1: דוח חדש — כל רשימה מתחילה מהראש */
   colFilters={};apply();welToggle();LOADMS=Math.round(performance.now()-t0);showBrief(HRUN);doorsShow(true)}catch(err){console.error(err);
   /* ============ LOAD_ERR_SCOPE ============
      ה-try הזה עוטף את *כל* הצינור — פענוח, סיווג, רינדור ושחזור
@@ -15484,7 +15525,8 @@ function openSel(){const n=navN();if(!n)return;
 function tabStep(d){const tabs=[...document.querySelectorAll('#tabs .tab')];if(!tabs.length)return;
  const i=tabs.findIndex(t=>t.classList.contains('sel'));if(i<0)return;
  const n=tabs[Math.min(tabs.length-1,Math.max(0,i+d))];
- if(n&&n!==tabs[i]){n.click();if(navN())pickAt(0)}}
+ /* POS1: חזרה לתחום — לשורה שעמדת עליה בו, ולא לראשונה */
+ if(n&&n!==tabs[i]){n.click();if(navN())pickAt(Math.max(0,selIndex()))}}
 function showKeys(){const K=[['↑ ↓','מעבר בין פריטים ברשימה'],['Enter','פתיחת כרטיס הפריט'],['D','סמן כטופל ועבור לבא (מקומי, ניתן לביטול)'],
   ['C','העתקת מק״ט'],['← →','התחום הבא / הקודם במסילה'],['/  או  Ctrl+K','חיפוש'],['PageDown / PageUp','עמוד למטה / למעלה'],['Esc','סגירת כרטיס, חלון או תפריט'],['?','החלון הזה']];
  document.getElementById('mtitle').textContent='קיצורי מקלדת';
