@@ -1541,3 +1541,44 @@ BZ is the single financial source of truth.
     the test measures the change. No check was removed or changed.
   - **Unchanged:** every calculation, classification, count, list and export.
     Display and navigation only.
+- **2026-12-04 · Red only where the engine says severity 3 (COLOR1).** Step 3
+  of the «לטיפול היום» proposal: «אדום רק כשלקוח ממתין בלי כיסוי; כתום לסיכון
+  עתידי; אפור לנתון חסר».
+  - **Measured before the change, on the synthetic fixture:**
+    - A gap number (חוסר חזוי, פער, חוסר מול ROP) was red in every row that had
+      one, whatever the engine had decided. 386 rows on 8 screens were red
+      although the engine rated them below severity 3. For example, 87 rows at
+      severity 0 in «הזמנות רכש פתוחות».
+    - In «מלאי עודף», the rank pills above the 80% line and the line itself were
+      red: 212 rows over the four views. No customer is waiting there; the line
+      marks money.
+    - The «לקוח ממתין ואין מלאי» group header was red also in «לעקוב אחרי רכש»,
+      where every item in it has a PO that covers it (severity 1).
+    - «חסר» in the lead-time column, which is missing data, was red.
+  - **Now:**
+    - A gap number takes the engine's verdict on the row, as the category label
+      and the rank pill already did: red at severity 3, orange at severity 2,
+      ink otherwise.
+    - Severity 3 is «אין מה למכור מחר בבוקר». Most of these rows are a customer
+      waiting with no cover. It also includes «אוזל החודש» with zero free stock,
+      even when no customer is waiting without cover. On the real report these
+      are about 25 items, 18 of them with a customer waiting for a shipment.
+      Asked whether they should be orange, the planner answered «אדום, כמו היום
+      (מומלץ)».
+    - In «מלאי עודף», the rank pills above the 80% line are ink on grey and
+      still differ from the pills below it. The 80% line is grey and dashed.
+    - The «לקוח ממתין ואין מלאי» header is red only when the group holds a
+      severity 3 item. Otherwise it is orange, or grey when the group is empty.
+    - In the card, «פער» follows the item's severity (red, orange, ink), and
+      «▲ להעלות» is orange.
+    - «חסר» in the lead-time column is grey.
+    - Contrast is at least 4.5:1. Light: orange 6.1, orange on its background
+      5.5, red 5.9, grey 6.9. Dark: 8.9, 7.5, 7.4, 6.7.
+  - **Unchanged:** the «חריגים לטיפול» list, whose «חוסר חזוי» is already grey
+    (WHY1), the rail, the category labels, the rank pill at severity 3, and the
+    home panels.
+  - **Tests:** new color1.test.js (18 checks). It scans every row of every
+    screen, not only the visible window. Against main, 9 of them fail. No check
+    was removed or changed.
+  - **Unchanged:** every calculation, classification, count, list and export.
+    Display only.
