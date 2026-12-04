@@ -391,7 +391,7 @@ tbody tr.sel{background:var(--accL)}
    ממילא. הוא אינו משתתף ברוחב הפנימי של העמודה, ולכן עלותו אפס.
    בריחוף הוא מתפנה לכפתורי הפעולה — ומי שמרחף עומד ממילא לפתוח את
    הכרטיס, שם יושבת הרשימה המלאה. */
-#tbl td.xdc{position:relative}
+#tbl td.xdc,#movtbl td.xdc{position:relative}
 .xd{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);
  font-family:var(--num);pointer-events:auto;
  font-variant-numeric:tabular-nums;font-size:var(--f-xs);line-height:1.5;
@@ -3722,13 +3722,43 @@ html.lite #tpd:not([hidden]){display:flex;flex-direction:column;position:fixed;t
    ולכן הרצפה לא חלה עליו — אחרת המתג לא היה מוסיף שורה (ui.test). */
 body:not(.dense) #tbl tbody tr[data-i],body:not(.dense) #movtbl tbody tr[data-mi]{height:28px}
 #tbl tbody .rank{height:18px;min-width:18px;line-height:18px}
-#tbl tbody .xd{line-height:16px}
+#tbl tbody .xd,#movtbl tbody .xd{line-height:16px}
 #tbl tbody td .cp,#tbl tbody td .dn,#movtbl tbody td .cp,#movtbl tbody td .dn{height:18px;line-height:16px;padding-block:0}
 #tbl[data-track="short"] td.val,#tbl[data-track="line"] td.val{font-size:16px;line-height:1.1}
 /* גלולות בשורה (סיווג, תג) — 17px במקום 19.5px: הטקסט באותו גודל, הריפוד
    האנכי יורד. ושורות הקבוצה: 28→21px, ובלוק המטבע שבתוכן 19px — הן
    כותרות, לא שורות נתונים (טקסט 12–13px), ובמסכי התור יש שש מהן על המסך. */
 #tbl td .ocat,#tbl td .badge,#movtbl td .badge{padding-block:0;line-height:17px}
+/* ============ D2GAP (4.12) — שני הפערים שנשארו מ-D2 ============
+   1 · טבלת התנועות עמדה על 31px בכל 4,467 השורות בדוח האמיתי. שני
+       אלמנטים של 22px הגביהו כל שורה: הפס הצבעוני (‎.dot‎ — 4×22) ותג
+       הימים (‎.agebadge‎ — 12px בריפוד 1px ובשורה של 1.5). התג 18px, כמו
+       ‎.rank‎, ‎.cp‎ ו-‎.dn‎ ב-#tbl, והפס 16px: ב-18px, ממורכז לאמצע השורה, הוא
+       חרג 0.6px מתחת לשורת הטקסט (28.6px). בדרך נמצא תג הדגמים ⧉: ‎position:relative‎
+       הוגדר רק ל-‎#tbl td.xdc‎, ולכן בטבלת התנועות התג נמדד מול ‎.qbody‎ —
+       כל 56 התגים בדמו נערמו בנקודה אחת בשולי המסך, ולא ליד המק״ט.
+   2 · «מה לתקן» נשבר לשתי שורות: ב«פרמטרי תכנון (MRP)» 63 מתוך 228
+       שורות ב-1366 (11 ב-1440) היו 38px, ואחת 53px. אותו תא (‎td.act1‎) גם
+       ב«הפעולה הבאה»: שורה אחת ב«מלאי עודף ומת» ואחת ב«נתוני אב חסרים». ‎nowrap‎ על
+       התא נוסה ונפסל: העמודה התרחבה מ-220 ל-295px והטבלה גלשה 47px
+       ב-1366. ‎line-clamp‎ על עטיפה פנימית שומר את הרוחבים בדיוק (הגודל
+       הטבעי של התוכן לא משתנה), מציג שורה אחת עם «…», והמשפט המלא נשאר
+       בבועית ובכרטיס. במסלולי החוסרים התא כבר ‎nowrap‎ עם «…» (מעל), ולכן
+       העטיפה שם נשארת שורתית ולא נוגעת בכלום. תצוגה בלבד.
+   3 · ובדוח האמיתי טבלת התנועות נשארה 29px (‎29.06‎) גם אחרי 1: מעל 200
+       שורות הרשימה ננעלת לרוחבים קבועים (vfix), ושם המק״ט (‎.obj‎) הופך
+       ל-inline-block של 19px עם ‎vertical-align:middle‎. בשורת טקסט רגילה
+       (‎line-height:normal‎ — ‎19.06px‎ ב-Heebo 13px) הוא דחף אותה ל-20.06px.
+       ב-#tbl זה לא קורה, כי מ-D1 יש שם ‎line-height:1.12‎ ומרכוז אנכי לכל מה
+       שבתא — וטבלת התנועות מקבלת את אותם שני כללים. נמדד ב-1366: 28px
+       בהדגמה (56 שורות, לא ננעלת), בהדגמה כשנועלים אותה (vlock), ובדוח
+       האמיתי (4,467 שורות, ננעלת); הטקסט יושב בדיוק כמו בקטלוג (אותם
+       היסטים, נעול ולא נעול) והרוחבים לא זזו. במצב צפיפות — 27px (היה 28–29). */
+#movtbl tbody tr[data-mi] .dot{height:16px}
+#movtbl tbody tr[data-mi] .agebadge{padding-block:0;line-height:16px}
+#movtbl tbody td{line-height:1.12}
+#movtbl tbody td>*{vertical-align:middle}
+#tbl:not([data-track="short"]):not([data-track="line"]) td.act1>.a1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
 #tbl tr.grp>td{height:21px}
 #tbl tr.grp.cur>td{height:19px;padding-block:0}
 /* «רכש ואספקות»: הרצועה השחורה מעל הטבלה נשארת כפי שהיא, גם בריפוד שלה
@@ -10944,8 +10974,8 @@ const SCOL={
   cell:r=>{const t=whyTop(r);return t?`<td class="why1" title="${esc(t)}">${esc(t)}</td>`:'<td class="why1"><span class="mut">—</span></td>'}},
  act:{t:'הפעולה הבאה',val:r=>SHORTLIKE()?tpShortAct(r):String((r.act||[])[0]||''),xval:r=>String((r.act||[])[0]||''),
   ttl:()=>SHORTLIKE()?'פעולת אספקה אחת, בלי כמות — את הכמות קובעים מול הספק והמלאי (בכרטיס הפריט). באקסל — המשפט המלא של המנוע':'הצעד הבא לפריט הזה, נגזר מהסיווג ומהנתונים',
-  cell:r=>{if(SHORTLIKE()){const a=tpShortAct(r);return `<td class="act1" title="${esc(a)}">${esc(a)}</td>`}
-   return `<td class="act1" title="${esc((r.act||[])[0]||'')}">${esc(actShort(r)||'—')}</td>`}},
+  cell:r=>{if(SHORTLIKE()){const a=tpShortAct(r);return `<td class="act1" title="${esc(a)}"><span class="a1">${esc(a)}</span></td>`}
+   return `<td class="act1" title="${esc((r.act||[])[0]||'')}"><span class="a1">${esc(actShort(r)||'—')}</span></td>`}},
  /* D2 — כשהסיווג זהה לסיווג השולט בקבוצה (x.maj), כותרת הקבוצה כבר אומרת
     אותו: הוא נשאר בשורה כטקסט שקט, באותן מילים, וגלולה צבעונית נשארת רק
     לשורה שהסיווג שלה *שונה* מהקבוצה — שם היא אומרת משהו. מפתח נפרד מ-x.maj
@@ -11038,7 +11068,7 @@ const SCOL={
    return `<td class="num${low?' miss':''}">`+(low?`<span class="neg">${(r.free||0).toLocaleString('he-IL')}</span>`:(r.free||0).toLocaleString('he-IL'))+'</td>'}},
  fix:{t:'מה לתקן',ttl:'הצעד הבא לפריט הזה, נגזר מהסיווג ומהנתונים',
   val:r=>String((r.act||[])[0]||''),xval:r=>String((r.act||[])[0]||''),
-  cell:r=>`<td class="act1" title="${esc((r.act||[])[0]||'')}">${esc((r.act||[])[0]||'')}</td>`},
+  cell:r=>`<td class="act1" title="${esc((r.act||[])[0]||'')}"><span class="a1">${esc((r.act||[])[0]||'')}</span></td>`},
  /* ============ לקוח ממתין · מעקב יישום · טופלו · אוזל החודש ============ */
  waiting:{t:'ממתין',ttl:'כמות בהז.פ — הזמנת לקוח פתוחה, בניכוי כמות חסומה למשלוח',
   val:r=>r.cust||0,xval:r=>r.cust||0,

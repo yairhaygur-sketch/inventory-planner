@@ -1736,3 +1736,19 @@ BZ is the single financial source of truth.
       - topics-burn: the compact strip;
       - topics-ux: the short action, the badge colour and the labels;
       - topics-short-fob: FOB hidden in «טיוב נתונים».
+- **2026-12-04 · Shortage cost: more than a quarter of the item's value.
+  Alternative C is not adopted, and the SAP floors stay.** The planner's answer
+  of 4.12 to open question 1 in `docs/ROP-SS-POLICY.md` §6.
+  - **The question:** what a shortage costs the business, as a share of the
+    item's value. It decides whether to remove the `ssMin` floor in «dormant»
+    items (alternative C, §3 there).
+  - **What C would have done, as measured there:**
+    - about $93K and ₪22K less target inventory;
+    - about 75 more short units a quarter, in about 26 more items, worth about
+      $22K and ₪8K at cost;
+    - at a 25% yearly holding cost, it pays only if a shortage costs the
+      business less than about a quarter of the item's value.
+  - **The answer:** more than a quarter. C is not adopted, and the floors stay
+    as they are.
+  - **Nothing changes in the tool:** no formula, recommendation, count or
+    export. This entry records the decision only.
