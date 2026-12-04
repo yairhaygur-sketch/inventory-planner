@@ -2,7 +2,9 @@
    «✓ טופל» (בכרטיס או בשורה) פותח שדה הערה לא חובה; Enter מסמן ועובר לבא. כשהסימון פג והפריט חוזר —
    ההערה והתאריך בכרטיס ובבועית בשורה. «טופלו» — מהאחרון לראשון, עם שעה, הערה וימים עד החזרה.
    כפתור «✓ טופל» בכרטיס: מסמן «טופל» ופותח את הפריט הבא ברשימה. «✓ טופל» בשורה כשהכרטיס של אותה
-   שורה פתוח: הכרטיס נשאר פתוח ועובר לפריט הבא (עד כאן נסגר). מקש D — כמו קודם, דרך אותה פונקציה. */
+   שורה פתוח: הכרטיס נשאר פתוח ועובר לפריט הבא (עד כאן נסגר). מקש D — כמו קודם, דרך אותה פונקציה.
+   FIX4 §1 (4.12, אושר): ברירת המחדל — «טופל בנושא הזה» (TPMK, בכלי 4 הנושאים בלבד); «טופל בכל הנושאים» —
+   הסימון handled של הכלי המלא (MARKS), כמו קודם. ב«כל הפריטים» — רק «בכל הנושאים». */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const SD=__dirname,XL=path.join(SD,'zmrp-demo.xlsx');
 const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf8');
@@ -27,10 +29,10 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  ok('«✓ טופל» פותח שדה הערה (לא חובה)',P1.open&&P1.inp,JSON.stringify(P1));
  await p.fill('#tpdnN','אין אפשרות לזרז, אין מקום ל-VOR');await p.press('#tpdnN','Enter');await p.waitForTimeout(300);
  const A1=await st();
- const note1=await p.evaluate(pn=>{const r=QF.all.find(x=>x.pn===pn);return (MARKS[markKey(r)]||{}).note},A0.open);
+ const note1=await p.evaluate(pn=>{const r=QF.all.find(x=>x.pn===pn);return (tpMkOf(r,'cust')||{}).note},A0.open);
  ok('Enter: ההערה נשמרת על הסימון',note1==='אין אפשרות לזרז, אין מקום ל-VOR',note1);
- const m1=await p.evaluate(pn=>{const r=QF.all.find(x=>x.pn===pn);return MARKS[markKey(r)]&&MARKS[markKey(r)].t},A0.open);
- ok('לחיצה: הפריט מסומן «טופל» ויוצא מהרשימה',m1==='handled'&&!A1.list.includes(A0.open),m1);
+ const m1=await p.evaluate(pn=>{const r=QF.all.find(x=>x.pn===pn);return {topic:tpMkOn(r,'cust'),glob:(MARKS[markKey(r)]||{}).t||null,other:TP_REAL.filter(t=>t!=='cust'&&tpMkOf(r,t))}},A0.open);
+ ok('לחיצה: הפריט מסומן «טופל» בנושא הזה בלבד (ברירת המחדל) ויוצא מהרשימה',m1.topic&&!m1.glob&&!m1.other.length&&!A1.list.includes(A0.open),JSON.stringify(m1));
  ok('והכרטיס נשאר פתוח — על הפריט שהיה הבא ברשימה',A1.open&&A1.open===A0.list[1],`${A0.open} → ${A1.open}`);
 
  /* 2 · «✓ טופל» בשורה, כשהכרטיס של אותה שורה פתוח */
@@ -61,8 +63,8 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  /* 6 · Esc בשדה — ביטול, בלי סימון */
  await p.evaluate(()=>{tpdClose();TP.tab='cust';TP.cat={};tpRender()});await p.click('#lite tr.r[data-tp-row="0"]');
  const F0=await st();await p.click('#tpd [data-tpd="done"]');await p.press('#tpdnN','Escape');await p.waitForTimeout(200);
- const F1=await p.evaluate(pn=>{const r=QF.all.find(x=>x.pn===pn);return {mark:!!MARKS[markKey(r)],open:TP.open&&TP.open.pn}},F0.open);
- ok('Esc בשדה: ביטול — הפריט לא סומן, והכרטיס נשאר עליו',!F1.mark&&F1.open===F0.open);
+ const F1=await p.evaluate(pn=>{const r=QF.all.find(x=>x.pn===pn);return {mark:!!MARKS[markKey(r)]||!!TPMK[markKey(r)],open:TP.open&&TP.open.pn}},F0.open);
+ ok('Esc בשדה: ביטול — הפריט לא סומן (לא בנושא ולא בכל הנושאים), והכרטיס נשאר עליו',!F1.mark&&F1.open===F0.open);
  /* 7 · פריט שחזר אחרי שהסימון פג: ההערה בכרטיס ובשורה */
  const G=await p.evaluate(()=>{const r=TP.list[0];r.markStale={t:'handled',note:'הזמנה שלא ניתן לזרז',ts:Date.now()-8*864e5};tpRender();tpdShow(r);
   const c=(document.querySelector('#tpd .tpprev')||{}).textContent||'';const i=document.querySelector('#lite tbody tr.r .tpnote');const ti=i?i.title:'';tpdClose();delete r.markStale;tpRender();return {c,ti}});
@@ -70,9 +72,12 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  ok('ובשורה — 📝 עם ההערה בבועית',G.ti.includes('הזמנה שלא ניתן לזרז'),G.ti);
  /* 8 · «טופלו»: מהאחרון לראשון, עם שעה, הערה וימים עד החזרה */
  const H=await p.evaluate(()=>{tpRender();const lis=[...document.querySelectorAll('#lite details.off li')];
-  const L=QF.all.filter(tpDone).sort((a,b)=>b.mark.ts-a.mark.ts).map(r=>r.pn);
-  return {order:lis.map(li=>li.querySelector('b').textContent),want:L,first:lis[0]?lis[0].textContent:'',any:lis.some(li=>li.textContent.includes('אין אפשרות לזרז'))}});
+  /* FIX4 §1: ברשימה גם «בנושא הזה» (TPMK) וגם «בכל הנושאים» (MARKS) — כל שורה עם התווית שלה */
+  const L=[...QF.all.filter(tpDone).map(r=>[r.pn,r.mark.ts,'בכל הנושאים']),...QF.all.filter(r=>tpMkOn(r,'cust')).map(r=>[r.pn,tpMkOf(r,'cust').ts,'בנושא הזה'])].sort((a,b)=>b[1]-a[1]);
+  return {order:lis.map(li=>li.querySelector('b').textContent),want:L.map(x=>x[0]),lab:lis.map(li=>(li.querySelector('.p.gry')||{}).textContent||''),wantLab:L.map(x=>x[2]),
+   first:lis[0]?lis[0].textContent:'',any:lis.some(li=>li.textContent.includes('אין אפשרות לזרז'))}});
  ok('«טופלו» ממוינת מהאחרון שסומן לראשון',H.order.length>2&&JSON.stringify(H.order)===JSON.stringify(H.want),H.order.slice(0,3).join(','));
+ ok('«טופלו»: כל שורה אומרת אם סומנה בנושא הזה או בכל הנושאים, ויש משני הסוגים',JSON.stringify(H.lab)===JSON.stringify(H.wantLab)&&H.lab.includes('בנושא הזה')&&H.lab.includes('בכל הנושאים'),H.lab.slice(0,6).join(','));
  ok('בכל שורה: תאריך ושעה, ההערה, וכמה ימים עד שהפריט חוזר',/\d{1,2}:\d{2}/.test(H.first)&&/חוזר בעוד \d+ ימים/.test(H.first)&&H.any,H.first.slice(0,90));
 
  ok('אין שגיאות JS',errs.length===0,errs.slice(0,2).join(' | '));

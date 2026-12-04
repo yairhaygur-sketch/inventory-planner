@@ -1612,3 +1612,127 @@ BZ is the single financial source of truth.
     check was removed or changed. topics.test.js and topics-home.test.js read
     the chip and tile numbers as digits; «—» reads as 0, which is still the
     length of the empty list, so they pass unchanged.
+- **2026-12-04 · FIX4: «טופל» per topic, «לזרז ספקים», the card closes on a
+  queue switch, and a simpler 4-topics view.** The planner's request of 4.12,
+  in four sections. The one behaviour change asked for is the scope of «טופל»
+  in the 4-topics view (§1). Everything else is display and navigation.
+  - **§1 · «טופל» per topic (4-topics view; the approved behaviour change).**
+    - **Before:** «טופל» was one mark per item, the full tool's `handled`
+      (`setMark`). Marking an item in one topic removed it from every topic and
+      from the full tool's work queue.
+    - **Now, the default is «טופל בנושא הזה».** The item leaves only that
+      topic and stays in the others. The full tool does not see the mark.
+      - The marks are stored per topic in `planner_tpmarks_v1` (`TPMK`,
+        `{markKey:{topic:{ts,note,snap}}}`).
+      - They are part of the state backup (`STATE_KEYS`) and are synced
+        between tabs.
+      - In demo mode they live in memory only.
+    - **«טופל בכל הנושאים» is a second, explicit button.** It sets the
+      existing `handled` mark, unchanged.
+    - **What both marks keep:**
+      - the optional note;
+      - the return after 7 days (`MARK_TTL.handled`);
+      - the early return when the item gets worse (the same `markWorse` rule);
+      - undo from «טופלו», which lists both kinds, labelled «בנושא הזה» or
+        «בכל הנושאים».
+    - **An existing «טופל» keeps its meaning:** it stays a mark in all topics
+      and in both tools.
+    - **Keys:** the D key, and Enter in the popover, give «בנושא הזה».
+    - **Counters:** only the counts of the topic the mark was given in move.
+      That is the tab, the tiles, the overview, and the «בוער עכשיו» strip
+      when the topic is «הזמנות לקוח».
+    - **Acceptance, on the demo:**
+      - DEMO-1007 marked in «הזמנות לקוח ללא כיסוי» leaves only that list and
+        stays in «מלאי 0 / צפוי להיגמר».
+      - Only that counter changes (10 → 9), and undo restores it.
+      - «בכל הנושאים» removes the item from both topics and from the full
+        tool, and undo restores it.
+  - **§2 · Main dashboard: «לזרז ספקים» is not «רכש פתוח».**
+    - **The second top tab is renamed «לזרז ספקים».** It opens the
+      expediting queue (`follow`), but it was named «לעקוב אחרי רכש». The
+      target and the counter are the same.
+    - **«רכש פתוח»** (open POs, `line`) stays a separate view with its own
+      counter.
+    - **An empty expediting queue shows two separate lines:**
+      - «אין פריטים לזירוז»;
+      - without an ETA report, also «לא ניתן לבדוק איחורים בלי דוח ETA», with
+        the upload button.
+      - With an ETA report, only the first line shows.
+    - The two group headers with «אין פריטים» are no longer drawn when the
+      queue is empty.
+    - **No counting rule changed.** The demo shows 0 to expedite and 23 open
+      POs.
+  - **§3 · Main dashboard: the item card closes on a tab or queue switch.**
+    - **What changed:** `setMode` now also empties the closed drawer and
+      resets `CURRENT_DETAIL` (`detailClear`).
+    - **The bug it fixes:** the previous queue's card, with its «1 מתוך 24»,
+      stayed in the off-screen drawer. A screen reader read it, and the
+      dark-mode toggle reopened it.
+    - **What is kept:** the queue's filter, search and saved position (POS1).
+      ✕ and Esc inside the same queue work as before.
+  - **§4 · 4-topics view: simpler, with no information lost.**
+    - **«בוער עכשיו»:**
+      - **Full strip,** with the item shortcuts and the money, on the
+        overview, «הזמנות לקוח» and «מלאי 0».
+      - **Compact strip** in «חריגת צריכה» and «טיוב נתונים»: the count, «בלי
+        רכש» and «לכל ההזמנות ←».
+      - The compact strip keeps the money and the three most urgent items in
+        its title and its screen-reader text.
+    - **«טיוב נתונים»:**
+      - **The action cell** shows a short wording derived from the same data:
+        - «לעדכן ROP ו-SS», «לעדכן ROP» or «לעדכן SS»;
+        - «להזין LT ב-SAP»;
+        - «להעלות פרופיל ל-ZM-C»;
+        - «לבדוק מעבר ל-ZM-C».
+
+        The full sentence stays in the title, in the card and in the CSV
+        («פעולה בנושא»).
+      - **ROP/SS cells** show «ב-SAP N» and «מוצע M» instead of «N ← M». M is
+        bold when it differs. The headers are «נק׳ הזמנה (ROP)» and «מלאי
+        ביטחון (SS)».
+      - **«סוג MRP»,** for a profile change, shows «ב-SAP PD · מוצע ZM-C»
+        instead of «PD ← ZM-C».
+      - **Hidden by default, in the «עמודות» menu:** the FOB price, «מה קבע את
+        מלאי הביטחון» and «קצב לחודש». LT and service level stay visible. FOB
+        stays visible in the other three topics.
+    - **Colours:**
+      - **Red only for a customer waiting without cover:** «אין רכש כלל» and
+        its tab badge.
+      - **Orange for future risk or missing data:**
+        - «מלאי 0 עכשיו» and «נתונים שבורים», with their badges and overview
+          chips;
+        - «להעלות ROP/SS»;
+        - «LT חסר», «ריק», «חסרה»;
+        - in the card, the «אזהרת זמן אספקה» and «רמת שירות חסרה» sections.
+      - **Grey for the rest:** «ביקוש יורד», «צריכה ראשונה», «שינוי פרופיל
+        MRP», «להוריד ROP/SS», «מעורב». They were blue or violet.
+      - **Blue (`--mark`) only for selection:** the active tab, the selected
+        tile and the open row.
+      - The nav stays dark and the table light. The line under the nav is
+        neutral.
+    - **This reverses one ETA0 choice.** «LT חסר» in the ROP/SS columns stayed
+      red there. Under the new rule (missing data is orange) it is orange now.
+  - **Unchanged:**
+    - every formula, recommendation rule, classification, count and export
+      (SAP, Excel, CSV);
+    - the 4-topics CSV, which is byte-identical to main in 18 files (each topic
+      and sub-category), on the synthetic fixture with and without ETA, and on
+      the real report;
+    - business-guard on the real report: 0 differences.
+  - **Tests:**
+    - **New:**
+      - tpdone-topic.test.js (35 checks);
+      - fix4-main.test.js (18 checks);
+      - fix4-topics.test.js (30 checks).
+    - **Against main:**
+      - fix4-main: 10 of 18 checks fail;
+      - fix4-topics: 22 of 30 checks fail;
+      - tpdone-topic stops, because `TPMK` does not exist there.
+    - **Updated, as strict or stricter, where the old check asserted the
+      behaviour that was asked to change:**
+      - topics-donenext, topics-ux, topics-round2 and handled-worse: the
+        «טופל» scope;
+      - today1: the tab name;
+      - topics-burn: the compact strip;
+      - topics-ux: the short action, the badge colour and the labels;
+      - topics-short-fob: FOB hidden in «טיוב נתונים».

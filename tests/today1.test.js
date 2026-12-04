@@ -21,7 +21,8 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
    keys:tb.map(x=>x.dataset.qtab),txt:tb.map(x=>x.querySelector('.t').textContent),
    nums:tb.map(x=>[+x.querySelector('.n').textContent.replace(/\D/g,''),navCount(x.dataset.qtab).n]),on:tb.filter(x=>x.classList.contains('on')).map(x=>x.dataset.qtab)}});
  ok('אחרי טעינה: תור «חריגים לטיפול» פתוח, יש שורות, ואין מסך לוחות',!A.doors&&A.mode==='home'&&A.rows>0,JSON.stringify({d:A.doors,m:A.mode,r:A.rows}));
- ok('ארבעה טאבים לפי פעולה, בסדר הזה',JSON.stringify(A.txt)==='["לטפל בחריגים","לעקוב אחרי רכש","לעדכן פרמטרים","לבדוק עודפים"]'&&JSON.stringify(A.keys)==='["home","follow","month","cap"]',A.txt.join(' | '));
+ /* FIX4 §2 (4.12, אושר): «לעקוב אחרי רכש» ← «לזרז ספקים» — הטאב פותח את תור הזירוזים; «רכש פתוח» נשאר תצוגה נפרדת */
+ ok('ארבעה טאבים לפי פעולה, בסדר הזה',JSON.stringify(A.txt)==='["לטפל בחריגים","לזרז ספקים","לעדכן פרמטרים","לבדוק עודפים"]'&&JSON.stringify(A.keys)==='["home","follow","month","cap"]',A.txt.join(' | '));
  ok('המונה בכל טאב = navCount',A.nums.every(([a,c])=>a===c),JSON.stringify(A.nums));
  ok('הטאב הפעיל: «לטפל בחריגים»',JSON.stringify(A.on)==='["home"]',A.on.join(','));
  for(const k of ['follow','month','cap','home']){await p.click(`[data-qtab="${k}"]`);await p.waitForTimeout(150);
