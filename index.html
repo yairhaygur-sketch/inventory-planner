@@ -444,6 +444,13 @@ tbody tr:hover .xd,tbody tr.sel .xd,tbody tr:focus-within .xd{opacity:0;pointer-
 .colpop .act{display:flex;justify-content:space-between;margin-top:8px}
 .colpop .act button{border:none;background:none;color:var(--acc);font-size:12px;cursor:pointer;font-family:inherit;padding:4px}
 .colpop .act button.ok{background:var(--acc);color:var(--on-fill);border-radius:8px;padding:5px 12px;font-weight:700}
+/* TP_TOPIC_DONE (4.12): «טופל» בתצוגת 4 הנושאים — שני כפתורי היקף זה מתחת לזה, וכל אחד אומר מה יקרה לפריט */
+.colpop .act.tpdn{flex-direction:column;align-items:stretch;gap:6px;margin-top:2px}
+.colpop .act.tpdn button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:start;border-radius:8px;padding:6px 10px;font-weight:400;line-height:1.35}
+.colpop .act.tpdn button b{font-weight:700}
+.colpop .act.tpdn button.alt{border:1px solid var(--acc)}
+.colpop .act.tpdn button.alt:hover{background:var(--accL)}
+.colpop .act .mini{align-self:center}
 /* ============ הכרטיס אינו חותך ============
    היה overflow:hidden עם flex:1 — כלומר #detail בלע את כל הגובה
    של .wbody והסתיר את מה שגלש, בזמן ש-.wbody עצמו (overflow:auto)
@@ -3478,14 +3485,18 @@ html.lite #lite{display:block;color:var(--ink);font-size:var(--f-base);line-heig
 #lite .tph .btn:hover{background:var(--shell-btn-h)}
 #lite .tph .btn.pri{background:var(--accent);color:var(--on-fill);border-color:var(--accent)}
 #lite .tpstick{position:sticky;top:0;z-index:30}
-#lite nav{background:var(--shell);padding:0 24px;display:flex;gap:4px;flex-wrap:wrap;border-bottom:3px solid var(--shell-acc)}
+/* FIX4 §4 (4.12, אושר): כחול רק לבחירה — הלשונית הפעילה בכחול-פטרול (--mark), והקו שמתחת לניווט ניטרלי, כדי
+   שהכחול לא יופיע גם כקישוט. הניווט נשאר כהה והטבלה בהירה. */
+#lite nav{background:var(--shell);padding:0 24px;display:flex;gap:4px;flex-wrap:wrap;border-bottom:3px solid var(--shell-track)}
 #lite nav button{background:none;border:0;color:var(--shell-dim);padding:13px 18px;font:inherit;font-size:calc(var(--f-base) * 1.15);font-weight:600;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-3px}
-#lite nav button.on{color:var(--shell-ink);border-bottom-color:var(--shell-warn);font-weight:700}
+#lite nav button.on{color:var(--shell-ink);border-bottom-color:var(--mark);font-weight:700}
 #lite nav button:hover{color:var(--shell-ink)}
 #lite .burn{background:var(--critical-bg);border-bottom:1px solid var(--line);padding:7px 24px;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;color:var(--ink)}
 #lite .burn b.t{color:var(--critical)} #lite .burn .bi{font:inherit;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 10px;cursor:pointer;color:var(--ink);font-size:var(--f-sm)}
 #lite .burn .bi b{font-variant-numeric:tabular-nums} #lite .burn .bi.nopo{border-color:var(--critical)} #lite .burn .bx{margin-inline-start:auto;padding:3px 12px}
 #lite .burn.ok{background:var(--surface-2)}
+/* FIX4 §4: «בוער עכשיו» קומפקטי ב«חריגת צריכה» וב«טיוב נתונים» — שורה דקה: מונה, «בלי רכש», וקישור */
+#lite .burn.sm{padding:3px 24px;gap:6px 12px;font-size:var(--f-sm)} #lite .burn.sm .bx{padding:1px 10px}
 #lite nav .n{margin-inline-start:6px;background:var(--shell-track);border-radius:10px;padding:0 8px;font-size:var(--f-sm)}
 #lite main{padding:14px 24px 48px;max-width:1900px;margin:0 auto}
 #lite main:has(> .tw){padding-bottom:8px} #lite .tw .more{padding:8px 10px} #lite .hint{margin:0 0 6px}
@@ -3506,7 +3517,7 @@ html.lite #lite{display:block;color:var(--ink);font-size:var(--f-base);line-heig
 #lite .tiles{display:inline-flex;flex-wrap:wrap;gap:6px}
 #lite .tile{display:inline-flex;gap:6px;align-items:baseline;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
 #lite .tile .v{font-weight:700;font-variant-numeric:tabular-nums}
-#lite .tile.on{outline:2px solid var(--accent);outline-offset:-2px}
+#lite .tile.on{outline:2px solid var(--mark-line);outline-offset:-2px;background:var(--mark-bg)}   /* FIX4 §4: הבחירה בכחול */
 #lite .tile.red{border-inline-start-color:var(--critical)} #lite .tile.amb{border-inline-start-color:var(--high)}
 #lite .tile.blu{border-inline-start-color:var(--steady)} #lite .tile.vio{border-inline-start-color:var(--trend)} #lite .tile.gry{border-inline-start-color:var(--calm)}
 /* STICKY_HEAD (18.11): הטבלה גוללת בתוך עצמה, והכותרת שלה נשארת למעלה; שורת הנושאים
@@ -3546,9 +3557,15 @@ html.lite #lite{display:block;color:var(--ink);font-size:var(--f-base);line-heig
 #lite .also{color:var(--ink-2);font-size:12px;margin-inline-start:6px}
 #lite .tdot{color:var(--accent-ink);font-weight:700;margin-inline-start:3px;cursor:help}
 #lite nav .n,#lite nav .u{unicode-bidi:isolate;display:inline-block} #lite nav .u{margin-inline-start:4px;background:var(--critical);color:var(--on-fill);border-radius:10px;padding:0 8px;font-size:var(--f-sm);font-weight:700}
+/* FIX4 §4: אדום רק ללקוח שממתין בלי כיסוי («בלי רכש»). «ב-0» (סיכון) ו«שבורים» (נתון חסר) — כתום */
+#lite nav .u.amb{background:var(--shell-warn);color:var(--shell)}
 #lite tr.r{cursor:pointer} #lite tr.r:hover td{background:var(--accent-bg)}
-#lite tr.r.on td{background:var(--accent-bg)} #lite tr.r.on td:first-child{box-shadow:inset -3px 0 0 var(--accent)}
-#lite tr.r:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#lite tr.r.on td{background:var(--mark-bg)} #lite tr.r.on td:first-child{box-shadow:inset -3px 0 0 var(--mark-line)}   /* FIX4 §4: הבחירה בכחול */
+#lite tr.r:focus-visible{outline:2px solid var(--mark-line);outline-offset:-2px}
+/* FIX4 §4: «ב-SAP» ו«מוצע» כתובים ליד הערך; נתון חסר («LT חסר») — כתום */
+#lite .tpkv{white-space:nowrap} #lite .tpkv+.tpkv{margin-inline-start:10px} #lite .tpkv i{font-style:normal;font-size:.85em;color:var(--ink-3);margin-inline-end:3px}
+#lite .tpkv i,#lite .tpkv>span{unicode-bidi:isolate}   /* «ב-SAP» ליד מספר או «PD»: בלי בידוד ה-SAP והערך מתערבבים (BiDi) */   /* לא .kv — זו מחלקה של כרטיס הכלי המלא */
+#lite b.lt,#tpd b.lt{color:var(--high)}
 /* ============ TPD — כרטיס הפריט בתצוגת 4 הנושאים ============
    מגירה צפה בצד השמאלי (סוף השורה ב-RTL). אינה דוחפת את הטבלה ואינה
    מצוירת מחדש איתה — לכן הגלילה, הסינון, המיון והשורה הנבחרת נשמרים. */
@@ -3612,7 +3629,7 @@ html.lite #tpd:not([hidden]){display:flex;flex-direction:column;position:fixed;t
 #lite .tpboard .hc b{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:15px}
 #lite .tpboard .hc:hover:not(:disabled){border-color:var(--acc)}
 #lite .tpboard .hc:disabled{opacity:.55;cursor:default}
-#lite .tpboard .hc.urg{border-color:var(--red);color:var(--red)}
+#lite .tpboard .hc.urg.red{border-color:var(--red);color:var(--red)} #lite .tpboard .hc.urg.amb{border-color:var(--high);color:var(--high)}   /* FIX4 §4 */
 /* ETA0: נתון חסר — «—» באפור, לא מספר */
 #lite .tpboard .hc b.na,#lite .tile .v.na{color:var(--ink-3);font-weight:600}
 #lite .tphome .hfoot{margin:16px 0 0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -3780,6 +3797,9 @@ button.railsect.railgrp .gn{margin-inline-start:auto;font-family:var(--num);opac
 button.railsect.railgrp .gch{font-size:12px;width:12px}
 .railsub2[hidden]{display:none}
 td.empty .emptyact{margin-inline-start:8px;vertical-align:middle;height:26px;padding:0 10px}
+/* FIX4 §2: שתי ההודעות של תור הזירוזים הריק — כל אחת בשורה משלה */
+td.empty .fe1{display:block;color:var(--ink);font-weight:700}
+td.empty .fe2{display:block;margin-top:10px;color:var(--ink-2)} td.empty .fe2 .emptyact{display:inline-flex}   /* .btn הוא flex — בשורת בלוק הוא נמתח לכל הרוחב */
 /* CRIT-3 (2.12): בסרגל «מעקב רכש» עמדו 9 פעולות באותו משקל. העיקריות (אקסל, SAP) נשארות כפתור;
    המשניות (זירוז, מייל לספקים, לוח הגעות) — שקטות, ומקבלות מסגרת בריחוף. אף פעולה לא הוסתרה. */
 .phdexp #expXls,.phdexp #lmailBtn,.phdexp #arrBtn{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-2)}
@@ -7521,6 +7541,11 @@ function updatePush(){const b=document.body;
  if(slimTried&&typeof fitDoors==='function')fitDoors();
  return ok!==had}
 function openDetail(){if(!LAYOUT.hidden.includes('detail')){document.body.classList.add('dopen');updatePush()}}
+/* FIX4 §3 (המעתד 4.12): מעבר לטאב או לתור אחר — הכרטיס נסגר *ומתרוקן*. המגירה הסגורה נשארת בדף
+   מחוץ למסך (translateX), ולכן הכרטיס של התור הקודם, עם «1 מתוך 24» שלו, נשאר בה: קורא מסך הקריא
+   אותו, ומעבר למצב כהה פתח אותו מחדש (applyDark מצייר שוב את CURRENT_DETAIL). הבחירה מתאפסת;
+   הסינון, והמיקום שנשמר לתור (POS1, qmemSave לפני הסגירה) — לא. ✕ ו-Esc בתוך אותו תור — כמו קודם */
+function detailClear(){CURRENT_DETAIL=null;const d=document.getElementById('detail');if(d)d.innerHTML='<div class="empty">בחר מק״ט מהרשימה</div>'}
 function closeDetail(){const wasPush=document.body.classList.contains('push');document.body.classList.remove('dopen','push');cardColsSet([]);
  /* OPEN7 #3: הרוחבות ננעלו במצב הדחוף/המצומצם — בסגירה הם מותאמים מחדש לרוחב המלא */
  if(wasPush){const t=document.getElementById('tbl');if(t)vrefit(t)}
@@ -8265,7 +8290,7 @@ function setMode(m,sub,fresh){if(!MODESET[m])return;doorsHide();if(fresh)qmemCle
  {const a=AREA_OF[m];if(AREA_COLOR.has(a))document.body.dataset.area=a;else delete document.body.dataset.area}
  MREASON=(m==='month'&&MREASONS.some(x=>x[0]===sub))?sub:'';CHG='';
  try{localStorage.setItem(MODE_KEY,m)}catch(_){}
- cur=c.cur;track=c.track;trackPicked=true;closeDetail();
+ cur=c.cur;track=c.track;trackPicked=true;closeDetail();detailClear();
  MODES.forEach(([k])=>document.body.classList.toggle('mode-'+k,k===m));
  document.body.classList.toggle('mode-done',m==='done');
  document.body.classList.toggle('mode-floor',m==='floor');
@@ -9494,7 +9519,8 @@ function paramsReset(){PARAMS={runs:[]};saveParams()}
    נשא עד כה «מה שהוחלט»; הפנקס הוא «מה שנמדד». הוא נכנס כי מדידה על
    אמינות ספק אינה העדפה אישית — היא עובדה שעמית צריך לרשת, וכי ניקוי
    עוגיות אחד מוחק חודשי תצפיות שאי אפשר לשחזר משום דוח. */
-const STATE_KEYS=['planner_marks_v1','planner_history_v1','planner_params_v1','planner_ledger_v1','planner_profile_v1','planner_profoff_v1'];
+/* TP_TOPIC_DONE (4.12): «טופל» לפי נושא בתצוגת 4 הנושאים — החלטה של המעתד, ולכן בגיבוי, כמו «ללא שינוי פרופיל» */
+const STATE_KEYS=['planner_marks_v1','planner_history_v1','planner_params_v1','planner_ledger_v1','planner_profile_v1','planner_profoff_v1','planner_tpmarks_v1'];
 const STATE_V=1;
 function stateBlob(){const keys={};
  for(const k of STATE_KEYS){const v=localStorage.getItem(k);if(v!=null)keys[k]=v}
@@ -9629,6 +9655,10 @@ function greetSync(){
 /* CRIT-5 (2.12): מסך ריק אמר את הסיבה בלי דרך החוצה. כאן הפעולה שפותרת אותה — אותו קלט
    «ETA» שבתפריט הקובץ, ואותו «נקה פילטרים». */
 const EMPTY_ETA='<label class="btn emptyact" for="fe">טען דוח ETA</label>';
+/* FIX4 §2 (המעתד 4.12): תור הזירוזים ריק — שתי הודעות נפרדות. «אין פריטים לזירוז» הוא מצב התור;
+   «לא ניתן לבדוק איחורים בלי דוח ETA» הוא נתון חסר, ולא «0 באיחור» — כמו ה-«—» של «הזמנות רכש באיחור»
+   (CRIT-5). עם דוח ETA — רק הראשונה. שום כלל ספירה לא השתנה */
+const FOLLOW_EMPTY=()=>'<b class="fe1">אין פריטים לזירוז</b>'+(ETA?'':`<span class="fe2">לא ניתן לבדוק איחורים בלי דוח ETA ${EMPTY_ETA}</span>`);
 const EMPTY_CLR='<button type="button" class="btn emptyact" onclick="document.getElementById(\'fclr\').click()">נקה סינון</button>';
 function pgTxt(shown,total){return total?`מוצג 1-${shown.toLocaleString('he-IL')} מתוך ${total.toLocaleString('he-IL')}`:'אין פריטים'}
 function sapDueN(){return modeRows('month').filter(sapMassUsable).length}
@@ -9652,8 +9682,10 @@ const noEta=k=>k==='stale'&&!ETA;
 /* ============ TODAY1 (3.12, אושר: «מהראשון כן») — הרשימה נפתחת מיד, עם ארבעה טאבים דקים ============
    אחרי טעינת דוח נפתח ישר תור «חריגים לטיפול» (במקום מסך הלוחות). מעל הרשימה — ארבעה טאבים
    לפי פעולה, אותם ארבעה יעדים ואותם מונים כמו בלוחות (navCount). לחיצה = setMode, אותו מסך.
-   שום רשימה, מונה או ייצוא לא השתנו; המסילה נשארת כמו שהיא. */
-const QTABS=[['home','לטפל בחריגים','area-home'],['follow','לעקוב אחרי רכש','area-line'],['month','לעדכן פרמטרים','area-month'],['cap','לבדוק עודפים','area-cap']];
+   שום רשימה, מונה או ייצוא לא השתנו; המסילה נשארת כמו שהיא.
+   FIX4 §2 (המעתד 4.12): הטאב השני פותח את תור הזירוזים (follow), ולכן שמו «לזרז ספקים» — «לעקוב
+   אחרי רכש» נקרא כמו «מעקב רכש» שבמסילה, שהוא הרכש הפתוח (line) עם מונה משלו. אותו יעד ואותו מונה. */
+const QTABS=[['home','לטפל בחריגים','area-home'],['follow','לזרז ספקים','area-line'],['month','לעדכן פרמטרים','area-month'],['cap','לבדוק עודפים','area-cap']];
 function qtabsRender(){const el=document.getElementById('qtabs');if(!el)return;
  const has=typeof ALL!=='undefined'&&ALL&&ALL.length;el.hidden=!has||cur==='moves';if(el.hidden)return;
  el.innerHTML=QTABS.map(([k,t,c])=>{const n=navCount(k).n,a=AREA_OF[k]||k;
@@ -11966,10 +11998,11 @@ function renderDecisions(rows){
     ents.push({k:'i',i,h:()=>`<tr data-row data-i="${i}" class="sev${r.sev}"><td class="rnk"><span class="rank">${i+1}</span></td>`
      +colRowHTML(r,{dlen:40})+'</tr>'})}}
  }
- else if(grouped){let idx=0;
+ /* FIX4 §2: תור הזירוזים ריק — הודעת ריק (FOLLOW_EMPTY) במקום שתי כותרות קבוצה עם «אין פריטים» */
+ else if(grouped&&!(track==='follow'&&!rows.length)){let idx=0;
   for(const [g,name,sub,col] of TGROUP){const list=GB[g];
    const units=list.reduce((t,r)=>t+(g==='t1'?(r.cust||0):Math.ceil(r.unsQty||0)),0),coll=GCOLL.has(g);
-   /* COLOR1: «לקוח ממתין ואין מלאי» אדום רק כשיש בקבוצה פריט בחומרה 3. ב«לעקוב אחרי רכש» יש לכל
+   /* COLOR1: «לקוח ממתין ואין מלאי» אדום רק כשיש בקבוצה פריט בחומרה 3. ב«לזרז ספקים» יש לכל
       פריט בה הזמנת רכש שמכסה (חומרה 1): הלקוח ממתין למשלוח, וזה סיכון עתידי, כתום */
    const gc=(g==='t1'&&!list.some(r=>(r.sev||0)>=3))?(list.length?'var(--high)':'var(--gray)'):col;
    G(`<tr class="grp${coll?' coll':''}" data-g="${g}"><td colspan="${NCOL()}" style="--gc:${gc}">
@@ -12027,7 +12060,7 @@ function renderDecisions(rows){
      :capMoreTxt(view.length,rows.length))}
    <button type="button" class="capall" data-capall="1">${capAll?'רק 80% מהשווי':`הצג את כל ${rows.length.toLocaleString('he-IL')} הפריטים`}</button></td></tr>`);
  vlist('tbl',ents,{view,ncol:NCOL(),wire:vwire(view),empty:
-   `<tr><td colspan="${NCOL()}" class="empty">${SHORTLIKE()
+   `<tr><td colspan="${NCOL()}" class="empty">${track==='follow'?FOLLOW_EMPTY():SHORTLIKE()
      ?'אין חוסרים היום — כל הביקוש מכוסה במלאי, ברכש פתוח ובמלאי בהעברה. בדוק את «מלאי עודף, איטי תנועה ומת» ואת «המלצות לעדכון פרמטרים».'
      :track==='m1'?`אין פריט ZM שצרך ${M1_MIN3}+ יח׳ ברבעון האחרון ושהמלאי הפנוי שלו לא מכסה את החודש הקרוב.`
      :track==='floor'?(mode==='floorNR'
@@ -14602,6 +14635,7 @@ function demoExit(){
  {const q=j(PAR_KEY,null);PARAMS=(q&&Array.isArray(q.runs))?q:{runs:[]}}
  {const l=j(LEDG_KEY,null);LEDGER=(l&&l.days&&l.etas)?l:{v:1,days:{},etas:{}}}
  {const o=j(ETA_KEY,null);ETA=(o&&o.byPn&&typeof o.byPn==='object')?o:null}
+ tpMkLoad();   /* TP_TOPIC_DONE */
  const bar=document.getElementById('demobar');if(bar)bar.hidden=true;
  document.body.classList.remove('demo');
  etaChip();return true}
@@ -14612,6 +14646,7 @@ function demoStart(){
  DEMO=true;DEMO_LOADING=true;
  Object.keys(MARKS).forEach(k=>delete MARKS[k]);
  HIST={runs:[],items:{}};PARAMS={runs:[]};LEDGER={v:1,days:{},etas:{}};
+ TPMK={};   /* TP_TOPIC_DONE — «טופל» לפי נושא, בזיכרון בלבד בהדגמה */
  /* דוח ה-ETA האמיתי נשאר בזיכרון והוחל על פריטי ההדגמה. גרוע מזה:
     «הסר דוח ETA» מתוך ההדגמה היה מוחק אותו מהאחסון. הוא יורד כאן,
     וחוזר ב-demoExit מהאחסון שלא נגענו בו. */
@@ -15708,10 +15743,13 @@ const tpRecX=(r,k)=>{const q=tpRec(r);return q.na?'':q[k]};
    נמדד 23.11: דוח א׳ 71 / 150 / 32 (מתוך 253; 0 בלי פער), דוח ב׳ 814 / 513 / 23 (מתוך 1,350; 0). */
 function tpParamDir(r){const q=tpRec(r);if(q.na)return null;const a=Math.sign(q.rop-r.rop),b=Math.sign(q.ss-r.ss);
  return a*b<0?'mix':(a>0||b>0)?'up':(a<0||b<0)?'down':'same'}
-function tpRecPair(r,k){const q=tpRec(r),sap=r[k];
- if(q.na==='lt')return `${tpN(sap)} ← <b style="color:var(--critical)" title="${LT_NA}">LT חסר</b>`;
- if(q.na)return tpN(sap);
- return tpPair(sap,q[k])+(q.src==='sim'?' <span class="mini">ZM-C</span>':'')}
+/* FIX4 §4 (4.12, אושר): בכל תא כתוב «ב-SAP» ו«מוצע» ליד הערך — לא חץ שצריך לפענח את כיוונו. המוצע מודגש
+   כשהוא שונה. «LT חסר» — נתון חסר, בכתום. הערך למיון, לסינון ול-CSV (v, x) בלי שינוי */
+const tpKV=(l,v)=>`<span class="tpkv"><i>${l}</i> <span>${v}</span></span>`;
+function tpRecPair(r,k){const q=tpRec(r),sap=r[k],S=tpKV('ב-SAP',tpN(sap));
+ if(q.na==='lt')return S+tpKV('מוצע',`<b class="lt" title="${LT_NA}">LT חסר</b>`);
+ if(q.na)return S;
+ return S+tpKV('מוצע',(q[k]===sap?tpN(q[k]):`<b>${tpN(q[k])}</b>`)+(q.src==='sim'?' <span class="mini">ZM-C</span>':''))}
 function tpRecVal(r){const q=tpRec(r);return q.na?null:tpVal(q.rop-r.rop,r)}
 /* ============ BEFORE_ETA — «ייגמר לפני האספקה הבאה» (החלטת המעתד 2.11) ============
    ימים עד אפס = מלאי פנוי ÷ קצב חודשי × 30 (tpdDays — אותו מספר שבכרטיס הפריט),
@@ -15756,16 +15794,21 @@ function tpLtPrio(r){return (r.cust||0)>0?0:(((r.unsQty||0)>0||(r.miss||0)>0||is
 /* TOPICS_UX #9: אותו פריט בנושא נוסף — תג שקט לפני התיאור. TP.inSets נבנה בכל ציור
    מאותן רשימות שהמונים בלשוניות נשענים עליהן (tpRows(k,true)). */
 const TP_SHORT={cust:'לקוחות',trend:'חריגת צריכה',short:'מלאי 0',fix:'טיוב נתונים'};
-/* «טופל» הוא סימון אחד לפריט (handled של הכלי המלא) — הוא יורד מכל הנושאים, וההודעה אומרת מאילו */
-const tpDoneMsg=(r,oth)=>`${r.pn} סומן «טופל» והוסר מהרשימה${oth.length?` — וגם מ${oth.map(k=>TOPICS[k].t).join(' ומ')}`:''} · ביטול ב«טופלו»`;
+/* TP_TOPIC_DONE (4.12): «טופל בנושא הזה» (ברירת המחדל) יורד רק מהנושא — וההודעה אומרת היכן הפריט נשאר.
+   «טופל בכל הנושאים» הוא handled של הכלי המלא, כמו קודם — וההודעה אומרת מאילו נושאים נוספים ירד */
+const tpDoneMsg=(r,oth,sc)=>{const q=k=>`«${TOPICS[k].t}»`;
+ return sc==='topic'
+  ?`${r.pn} סומן «טופל» ב${q(TP.tab)} בלבד${oth.length?` — נשאר ב${oth.map(q).join(' וב')}`:''} · ביטול ב«טופלו»`
+  :`${r.pn} סומן «טופל» בכל הנושאים ובכלי המלא${oth.length?` — ירד גם מ${oth.map(q).join(' ומ')}`:''} · ביטול ב«טופלו»`};
 function tpOthers(r){const S=TP.inSets||{};return Object.keys(S).filter(k=>k!==TP.tab&&S[k].has(r))}
 function tpAlso(r){if(TP.tab==='all')return '';/* TP_ALL: שם יש עמודת «נושא» */const o=tpOthers(r);return o.length?`<span class="also" title="הפריט מופיע גם ב: ${esc(o.map(k=>TOPICS[k].t).join(' · '))}">גם ב${esc(o.map(k=>TP_SHORT[k]).join(', '))} · </span>`:''}
 /* עמודות משותפות לכל הנושאים — מק״ט, תיאור, מתכנן */
-/* ליד כל מק״ט (החלטת המעתד 11.11): העתקה, ו«טופל» — אותו סימון handled של הכלי
-   המלא (setMark): הפריט יורד מהרשימות בשני הכלים, וחוזר אחרי 7 ימים אם לא תוקן
+/* ליד כל מק״ט (החלטת המעתד 11.11): העתקה, ו«טופל». TP_TOPIC_DONE (4.12): «טופל» שואל היקף —
+   «בנושא הזה» (ברירת המחדל: יורד רק מהנושא) או «בכל הנושאים» (אותו סימון handled של הכלי המלא,
+   setMark: יורד מכל הנושאים ומתור העבודה בכלי המלא). שניהם חוזרים אחרי 7 ימים אם לא תוקן
    (MARK_TTL.handled). ביטול — ברשימת «טופלו» שמתחת לאריחים */
 const TP_HEAD=[
- {k:'pn',l:'מק״ט',v:r=>r.pn,h:r=>`<b>${esc(r.pn)}</b><span class="tpa"><button type="button" class="tpi" data-tp="copy" data-pn="${esc(r.pn)}" title="העתק מק״ט" aria-label="העתק מק״ט ${esc(r.pn)}">⧉</button><button type="button" class="tpi" data-tp="done" data-key="${esc(markKey(r))}" title="סמן «טופל» — יוסר מהרשימה, בשני הכלים. חוזר אחרי 7 ימים אם הבעיה לא תוקנה" aria-label="סמן ${esc(r.pn)} כטופל">✓ טופל</button></span>`},
+ {k:'pn',l:'מק״ט',v:r=>r.pn,h:r=>`<b>${esc(r.pn)}</b><span class="tpa"><button type="button" class="tpi" data-tp="copy" data-pn="${esc(r.pn)}" title="העתק מק״ט" aria-label="העתק מק״ט ${esc(r.pn)}">⧉</button><button type="button" class="tpi" data-tp="done" data-key="${esc(markKey(r))}" title="סמן «טופל» — בנושא הזה (ברירת המחדל) או בכל הנושאים. חוזר אחרי 7 ימים אם הבעיה לא תוקנה" aria-label="סמן ${esc(r.pn)} כטופל">✓ טופל</button></span>`},
  /* הדגם אחרי התיאור, באותו תא (בעמודה נפרדת הטבלה של «טיוב נתונים» חרגה מ-1366px); ב-CSV — עמודה משלו */
  {k:'desc',l:'תיאור · דגם',v:r=>r.desc,c:'d',h:r=>`${tpAlso(r)}${tpPrevIcon(r)}${esc(r.desc||'')}${r.model?`<div class="tpm">${esc(r.model)}</div>`:''}`,x:[['תיאור',r=>r.desc],['דגם',r=>r.model]]},
  {k:'planner',l:'מתכנן',v:r=>r.planner}];
@@ -15820,7 +15863,8 @@ function tpShortAct(r){
  if(!eta)return 'לבקש ETA מהספק';
  if(shelfQty(r)<=0||(r.unsQty||0)>0||tpBeforeEta(r))return 'לזרז ספק';
  return 'לבדוק Back Order אצל היצרן'}
-function tpTopicAct(t,r){
+/* FIX4 §4: s — הנוסח הקצר לתא בטבלה («טיוב נתונים» בלבד). בלי s — המשפט המלא, כמו קודם: בבועית, בכרטיס וב-CSV */
+function tpTopicAct(t,r,s){
  if(t==='short')return tpShortAct(r);
  /* 17.11: שני מספרים, שתי משמעויות — ההמלצה (נכנסת לקובץ SAP) והמספר המייעץ «אם המגמה תימשך».
     רוב פריטי חריגת הצריכה אינם בקובץ העדכון ל-SAP (המנוע מטפל בהם אחרת: עודף מלאי,
@@ -15833,13 +15877,19 @@ function tpTopicAct(t,r){
   return `לבחון נק׳ הזמנה ${tpN(adv)} אם ${dir} תימשך (מייעץ · ב-SAP היום: ${tpN(r.rop)} · לא בקובץ העדכון)`}
  /* TP_PARAM_SPLIT: שלוש תת-הקטגוריות של העדכון — אותה פעולה כמו «עדכון SS ו-ROP» */
  if(t==='fix'){const k0=TP.cat.fix||'',k=/^p(up|down|mix)$/.test(k0)?'param':k0,data=tpLtMissing(r)||tpSrvMissing(r),q=tpRec(r),param=tpInFix(r)&&!recNA(r)&&!q.na,prof=profActive(r);
-  const one={data:()=>tpLtMissing(r)?'להזין זמן אספקה מתוכנן ב-SAP':'להזין רמת שירות ב-SAP',
+  const one={data:()=>tpLtMissing(r)?(s?'להזין LT ב-SAP':'להזין זמן אספקה מתוכנן ב-SAP'):'להזין רמת שירות ב-SAP',
    /* המספרים כבר בעמודות «נק׳ הזמנה» ו«מלאי ביטחון» — כאן רק מה לעדכן */
    param:()=>{const p=[];if(q.rop!==r.rop)p.push('נק׳ הזמנה');if(q.ss!==r.ss)p.push('מלאי ביטחון');
     /* בלי פער במספרים (איפוס, החלטה ידנית, «פרמטר מעל מכירות») — המשפט של המנוע, שהוא כאן פעולת פרמטר */
+    /* FIX4 §4 — בתא: «לעדכן ROP ו-SS», «לעדכן ROP», «לעדכן SS» */
+    if(s){const a=[];if(q.rop!==r.rop)a.push('ROP');if(q.ss!==r.ss)a.push('SS');if(a.length)return `לעדכן ${a.join(' ו-')}`}
     return p.length?`לעדכן ב-SAP: ${p.join(' ו')}`:tpAct(r)},
    /* ZMC_TOPICS (21.11) — אותו סטטוס כמו בכלי המלא (profStatus): מועמד שהסימולציה מצאה בו סיבה — «לבדוק» */
-   prof:()=>{const i=profInfo(r),x=profStatus(r);return `${x.t} פרופיל: ${PROF_NAME[i.cur]||i.cur} ← ${PROF_NAME[i.tgt]}`}};
+   prof:()=>{const i=profInfo(r),x=profStatus(r);
+    /* FIX4 §4 — בתא בלי חץ: «להעלות פרופיל ל-ZM-C», «לבדוק מעבר ל-ZM-C». הפרופיל שב-SAP בעמודה «סוג MRP»,
+       והסיבה לבדיקה («רכש פתוח», ממצאי הסימולציה) בעמודה «שינוי פרופיל» וב-title */
+    if(s)return /^(להעלות|להוריד)$/.test(x.t)?`${x.t} פרופיל ל-${PROF_NAME[i.tgt]}`:`לבדוק מעבר ל-${PROF_NAME[i.tgt]}`;
+    return `${x.t} פרופיל: ${PROF_NAME[i.cur]||i.cur} ← ${PROF_NAME[i.tgt]}`}};
   const has={data,param,prof};
   if(k&&has[k])return one[k]();
   for(const c of ['data','param','prof'])if(has[c])return one[c]();
@@ -15852,14 +15902,15 @@ const tpFob=v=>Number(v).toLocaleString('he-IL',{maximumFractionDigits:Math.abs(
 /* סימן כשיש ($ € ₪ £ ¥, כמו money()); קוד בלי סימן (SEK…) — באות קטנה. הכול ב-.88em: הרוחב ב-1366 */
 const tpFobCell=r=>{const k=String(r.currency||'').trim().toUpperCase(),sym=CURSYM[k];
  return `<span style="font-size:.88em;white-space:nowrap" title="${esc(k)}">${sym?esc(sym):k?`<small>${esc(k)}</small>&thinsp;`:''}${tpFob(r.price)}</span>`};
-const tpFobCols=()=>[
+/* FIX4 §4: ב«טיוב נתונים» FOB בתפריט «עמודות» (מוסתר כברירת מחדל) — ונשאר ב-CSV, כמו כל עמודה מוסתרת */
+const tpFobCols=hide=>[
  /* עמודה אחת בטבלה — סימן המטבע לפני המספר, כמו money() בכל הכלי (ב-1366 שתי עמודות,
     וגם «1,159 USD», חותכים את «טיוב נתונים»); קוד המטבע ב-title;
     ב-CSV שני שדות נפרדים */
  {k:'fob',l:'מחיר FOB',n:1,v:r=>r.priceMissing?null:r.price,
   h:r=>r.priceMissing?'—':tpFobCell(r),
-  x:[['מחיר FOB',r=>r.priceMissing?'':r.price],['מטבע',r=>r.currency||'']]}];
-const tpActCol=t=>({k:'act',l:'פעולה',v:r=>tpTopicAct(t,r),c:'d',h:r=>{const a=tpTopicAct(t,r);return `<span title="${esc(a)}">${esc(a)}</span>`},
+  x:[['מחיר FOB',r=>r.priceMissing?'':r.price],['מטבע',r=>r.currency||'']],...(hide?{hide:1}:{})}];
+const tpActCol=t=>({k:'act',l:'פעולה',v:r=>tpTopicAct(t,r,1),c:'d',h:r=>{const a=tpTopicAct(t,r);return `<span title="${esc(a)}">${esc(tpTopicAct(t,r,1))}</span>`},
  x:[['פעולה בנושא',r=>tpTopicAct(t,r)],['פעולה',tpAct]]});
 /* מיון ברירת מחדל — הדחוף למעלה. כסף: בלוקים לפי מטבע (curPos), כמו בכלי המלא */
 const tpByMoney=(a,b,f)=>{const x=f(a),y=f(b);if(x==null||y==null)return (x==null)-(y==null);return (curPos(a)-curPos(b))||(y-x)};
@@ -15901,13 +15952,14 @@ const TOPICS={
  trend:{t:'חריגת צריכה',short:'3 החודשים המלאים האחרונים מול 3 שלפניהם — רק כשהמגמה משנה את נקודת ההזמנה.',
   lead:'אותו חישוב מגמה ואותם ספים של הכלי המלא: 3 החודשים המלאים האחרונים (בלי החודש הנוכחי) מול 3 שלפניהם, ורק כשהמגמה משנה את נקודת ההזמנה המייעצת. הסכומים מחושבים על סדרה מנוקה: חודש שבו כנראה אזל המלאי מוחלף בחציון, קפיצה נחתכת לפעמיים החציון, והחזרות נספרות כ-0. כשהסכום בדוח שונה, הוא מוצג לידו («בדוח»), ובכרטיס הפריט — איזה חודש תוקן ולמה.',
   rows:()=>tpUniq([riseRows(),trendRows(),((QF&&QF.all)||[]).filter(tpFirst)]),
-  cats:[['up','ביקוש עולה','amb',r=>riseGap(r)>0],['down','ביקוש יורד','blu',r=>trendGap(r)>0],['first','צריכה ראשונה','vio',r=>tpFirst(r)]],
+  /* FIX4 §4 (4.12, אושר): כתום לסיכון עתידי; השאר ניטרלי — כחול שמור לבחירה */
+  cats:[['up','ביקוש עולה','amb',r=>riseGap(r)>0],['down','ביקוש יורד','gry',r=>trendGap(r)>0],['first','צריכה ראשונה','gry',r=>tpFirst(r)]],
   cols:[
    {k:'kind',l:'מצב',kind:1,v:r=>tpKind(r)[1],h:r=>tpP(tpKind(r)[2],tpKind(r)[1])},
    /* TOPICS_UX #14: קודם ההשפעה על נקודת ההזמנה (מוצעת ← לפי המגמה), ואחר כך האחוז */
    {k:'imp',l:'נק׳ הזמנה: המלצה ← אם המגמה תימשך',n:1,v:r=>Math.max(riseGap(r),trendGap(r))*(riseGap(r)>0?1:-1),
     h:r=>{const q=tpRec(r),adv=riseGap(r)>0?r.sugROPU:trendGap(r)>0?r.sugROPT:null;
-     if(q.na==='lt')return `<b style="color:var(--critical)" title="${LT_NA}">LT חסר</b>`;
+     if(q.na==='lt')return `<b class="lt" title="${LT_NA}">LT חסר</b>`;   /* FIX4 §4: נתון חסר — כתום */
      const first=tpInFix(r)?`המלצה ${tpN(q.rop)} — נכנסת לקובץ העדכון ל-SAP.`:`חישוב המנוע ${tpN(q.rop)} — לא בקובץ העדכון ל-SAP (${r.cat}). ב-SAP היום: ${tpN(r.rop)}.`;
      return q.na||adv==null?'—':`<span title="${esc(first)} ${tpN(adv)} — אם ה${riseGap(r)>0?'עלייה':'ירידה'} תימשך: מייעץ בלבד, לא בקובץ"><span class="old">${tpN(q.rop)}</span> ← <b>${tpN(adv)}</b></span>`},
     x:[['נק׳ הזמנה מוצעת',r=>tpRecX(r,'rop')],['לפי המגמה (מייעץ)',r=>riseGap(r)>0?r.sugROPU:trendGap(r)>0?r.sugROPT:'']]},
@@ -15923,7 +15975,8 @@ const TOPICS={
  short:{t:'מלאי 0 / צפוי להיגמר',short:'מדף ריק, או מלאי שלא יחזיק עד סוף החודש או עד האספקה הבאה.',
   lead:'אותה רשימת «חוסר» של הכלי המלא — פריטים מנוהלי מלאי. «מלאי 0 עכשיו»: המדף ריק, ויש לקוח ממתין או צריכה שלא תכוסה החודש. «צפוי להיגמר החודש»: יש מלאי, אבל הקצב החודשי גדול מהמלאי הפנוי ומהאספקה המתוארכת שתגיע עד סוף החודש. רכש בלי תאריך אינו נספר. «ייגמר לפני האספקה הבאה» (דורש דוח ETA): יש מלאי, אבל לפי הקצב החודשי הוא ייגמר לפני התאריך של האספקה הקרובה בדוח ה-ETA — גם אם זה אחרי סוף החודש. פריט יכול להופיע בשתי קטגוריות.',
   rows:()=>tpUniq([decisionList('short'),((QF&&QF.all)||[]).filter(r=>passColFilters(r)&&tpBeforeEta(r)),((QF&&QF.all)||[]).filter(r=>passColFilters(r)&&tpZeroSparse(r))]),
-  cats:[['zero','מלאי 0 עכשיו','red',r=>shelfQty(r)<=0&&(inToday(r)||tpZeroSparse(r))],['month','צפוי להיגמר החודש','amb',r=>shelfQty(r)>0&&(r.unsQty||0)>0&&inToday(r)],
+  /* FIX4 §4 (4.12, אושר): אדום רק ללקוח שממתין בלי כיסוי (נושא 1). מדף ריק — סיכון: כתום */
+  cats:[['zero','מלאי 0 עכשיו','amb',r=>shelfQty(r)<=0&&(inToday(r)||tpZeroSparse(r))],['month','צפוי להיגמר החודש','amb',r=>shelfQty(r)>0&&(r.unsQty||0)>0&&inToday(r)],
    ['eta','ייגמר לפני האספקה הבאה','amb',r=>tpBeforeEta(r)]],
   cols:[
    {k:'kind',l:'מצב',kind:1,v:r=>tpKind(r)[1],h:r=>tpP(tpKind(r)[2],tpKind(r)[1])},
@@ -15947,29 +16000,32 @@ const TOPICS={
   lead:'«שינוי פרופיל MRP»: מה שמסך שינוי הפרופיל בכלי המלא מסמן לפעולה עכשיו — כולל PD ← ZM-C (צריכה נטו של 3 יח׳ לפחות ב-12 החודשים האחרונים) והורדות ZM עד ZM-C. «להעלות ROP/SS», «להוריד ROP/SS» ו«מעורב»: שורות קובץ העדכון ל-SAP, לפי כיוון השינוי מול ההמלצה — «להעלות»: משהו עולה ושום דבר לא יורד; «להוריד»: משהו יורד ושום דבר לא עולה; «מעורב»: ROP ו-SS בכיוונים הפוכים. «נתונים שבורים»: «אספ.מתוכנ.» ריק או 0 ב-SAP, או רמת שירות חסרה או 0 בפריט מנוהל מלאי עם צריכה — בלי שניהם אין המלצת SS/ROP תקפה. פריט יכול להופיע ביותר מקטגוריה אחת.',
   rows:()=>tpUniq([profRows().filter(profActive),decisionList('fix').filter(r=>!recNA(r)),((QF&&QF.all)||[]).filter(r=>tpLtMissing(r)||tpSrvMissing(r))]),
   /* TP_PARAM_SPLIT (23.11, הערת משתמשים; אושר): «עדכון SS ו-ROP» לשלוש — לפי כיוון השינוי (tpParamDir) */
-  cats:[['prof','שינוי פרופיל MRP','blu',r=>profActive(r)],
+  /* FIX4 §4 (4.12, אושר): כתום — סיכון עתידי («להעלות») ונתון חסר («נתונים שבורים»); השאר ניטרלי, כחול שמור לבחירה */
+  cats:[['prof','שינוי פרופיל MRP','gry',r=>profActive(r)],
    ['pup','להעלות ROP/SS','amb',r=>tpInFix(r)&&!recNA(r)&&tpParamDir(r)==='up'],
-   ['pdown','להוריד ROP/SS','vio',r=>tpInFix(r)&&!recNA(r)&&tpParamDir(r)==='down'],
+   ['pdown','להוריד ROP/SS','gry',r=>tpInFix(r)&&!recNA(r)&&tpParamDir(r)==='down'],
    ['pmix','מעורב','gry',r=>tpInFix(r)&&!recNA(r)&&tpParamDir(r)==='mix'],
-   ['data','נתונים שבורים','red',r=>tpLtMissing(r)||tpSrvMissing(r)]],
+   ['data','נתונים שבורים','amb',r=>tpLtMissing(r)||tpSrvMissing(r)]],
   cols:[
-   {k:'mrp',l:'סוג MRP',v:r=>r.mrp,h:r=>esc(r.mrp||'—')+(profActive(r)?' '+tpP('blu','← '+PROF_NAME[profInfo(r).tgt]):'')},
+   /* FIX4 §4: גם כאן «ב-SAP» ו«מוצע» במקום חץ */
+   {k:'mrp',l:'סוג MRP',v:r=>r.mrp,h:r=>profActive(r)?tpKV('ב-SAP',esc(r.mrp||'—'))+tpKV('מוצע',`<b>${esc(PROF_NAME[profInfo(r).tgt])}</b>`):esc(r.mrp||'—')},
    /* ZMC_TOPICS — הסטטוס והסיבה מ-profStatus, כמו במסך «שינוי סוג MRP» של הכלי המלא */
    {k:'prof',l:'שינוי פרופיל',c:'w',v:r=>{const x=profActive(r)?profStatus(r):null;return x?x.t:null},
     h:r=>{const x=profActive(r)?profStatus(r):null;return x?`<span title="${esc(x.why||'')}">${esc(x.t)}</span>`:'—'},
     x:[['שינוי פרופיל',r=>{const i=profActive(r)?profInfo(r):null;return i?`${PROF_NAME[i.cur]||i.cur} ← ${PROF_NAME[i.tgt]} · ${profStatus(r).t}`:''}]]},
-   {k:'rop',l:'נק׳ הזמנה (SAP ← מוצעת)',n:1,v:r=>tpRec(r).rop,h:r=>tpRecPair(r,'rop'),x:[['נק הזמנה SAP',r=>r.rop],['נק הזמנה מוצעת',r=>tpRecX(r,'rop')]]},
-   {k:'ss',l:'מלאי ביטחון (SAP ← מוצע)',n:1,v:r=>tpRec(r).ss,h:r=>tpRecPair(r,'ss'),x:[['מלאי ביטחון SAP',r=>r.ss],['מלאי ביטחון מוצע',r=>tpRecX(r,'ss')]]},
-   {k:'src',l:'מה קבע את מלאי הביטחון',c:'w',v:r=>{const q=tpRec(r);return q.na?'—':(TP_SRC[q.ssSrc]||'—')}},
+   {k:'rop',l:'נק׳ הזמנה (ROP)',n:1,v:r=>tpRec(r).rop,h:r=>tpRecPair(r,'rop'),x:[['נק הזמנה SAP',r=>r.rop],['נק הזמנה מוצעת',r=>tpRecX(r,'rop')]]},
+   {k:'ss',l:'מלאי ביטחון (SS)',n:1,v:r=>tpRec(r).ss,h:r=>tpRecPair(r,'ss'),x:[['מלאי ביטחון SAP',r=>r.ss],['מלאי ביטחון מוצע',r=>tpRecX(r,'ss')]]},
+   /* FIX4 §4 (4.12, אושר): עמודות משניות — בתפריט «עמודות», מוסתרות כברירת מחדל; ב-CSV ובכרטיס כמו קודם */
+   {k:'src',l:'מה קבע את מלאי הביטחון',c:'w',hide:1,v:r=>{const q=tpRec(r);return q.na?'—':(TP_SRC[q.ssSrc]||'—')}},
    {k:'lt',l:'זמן אספקה מתוכנן ב-SAP',n:1,v:r=>{const x=ltRawOf(r);return x===''?null:x},
-    h:r=>r.ltBad?`<b style="color:var(--critical)">${r.ltRaw===''?'ריק':'0'}</b>`:tpN(ltRawOf(r)),x:[['זמן אספקה מתוכנן ב-SAP (מקור)',r=>ltRawOf(r)]]},
-   {k:'srv',l:'רמת שירות',n:1,v:r=>r.srvMissing?null:r.srv,h:r=>r.srvMissing?'חסרה':tpN(r.srv)+'%'},
-   {k:'rate',l:'קצב לחודש',n:1,v:r=>r.rate,h:r=>tpN(r.rate)},
+    h:r=>r.ltBad?`<b class="lt">${r.ltRaw===''?'ריק':'0'}</b>`:tpN(ltRawOf(r)),x:[['זמן אספקה מתוכנן ב-SAP (מקור)',r=>ltRawOf(r)]]},
+   {k:'srv',l:'רמת שירות',n:1,v:r=>r.srvMissing?null:r.srv,h:r=>r.srvMissing?'<b class="lt">חסרה</b>':tpN(r.srv)+'%'},
+   {k:'rate',l:'קצב לחודש',n:1,hide:1,v:r=>r.rate,h:r=>tpN(r.rate)},
    {k:'val',l:'שווי שינוי הנק׳',n:1,v:r=>tpRecVal(r),
     /* TOPICS_UX #14: 0 = אין שינוי — אותו «—» של «אין» */
     h:r=>{const v=tpRecVal(r);return v==null||v===0?'—':(v>0?'+':'−')+money(Math.abs(v),r.currency)},
     x:[['שווי שינוי',r=>{const v=tpRecVal(r);return v==null?'':Math.round(v)}],['מטבע',r=>r.currency]]},
-   ...tpFobCols(),
+   ...tpFobCols(1),
    tpActCol('fix')]},
  /* ============ TP_ALL — לשונית «כל הפריטים» (הערת משתמשים 23.11, אושר) ============
     כל פריטי הדוח, כולל מה שטופל או נוטרל — כמו «קטלוג פריטים» בכלי המלא, עם העמודות שלו ועמודת «נושא»
@@ -15994,11 +16050,44 @@ const tpTopicsOf=r=>TP_REAL.filter(k=>TP.inSets&&TP.inSets[k]&&TP.inSets[k].has(
 /* הקטגוריה הראשונה שהשורה עונה עליה — לעמודת «סוג» / «מצב» */
 function tpKind(r){const c=TOPICS[TP.tab].cats.find(c=>c[3](r));return c||['','—','gry']}
 const tpDone=r=>!!(r&&r.mark&&r.mark.t==='handled');
-/* «טופלו» — כל הפריטים שסומנו (בשני הכלים), עם ביטול */
+/* ============ TP_TOPIC_DONE — «טופל» לפי נושא (בקשת המעתד 4.12, אושר) ============
+   עד כאן «טופל» היה סימון אחד לפריט (handled של הכלי המלא): הפריט ירד מכל הנושאים ומתור העבודה בכלי
+   המלא. עכשיו ברירת המחדל היא «טופל בנושא הזה» — הפריט יורד רק מהנושא שבו סומן, נשאר בשאר הנושאים,
+   והכלי המלא אינו רואה את הסימון. «טופל בכל הנושאים», במפורש, הוא ה-handled הקיים בלי שינוי, וכל
+   סימון «טופל» שכבר קיים נשאר כזה — בכל הנושאים ובשני הכלים.
+   לסימון בנושא אותם כללים של handled: הערה לא חובה, 7 ימים (MARK_TTL.handled), חזרה מוקדמת אם המצב
+   החמיר (markSnap / markWorse), וביטול ב«טופלו». הוא נשמר במפתח משלו ולא ב-MARKS (שם יש סימון אחד
+   לפריט), באותה תשתית של «ללא שינוי פרופיל»: משותף ללשוניות (statePersist), בגיבוי (STATE_KEYS),
+   ובהדגמה — בזיכרון בלבד. הסיווג, התורים והמונים של הכלי המלא, קובץ SAP והייצוא אינם קוראים אותו.
+   המבנה: {markKey: {cust:{ts,note,snap}, short:{…}}} */
+const TPMK_KEY='planner_tpmarks_v1';
+let TPMK={};try{const v=JSON.parse(localStorage.getItem(TPMK_KEY));if(v&&typeof v==='object'&&!Array.isArray(v))TPMK=v}catch(_){}
+function tpMkLoad(track=true){try{const v=JSON.parse(stateRaw(TPMK_KEY,track));TPMK=(v&&typeof v==='object'&&!Array.isArray(v))?v:{}}catch(_){TPMK={}}}
+const tpMkOf=(r,t)=>{const e=r&&TPMK[markKey(r)];return (e&&e[t])||null};
+/* פעיל — בתוך 7 הימים, ולא החמיר מאז הסימון */
+function tpMkOn(r,t){const m=tpMkOf(r,t);return !!m&&!markExpired({t:'handled',ts:m.ts})&&!markWorse(r,{t:'handled',snap:m.snap})}
+/* סימון בנושא שפג או שהמצב החמיר מאז — {m, w}, כמו handled שחזר (פג קודם ל«החמיר», כמו שם) */
+function tpMkBack(r,t){const m=t&&t!=='all'?tpMkOf(r,t):null;if(!m)return null;const mk={t:'handled',...m};
+ if(markExpired(mk))return {m:mk,w:null};const w=markWorse(r,mk);return w?{m:mk,w}:null}
+function tpMkEdit(k,f){const edit=()=>{const e={...(TPMK[k]||{})};f(e);if(Object.keys(e).length)TPMK[k]=e;else delete TPMK[k]};
+ if(DEMO)edit();
+ else{if(stateChanged(TPMK_KEY))tpMkLoad();edit();
+  statePersist(TPMK_KEY,()=>storeSet(TPMK_KEY,JSON.stringify(TPMK),'«טופל» לפי נושא'),()=>{tpMkLoad();edit()})}}
+/* note=null — ביטול */
+function tpMkSet(r,t,note){tpMkEdit(markKey(r),e=>{if(note==null)delete e[t];else e[t]={ts:Date.now(),note:note||'',snap:markSnap(r)}})}
+/* «טופל בכל הנושאים» גובר: סימוני הנושא של הפריט נמחקים, וביטול שלו מחזיר את הפריט לכל הנושאים */
+function tpMkClear(r){const k=markKey(r);if(TPMK[k])tpMkEdit(k,e=>{for(const t of Object.keys(e))delete e[t]})}
+STATE_SYNC[TPMK_KEY]=()=>{if(DEMO)return;tpMkLoad(false);if(LITE&&QF)tpRender()};
+/* «טופלו» — מה שסומן «טופל» ויצא מהרשימה, עם ביטול לכל שורה. TP_TOPIC_DONE (4.12): «בכל הנושאים»
+   (handled — בשני הכלים) ו«בנושא הזה» בלבד; ב«כל הפריטים» — גם הסימונים של כל אחד מהנושאים */
 /* TP_DONE_NOTE: מהאחרון שסומן לראשון — תאריך ושעה, ההערה, וכמה ימים עד שהפריט חוזר */
-function tpDoneList(){const l=((QF&&QF.all)||[]).filter(tpDone).sort((a,b)=>(b.mark.ts||0)-(a.mark.ts||0));if(!l.length)return '';
- return `<details class="off"><summary>${l.length.toLocaleString('he-IL')} פריטים סומנו «טופל» — הוסרו מהרשימות (בשני הכלים), וחוזרים אחרי ${DAYS(markTTL('handled'))} ימים אם הבעיה לא תוקנה</summary><ul>${l.map(r=>
-  `<li><b>${esc(r.pn)}</b> ${esc(r.desc||'')} · ${esc(tpFmtTs(r.mark.ts))}${r.mark.note?` · <i>${esc(r.mark.note)}</i>`:''} · חוזר בעוד ${Math.max(0,Math.ceil((markTTL('handled')-(Date.now()-r.mark.ts))/864e5))} ימים <button type="button" class="btn" data-tp="undone" data-key="${esc(markKey(r))}">↺ החזר לרשימה</button></li>`).join('')}</ul></details>`}
+function tpDoneList(){const t=TP.tab,A=(QF&&QF.all)||[],ttl=markTTL('handled');
+ const l=A.filter(tpDone).map(r=>({r,m:r.mark,k:''}));
+ if(Object.keys(TPMK).length)for(const r of A)if(TPMK[markKey(r)])for(const k of (t==='all'?TP_REAL:[t]))if(tpMkOn(r,k))l.push({r,m:tpMkOf(r,k),k});
+ if(!l.length)return '';l.sort((a,b)=>(b.m.ts||0)-(a.m.ts||0));
+ const nT=l.filter(x=>x.k).length,nG=l.length-nT,one=t==='all'?'בנושא אחד':'בנושא הזה';
+ return `<details class="off"><summary>טופלו ${l.length.toLocaleString('he-IL')}: ${[nT?`${nT.toLocaleString('he-IL')} ${one}`:'',nG?`${nG.toLocaleString('he-IL')} בכל הנושאים (בשני הכלים)`:''].filter(Boolean).join(' · ')} — הוסרו מהרשימה, וחוזרים אחרי ${DAYS(ttl)} ימים אם הבעיה לא תוקנה</summary><ul>${l.map(({r,m,k})=>
+   `<li><b>${esc(r.pn)}</b> ${esc(r.desc||'')} · <span class="p gry">${k?(t==='all'?'רק ב'+esc(TP_SHORT[k]):'בנושא הזה'):'בכל הנושאים'}</span> · ${esc(tpFmtTs(m.ts))}${m.note?` · <i>${esc(m.note)}</i>`:''} · חוזר בעוד ${Math.max(0,Math.ceil((ttl-(Date.now()-m.ts))/864e5))} ימים <button type="button" class="btn" data-tp="${k?'tpundone':'undone'}" data-key="${esc(markKey(r))}"${k?` data-t="${k}"`:''}>↺ ${k?'החזר לנושא':'החזר לכל הנושאים'}</button></li>`).join('')}</ul></details>`}
 function tpCopy(t){
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>toast('הועתק ✓')).catch(()=>{});
  else{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
@@ -16007,7 +16096,7 @@ function tpCopy(t){
    כיוון ותווים נסתרים מהעתקה מ-SAP, רווחים, מקפים ונקודות; כל השדות; אותה התאמה כמו בחלונית שם */
 function tpRows(t,ignoreCat){const T=TOPICS[t],k=ignoreCat?'':TP.cat[t],Qy=TP.q?parseQ(TP.q):null,
   cat=k?T.cats.find(c=>c[0]===k):null;
- return T.rows().filter(r=>(t==='all'||(!tpDone(r)&&!isNeutral(r)))&&(!TP.pl||r.planner===TP.pl)&&tpFilt(r)
+ return T.rows().filter(r=>(t==='all'||(!tpDone(r)&&!isNeutral(r)&&!tpMkOn(r,t)))&&(!TP.pl||r.planner===TP.pl)&&tpFilt(r)
   &&(!Qy||scoreRow(r,Qy)>0)&&(!cat||cat[3](r))&&tpCF(t,r))}
 /* ============ TP_COLFILT — מיון וסינון בכותרות, כמו בכלי המלא (הערת משתמשים 23.11, אושר) ============
    לחיצה על כותרת ממיינת (כמו קודם); ▾ פותח חלונית: מיון עולה/יורד, חיפוש בעמודה, רשימת ערכים לסימון
@@ -16147,7 +16236,7 @@ function tpdImpact(t,r){const out=[],N=tpN,add=(v,l,s)=>out.push(`<div><b>${v}</
  return out.length?`<div class="imp">${out.join('')}</div>`:'<div class="note">אין חשיפה מכומתת לפריט הזה.</div>'}
 /* SAP מול המלצה. נק׳ הזמנה ומלאי ביטחון — שני הערכים תמיד; השאר — SAP בלבד */
 function tpdParams(r){const N=tpN,q=tpRec(r);
- const naTxt=q.na==='lt'?`<b style="color:var(--critical)">${LT_NA}</b>`:q.na==='sim'?'אין סימולציה לפריט':`אין המלצת מלאי — ${r.isOD?'לפי דרישה':'סטטוס 04/14'}`;
+ const naTxt=q.na==='lt'?`<b style="color:var(--high)">${LT_NA}</b>`:q.na==='sim'?'אין סימולציה לפריט':`אין המלצת מלאי — ${r.isOD?'לפי דרישה':'סטטוס 04/14'}`;
  const rec=(sap,v)=>q.na?`<td class="v note">${naTxt}</td>`
    :`<td class="v rec${sap!==v?' diff':''}"><b>${N(v)}</b>${sap===v?' <span class="note">זהה</span>':''}${q.src==='sim'?' <span class="note">אחרי ZM-C</span>':''}</td>`;
  const row=(l,sap,recTd)=>`<tr><th scope="row">${l}</th><td class="v">${sap}</td>${recTd}</tr>`;
@@ -16155,13 +16244,13 @@ function tpdParams(r){const N=tpN,q=tpRec(r);
  const ssMinNote=(!q.na&&q.src==='engine'&&r.ssMinEff!==r.ssMin)?` <span class="note">${r.ssStatOnly?'(לא קובע — פריט עם צריכה, מלאי ביטחון סטטיסטי)':'(לא חל)'}</span>`:'';
  /* SS_STAT: כשה-SS המוצע נמוך מ-ssMin, הקובץ ל-SAP מציע גם את המינימום — אותו ערך כאן */
  const minRec=(!q.na&&q.src==='engine'&&r.ssMin>0&&sapSsMin(r)<r.ssMin)?`<td class="v rec diff"><b>${N(sapSsMin(r))}</b> <span class="note">בקובץ SAP</span></td>`:null;
- const ltSap=r.ltBad?`<b style="color:var(--critical)">${r.ltRaw===''?'ריק':'0'}</b>`:N(ltRawOf(r))+' ימים';
+ const ltSap=r.ltBad?`<b style="color:var(--high)">${r.ltRaw===''?'ריק':'0'}</b>`:N(ltRawOf(r))+' ימים';
  return `<table><thead><tr><th></th><th>${TPD_SRC.sap}${q.na==='lt'?' <span class="note">ערכים קיימים</span>':''}</th><th>${TPD_SRC.rec}</th></tr></thead><tbody>
   ${row('נקודת הזמנה',N(r.rop),rec(r.rop,q.rop))}
   ${row('מלאי ביטחון',N(r.ss),rec(r.ss,q.ss))}
   ${row('מלאי ביטחון מינימלי',N(r.ssMin)+ssMinNote,minRec||na)}
   ${row('רמת שירות',r.srvMissing?'<span class="note">חסרה</span>':N(r.srv)+'%',q.src==='sim'?`<td class="v note">80% ב-ZM-C</td>`:na)}
-  ${row('זמן אספקה מתוכנן',ltSap,r.ltBad?`<td class="v note"><b style="color:var(--critical)">${LT_MSG}</b></td>`:`<td class="v note">אין המלצה · זמן בפועל אינו בדוח</td>`)}
+  ${row('זמן אספקה מתוכנן',ltSap,r.ltBad?`<td class="v note"><b style="color:var(--high)">${LT_MSG}</b></td>`:`<td class="v note">אין המלצה · זמן בפועל אינו בדוח</td>`)}
   ${row('סוג MRP',esc(r.mrp||'—'),pdUpgrade(r)?`<td class="v rec diff"><b>ZM-C</b></td>`:na)}</tbody></table>
   ${(!q.na&&q.src==='sim'&&q.ss<r.ss)?`<p class="note">מלאי הביטחון אחרי ZM-C (${N(q.ss)}) נמוך מהערך היום ב-SAP (${N(r.ss)}): ב-ZM-C הוא נקבע מחדש מהצריכה, והרצפה היא «מלאי ביטחון מינימלי» (${N(r.ssMin)}) — לא הערך הנוכחי.</p>`:''}
   <table style="margin-top:8px"><thead><tr><th>חישוב המנוע ${TPD_SRC.calc}</th><th></th></tr></thead><tbody>
@@ -16256,10 +16345,11 @@ function tpdIssues(r){const out=[];
   <p><b>${esc(x.t)}</b> · ${esc(x.why||'')}</p>${profOffLifted(r)?`<p class="tplift">${esc(profOffLiftTxt(r))}</p>`:''}<p>${profOffBtn(r,'btn')}</p></div></section>`)}
  else if(profOff(r))out.push(`<section class="q3"><div class="qa"><h3>שינוי פרופיל — מנוטרל</h3>
   <p>ההמלצה לשינוי פרופיל MRP בוטלה ידנית ב-${esc(new Date(profOffMark(r).ts).toLocaleDateString('he-IL'))}, בשני הכלים — ${isPD(r.mrp)?'עד ביטול ידני, או עד מכירה חדשה':'עד ביטול ידני'}.</p>${profOffMark(r).note?`<p class="tpnotel">📝 <b>${esc(profOffMark(r).note)}</b></p>`:''}<p>${profOffBtn(r,'btn')}</p></div></section>`);
- if(tpSrvMissing(r))out.push(`<section class="q3 red"><div class="qa"><h3>רמת שירות חסרה</h3><div class="big">רמת שירות חסרה או 0 ב-SAP</div>
+ /* FIX4 §4: נתון חסר — כתום, לא אדום (אדום רק ללקוח שממתין בלי כיסוי) */
+ if(tpSrvMissing(r))out.push(`<section class="q3 amb"><div class="qa"><h3>רמת שירות חסרה</h3><div class="big">רמת שירות חסרה או 0 ב-SAP</div>
   <p>בלי רמת שירות מאושרת אין מקדם z, ולכן אין מלאי ביטחון סטטיסטי — המלצת SS/ROP אינה ניתנת לאישור. לא נעשה שימוש בברירת מחדל שקטה.</p>
   <p class="note">להזין רמת שירות מאושרת ב-SAP. בהעלאת הדוח הבא החישוב יחזור.</p></div></section>`);
- if(tpLtMissing(r))out.push(`<section class="q3 red"><div class="qa"><h3>אזהרת זמן אספקה</h3><div class="big">${esc(LT_MSG)}</div>
+ if(tpLtMissing(r))out.push(`<section class="q3 amb"><div class="qa"><h3>אזהרת זמן אספקה</h3><div class="big">${esc(LT_MSG)}</div>
   <p>«אספ.מתוכנ.» ב-SAP: <b>${r.ltRaw===''?'ריק':'0'}</b>${r.ltD>0?` (זמן עיבוד הקבלה ${tpN(r.ltD)} ימים אינו זמן אספקה)`:''}. מלאי ביטחון ונקודת הזמנה: ${LT_NA}.</p>
   <p>${esc(ltValuesMsg(r))} ב-SAP (קיים): נקודת הזמנה ${tpN(r.rop)} · מלאי ביטחון ${tpN(r.ss)}.</p>
   <p class="note">אחרי עדכון ב-SAP — בהעלאת הדוח הבא האזהרה יורדת והחישוב חוזר.</p></div></section>`);
@@ -16274,9 +16364,12 @@ function tpdPos(){const L=TP.list||[],i=L.indexOf(TP.open);
 /* TP_DONE_NOTE (בקשת המעתד 23.11) — הערה לא חובה ב«טופל» (נשמרת על הסימון, setMark), וכשהפריט חוזר
    לרשימה אחרי שהסימון פג (markStale) — ההערה והתאריך בכרטיס ובבועית בשורה */
 const tpFmtTs=ts=>{const d=new Date(ts);return `${d.toLocaleDateString('he-IL')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-const tpPrev=r=>{const m=r&&(r.markWorse||r.markStale);return m&&m.t==='handled'?m:null};
+/* TP_TOPIC_DONE: ובנושא — גם «טופל בנושא הזה» שפג או שהחמיר (tpMkBack) */
+const tpPrev=r=>{const m=r&&(r.markWorse||r.markStale);if(m&&m.t==='handled')return m;const b=r?tpMkBack(r,TP.tab):null;return b?b.m:null};
 /* HANDLED_WORSE: פריט שחזר מוקדם — «החמיר מאז הסימון» ומה החמיר */
-const tpWorseTxt=r=>{const w=r&&r.markWorse?markWorse(r,r.markWorse):null;return w?`החמיר מאז הסימון: ${w.join('; ')}`:''};
+const tpWorseTxt=r=>{let w=r&&r.markWorse?markWorse(r,r.markWorse):null;
+ if(!w&&r&&!r.markStale){const b=tpMkBack(r,TP.tab);w=b&&b.w}
+ return w?`החמיר מאז הסימון: ${w.join('; ')}`:''};
 function tpPrevNote(r){const nm=r&&isNeutral(r)?(r.mark||MARKS[markKey(r)]):null;
  if(nm)return `<div class="tpprev neu" role="note"><span class="nt${nm.note?'':' none'}">📝 ${nm.note?esc(nm.note):'(בלי הערה)'}</span><span class="mt">נוטרל («${esc(MARK_LABEL[nm.t]||nm.t)}») ב-${esc(tpFmtTs(nm.ts))} — מחוץ לכל הנושאים ולקובץ SAP, עד ביטול.</span></div>`;
  const m=tpPrev(r);if(!m)return '';const w=tpWorseTxt(r);
@@ -16284,17 +16377,30 @@ function tpPrevNote(r){const nm=r&&isNeutral(r)?(r.mark||MARKS[markKey(r)]):null
   `<span class="mt">סומן «טופל» ב-${esc(tpFmtTs(m.ts))} — ${w?`<b>${esc(w)}</b> — וחזר לרשימה לפני הזמן.`:'וחזר לרשימה.'}</span></div>`}
 const tpPrevIcon=r=>{const m=tpPrev(r);if(!m)return '';const w=tpWorseTxt(r);
  return `<span class="tpnote${w?' worse':''}" title="${esc(`סומן «טופל» ב-${tpFmtTs(m.ts)}${m.note?': '+m.note:''}${w?' — '+w:''}`)}" aria-label="${w?'החמיר מאז הסימון':'הערה קודמת'}">${w?'⚠':'📝'}</span>`};
+/* TP_TOPIC_DONE (4.12): ההערה, ואז ההיקף — «✓ טופל בנושא הזה» (ברירת המחדל: Enter, D) או «✓ טופל בכל
+   הנושאים». כל כפתור אומר מה יקרה לפריט הזה. ב«כל הפריטים» אין «נושא הזה» — רק «בכל הנושאים». */
 function tpDoneAsk(btn,r){const pop=document.getElementById('colpop');if(!pop)return;
+ const one=TP_REAL.includes(TP.tab),oth=one?tpOthers(r):[],sh=L=>L.map(k=>`«${esc(TP_SHORT[k])}»`).join(', ');
+ const bAll=`<b>✓ טופל בכל הנושאים</b><span>${oth.length?`ירד גם מ${sh(oth)} ומהכלי המלא`:'ירד גם מתור העבודה בכלי המלא'}</span>`;
  pop.innerHTML=`<label class="mini" for="tpdnN">הערה (לא חובה)</label><input class="cs" id="tpdnN" maxlength="200" placeholder="למשל: אין אפשרות לזרז, אין מקום להזמנת VOR">
-  <div class="act"><button type="button" id="tpdnX">ביטול</button><button type="button" class="ok" id="tpdnOk">✓ סמן טופל</button></div>`;
+  <div class="act tpdn">${one?`<button type="button" class="ok" id="tpdnOk"><b>✓ טופל בנושא הזה</b><span>${oth.length?`נשאר ב${sh(oth)}`:'יורד רק מהרשימה הזו'}</span></button>
+   <button type="button" class="alt" id="tpdnAll">${bAll}</button>`:`<button type="button" class="ok" id="tpdnOk">${bAll}</button>`}</div>
+  <div class="act"><button type="button" id="tpdnX">ביטול</button><span class="mini">חוזר אחרי ${DAYS(markTTL('handled'))} ימים אם לא תוקן</span></div>`;
  const rc=btn.getBoundingClientRect();pop.style.top=(rc.bottom+4)+'px';let left=rc.right-240;if(left<8)left=8;pop.style.left=left+'px';
  pop.classList.add('open');pop.onclick=e=>e.stopPropagation();
- const inp=document.getElementById('tpdnN'),go=()=>{const n=inp.value.trim();closeColPop();tpDoneNext(r,n)};
- document.getElementById('tpdnOk').onclick=go;document.getElementById('tpdnX').onclick=()=>closeColPop();
- inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}else if(e.key==='Escape'){e.preventDefault();closeColPop()}};inp.focus()}
-function tpDoneNext(r,note){const L0=TP.list||[],i0=L0.indexOf(r),wasOpen=TP.open===r;
+ const inp=document.getElementById('tpdnN'),go=sc=>{const n=inp.value.trim();closeColPop();tpDoneNext(r,n,sc)};
+ document.getElementById('tpdnOk').onclick=()=>go(one?'topic':'all');
+ if(one)document.getElementById('tpdnAll').onclick=()=>go('all');
+ document.getElementById('tpdnX').onclick=()=>closeColPop();
+ inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go(one?'topic':'all')}else if(e.key==='Escape'){e.preventDefault();closeColPop()}};inp.focus()}
+/* sc: 'topic' (ברירת המחדל — גם מקש D) או 'all'. ב«כל הפריטים» — תמיד 'all' */
+function tpDoneNext(r,note,sc){const L0=TP.list||[],i0=L0.indexOf(r),wasOpen=TP.open===r;
+ if(sc!=='all'&&!TP_REAL.includes(TP.tab))sc='all';else if(sc!=='all')sc='topic';
  if(wasOpen)tpdClose();
- const oth=tpOthers(r);setMark(r,'handled',note||'');toast(tpDoneMsg(r,oth));
+ const oth=tpOthers(r);
+ if(sc==='topic'){tpMkSet(r,TP.tab,note||'');tpRender()}
+ else{tpMkClear(r);setMark(r,'handled',note||'')}
+ toast(tpDoneMsg(r,oth,sc));
  const L=TP.list||[],still=L.includes(r),j=still?i0+1:Math.max(i0,0),nx=L[Math.min(j,L.length-1)];
  if(!nx||nx===r)return;
  if(wasOpen)tpdShow(nx);
@@ -16305,7 +16411,7 @@ function tpdShow(r,keepFocus){const el=document.getElementById('tpd');if(!el)ret
  el.innerHTML=`<div class="dh"><div class="dnav"><span class="pos" aria-live="polite">${p.txt}</span>
    <button type="button" data-tpd="prev" ${p.i<=0?'disabled':''} title="הקודם (↑)">▲ הקודם</button>
    <button type="button" data-tpd="next" ${p.i>=0&&p.i>=p.n-1?'disabled':''} title="הבא (↓)">▼ הבא</button>
-   <button type="button" class="tpdone" data-tpd="done" title="סמן «טופל» ועבור לפריט הבא (D)">✓ טופל</button>
+   <button type="button" class="tpdone" data-tpd="done" title="סמן «טופל» — בנושא הזה או בכל הנושאים — ועבור לפריט הבא · D: טופל בנושא הזה">✓ טופל</button>
    <button type="button" data-tpd="close" aria-label="סגירה (Esc)" title="סגירה (Esc)">✕</button></div>
   <div class="dpn"><bdi id="tpdT" tabindex="-1">${esc(r.pn)}</bdi><button type="button" data-tpd="copy">העתק</button></div>
   <h2>${esc(r.desc)}${(r.desc2&&r.desc2!==r.desc)?` · <bdi>${esc(r.desc2)}</bdi>`:''}</h2>
@@ -16372,12 +16478,16 @@ function tpArrivals(){const D=tpArrData();
    כלל» ו«כיסוי חלקי»), אותה רשימה ואותו סדר כמו נושא 1 (בלי «טופל», לפי המתכנן
    שנבחר). מונה, שווי ההזמנות לפי מטבע, וחמשת הדחופים — לחיצה פותחת את הכרטיס.
    חוסרים בלי ETA בכוונה לא כאן: ETA יכול להיפתח בעוד יום-יומיים. */
-function tpBurnRows(){const L=TOPICS.cust.rows().filter(r=>!tpDone(r)&&!isNeutral(r)&&(!TP.pl||r.planner===TP.pl));
+function tpBurnRows(){const L=TOPICS.cust.rows().filter(r=>!tpDone(r)&&!isNeutral(r)&&!tpMkOn(r,'cust')&&(!TP.pl||r.planner===TP.pl));   /* TP_TOPIC_DONE: גם «טופל» בנושא 1 */
  return L.map((r,i)=>[r,i]).sort((a,b)=>TP_URG.cust.f(a[0],b[0])||a[1]-b[1]).map(x=>x[0])}
-function tpBurn(){const L=tpBurnRows();
- if(!L.length)return '<div class="burn ok" role="status"><b>אין הזמנות לקוח ללא כיסוי</b></div>';
+function tpBurn(sm){const L=tpBurnRows();
+ if(!L.length)return `<div class="burn ok${sm?' sm':''}" role="status"><b>אין הזמנות לקוח ללא כיסוי</b></div>`;
  const none=L.filter(r=>r.burn).length,val={};for(const r of L)if(!r.priceMissing)val[r.currency||'']=(val[r.currency||'']||0)+custVal(r);
  const vtxt=Object.entries(val).sort((a,b)=>b[1]-a[1]).map(([c,v])=>money(v,c)).join(' · ');
+ /* FIX4 §4: בחריגת צריכה ובטיוב נתונים — פס קומפקטי: המונה, «בלי רכש» והמעבר לכל ההזמנות. השווי ושלושת
+    הדחופים ב-title, ובמלואם בסקירה ובנושא 1 — אותה רשימה, אותו סדר */
+ if(sm){const more=`${vtxt?vtxt+' · ':''}הדחופים: ${L.slice(0,3).map(r=>`${r.pn} (${tpN(r.miss||tpdGap(r)||r.cust)} חסר)`).join(', ')}`;   /* גם לקורא מסך (vh) */
+  return `<div class="burn sm" role="region" aria-label="בוער עכשיו" title="${esc(tpN(L.length)+' הזמנות ללא כיסוי · '+more)}"><b class="t">בוער עכשיו:</b><span><b>${tpN(L.length)}</b> הזמנות ללא כיסוי${none?` · <b>${tpN(none)}</b> בלי רכש`:''}<span class="vh"> · ${esc(more)}</span></span><button type="button" class="btn bx" data-tp="burnall">לכל ההזמנות ←</button></div>`}
  /* שורה אחת: שלושת הדחופים; גבול אדום = בלי רכש כלל */
  const top=L.slice(0,3).map(r=>`<button type="button" class="bi${r.burn?' nopo':''}" data-tp="burnpn" data-key="${esc(markKey(r))}" title="${esc(r.desc||'')}${r.burn?' · אין רכש פתוח':''}">${esc(r.pn)} · <b>${tpN(r.miss||tpdGap(r)||r.cust)}</b> חסר</button>`).join('');
  return `<div class="burn" role="region" aria-label="בוער עכשיו"><b class="t">בוער עכשיו:</b>
@@ -16413,7 +16523,7 @@ function tpSugShow(inp){const Qy=TP.q?parseQ(TP.q):null;if(!Qy||!inp){tpSugClose
  const tn=r=>{const ts=tpTopicsOf(r);return ts.length?ts.map(k=>TOPICS[k].t).join(' · '):'לא בנושא'};
  p.innerHTML=R.n?`<div class="sgh" style="padding:6px 12px;font-size:12px">${R.n.toLocaleString('he-IL')} פריטים מתאימים בדוח${R.n>R.rows.length?` · ${R.rows.length} הראשונים`:''}</div>`+
   R.rows.map((r,i)=>`<div class="sgi s${r.sev||0}" role="option" data-i="${i}"><div class="r1"><span class="p">${hlMark(r.pn,Qy)}</span><span class="m">${tpN(r.free)} פנוי</span></div>`+
-   `<div class="d">${hlMark(r.desc||'',Qy)}</div><div class="c"><i>${esc(tn(r))}</i>${tpDone(r)?'<i>✓ טופל</i>':''}${isNeutral(r)?'<i>מנוטרל</i>':''}</div></div>`).join('')+
+   `<div class="d">${hlMark(r.desc||'',Qy)}</div><div class="c"><i>${esc(tn(r))}</i>${tpDone(r)?'<i>✓ טופל</i>':TP_REAL.filter(k=>tpMkOn(r,k)).map(k=>`<i>✓ טופל ב${esc(TP_SHORT[k])}</i>`).join('')}${isNeutral(r)?'<i>מנוטרל</i>':''}</div></div>`).join('')+
   `<div class="sgf">Enter — פתיחה · ↑↓ — מעבר · Esc — סגירה</div>`
   :`<div class="sgn">אין פריט מתאים בדוח</div>`;
  const rc=inp.getBoundingClientRect();p.style.top=(rc.bottom+4)+'px';
@@ -16467,10 +16577,11 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
  const cols=tpColsState(t).filter(x=>x.on).map(x=>x.c).filter(c=>(ETA||!c.eta)&&!(c.k==='planner'&&plOne)&&!(c.kind&&TP.cat[t]));
  const rowsBy={};for(const k of Object.keys(TOPICS))rowsBy[k]=tpRows(k,true);
  TP.inSets=Object.fromEntries(TP_REAL.map(k=>[k,new Set(rowsBy[k])]));
- /* TOPICS_UX #11: בלשונית — גם החלק הדחוף, באדום */
+ /* TOPICS_UX #11: בלשונית — גם החלק הדחוף. FIX4 §4: בצבע תת-הקטגוריה — אדום רק ללקוח שממתין בלי רכש,
+    כתום ל«ב-0» ול«שבורים» (סיכון עתידי / נתון חסר). לא אדום בגלל גודל המונה */
  const URG_TAB={cust:['none','בלי רכש'],short:['zero','ב-0'],fix:['data','שבורים']};
  const nav=Object.keys(TOPICS).map((k,i)=>{const u=URG_TAB[k],c=u&&TOPICS[k].cats.find(x=>x[0]===u[0]),un=c?rowsBy[k].filter(c[3]).length:0;
-  return `<button type="button" class="${k===t&&TP.view!=='arr'&&TP.view!=='home'?'on':''}" data-tp-tab="${k}">${i+1}. ${esc(TOPICS[k].t)}<span class="n">${rowsBy[k].length.toLocaleString('he-IL')}</span>${un?`<span class="u">${un.toLocaleString('he-IL')} ${u[1]}</span>`:''}</button>`}).join('');
+  return `<button type="button" class="${k===t&&TP.view!=='arr'&&TP.view!=='home'?'on':''}" data-tp-tab="${k}">${i+1}. ${esc(TOPICS[k].t)}<span class="n">${rowsBy[k].length.toLocaleString('he-IL')}</span>${un?`<span class="u ${c[2]}">${un.toLocaleString('he-IL')} ${u[1]}</span>`:''}</button>`}).join('');
  const navH=`<button type="button" class="home ${TP.view==='home'?'on':''}" data-tp="home" aria-pressed="${TP.view==='home'}">סקירה</button>`+nav;
  /* TP_HOME (29.11): «סקירה» — לכל נושא: כמה פריטים, ותתי-הקטגוריות עם המספר שלהן. אותם מספרים בדיוק
     כמו בלשונית ובאריחים (אותן פונקציות). לחיצה על נושא או על תת-קטגוריה נכנסת אליו. אין סכום כספי — כמו בשאר התצוגה */
@@ -16480,13 +16591,14 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
     return `<button type="button" class="hc ${na?'gry':cc}${u&&u[0]===ck&&n?' urg':''}" data-tp-go="${k}" data-tp-gocat="${ck}" ${n?'':'disabled'}${na?` title="${esc(TP_NA_ETA)}"`:''}><span>${esc(cl)}</span>${na?`<b class="na" aria-hidden="true">—</b><span class="vh">${esc(TP_NA_ETA)}</span>`:`<b>${n.toLocaleString('he-IL')}</b>`}</button>`}).join('');
    return `<tr><th scope="row"><button type="button" class="ht" data-tp-go="${k}"><span class="hn">${i+1}. ${esc(T2.t)}</span><span class="hs">${esc(T2.short||'')}</span></button></th>
     <td class="hcnt"><button type="button" data-tp-go="${k}" aria-label="${esc(T2.t)}: ${L.length} פריטים">${L.length.toLocaleString('he-IL')}</button></td><td class="hcats">${cats}</td></tr>`}).join('');
-  const nAll=rowsBy.all?rowsBy.all.length:0,nDone=((QF&&QF.all)||[]).filter(tpDone).length,nNeu=tpNeuRows().length;
+  const nAll=rowsBy.all?rowsBy.all.length:0,nDone=((QF&&QF.all)||[]).filter(tpDone).length,nNeu=tpNeuRows().length,
+    nTp=Object.keys(TPMK).length?((QF&&QF.all)||[]).filter(r=>!tpDone(r)&&TP_REAL.some(k=>tpMkOn(r,k))).length:0;   /* TP_TOPIC_DONE */
   el.innerHTML=head+`<div class="tpstick">${tpBurn()}<nav aria-label="נושאים">${navH}</nav></div><main class="tphome">
    <div class="bar">${tpQBox()}<span class="mini">${esc((document.getElementById('updated')||{}).textContent||'')}${ETA?' · דוח ETA נטען':' · <label class="lnk" for="fe">אין דוח ETA — העלאה</label>'}</span></div>
    <table class="tpboard"><caption>מה מחכה בכל נושא — המספר הוא אורך הרשימה בלשונית</caption>
     <thead><tr><th scope="col">נושא</th><th scope="col" class="n">פריטים</th><th scope="col">לפי תת-קטגוריה</th></tr></thead><tbody>${rowsH}</tbody></table>
    <p class="hfoot"><button type="button" class="lnk" data-tp-go="all">כל הפריטים בדוח: ${nAll.toLocaleString('he-IL')}</button>
-    <span class="mini">· ${nDone.toLocaleString('he-IL')} סומנו «טופל» · ${nNeu.toLocaleString('he-IL')} מנוטרלים</span></p>
+    <span class="mini">· ${nDone.toLocaleString('he-IL')} סומנו «טופל» בכל הנושאים${nTp?` · ${nTp.toLocaleString('he-IL')} סומנו «טופל» בנושא מסוים בלבד`:''} · ${nNeu.toLocaleString('he-IL')} מנוטרלים</span></p>
    ${TP.neuOpen?tpNeuPanel():''}</main>`;return}
  /* ARRIVALS: לוח ההגעות במקום הטבלה — עם אותו מתכנן ואותו חיפוש */
  if(TP.view==='arr'){if(TP.open)tpdClose();
@@ -16508,10 +16620,10 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
  if(TP.open&&!(QF.all||[]).includes(TP.open))tpdClose();
  const body=shown.map((r,i)=>
   `<tr class="r${TP.open===r?' on':''}" tabindex="0" data-tp-row="${i}">${cols.map(c=>`<td class="${c.n?'n':''} ${c.c||''}">${c.h?c.h(r):(c.n?tpN(c.v(r)):esc(c.v(r)==null?'—':c.v(r)))}</td>`).join('')}</tr>`).join('');
- el.innerHTML=head+`<div class="tpstick">${tpBurn()}<nav aria-label="נושאים">${navH}</nav></div><main>
+ el.innerHTML=head+`<div class="tpstick">${tpBurn(t==='trend'||t==='fix')}<nav aria-label="נושאים">${navH}</nav></div><main>
   <div class="tprow1"><details class="lead"><summary title="הסבר מלא">${esc(T.short||'')}<span class="i" aria-hidden="true">ⓘ</span></summary><p>${esc(T.lead)}</p></details>
   ${ETA?'':`<div class="etab" role="status" title="אספקות מתוכננות לא מקוזזות, ועמודות ה-ETA מוסתרות"><b>אין דוח ETA</b><label class="btn" for="fe">העלאה</label></div>`}
-  <details class="keys"><summary>קיצורי מקלדת</summary><p class="mini hint">לחיצה על שורה (או Enter) פותחת את כרטיס הפריט בצד · ↑↓ מעבר בין פריטים · C העתקת מק״ט · D «טופל» ומעבר לבא · Esc סגירה. מיון — לחיצה על כותרת העמודה.</p></details></div>
+  <details class="keys"><summary>קיצורי מקלדת</summary><p class="mini hint">לחיצה על שורה (או Enter) פותחת את כרטיס הפריט בצד · ↑↓ מעבר בין פריטים · C העתקת מק״ט · D «טופל בנושא הזה» ומעבר לבא · Esc סגירה. מיון — לחיצה על כותרת העמודה.</p></details></div>
   <div class="bar">${tpQBox()}
    <div class="tiles" role="group" aria-label="תת-קטגוריה">${tiles}</div>
    <button class="btn ftog ${fOn.length?'on':''}" type="button" data-tp="ftog" aria-expanded="${fOpen}">סינון${fOn.length?` (${fOn.length})`:''} ${fOpen?'▴':'▾'}</button>${fchips}${cfChips}
@@ -16578,9 +16690,10 @@ if(LITE){
   else if(a.tp==='done'||a.tp==='undone'){const r=ALL.find(x=>markKey(x)===a.key);if(!r)return;
    /* TP_DONE_NOTE: «טופל» שואל הערה (לא חובה), ואז מסמן ועובר לבא */
    if(a.tp==='done'){e.stopPropagation();tpDoneAsk(b,r);return}
-   const oth=a.tp==='done'?tpOthers(r):[];
-   setMark(r,a.tp==='done'?'handled':'','');
-   toast(a.tp==='done'?tpDoneMsg(r,oth):`${r.pn} הוחזר לרשימה`)}
+   setMark(r,'','');toast(`${r.pn}: «טופל בכל הנושאים» בוטל — הפריט חזר לרשימות`)}
+  /* TP_TOPIC_DONE: ביטול «טופל» בנושא אחד — רק שם */
+  else if(a.tp==='tpundone'){const r=ALL.find(x=>markKey(x)===a.key);if(!r||!TOPICS[a.t])return;
+   tpMkSet(r,a.t,null);tpRender();toast(`${r.pn}: «טופל» ב«${TOPICS[a.t].t}» בוטל${tpDone(r)?' — הפריט עדיין מסומן «טופל בכל הנושאים»':' — הפריט חזר לנושא'}`)}
   else if(a.tp==='resetall'){TP.q='';TP.pl='';TP.f={};TP.cat={};TP.cf={};TP.lim=200;if(typeof tpSugClose==='function')tpSugClose();tpRender()}
   else if(a.tp==='qclear'){TP.q='';TP.lim=200;if(typeof tpSugClose==='function')tpSugClose();tpRender();const i=document.querySelector('#lite [data-tp="q"]');if(i)i.focus()}
   else if(a.tp==='profon'){const r=ALL.find(x=>markKey(x)===a.pn);if(r){setProfOff(r,false);toast('המלצת הפרופיל הוחזרה')}}

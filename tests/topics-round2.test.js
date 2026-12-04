@@ -143,12 +143,28 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
   await P.click('#lite tr.r [data-tp="copy"]');await P.waitForTimeout(250);
   const cp=await P.evaluate(async()=>({drawer:!document.getElementById('tpd').hidden,clip:await navigator.clipboard.readText().catch(()=>null)}));
   ok('העתקה: המק״ט בלוח, והכרטיס לא נפתח',!cp.drawer&&(cp.clip===null||cp.clip===row.pn),JSON.stringify(cp));
-  /* TP_DONE_NOTE (23.11, אושר): «טופל» פותח שדה הערה לא חובה — Enter מסמן */
+  /* TP_DONE_NOTE (23.11, אושר): «טופל» פותח שדה הערה לא חובה — Enter מסמן.
+     FIX4 §1 (4.12, אושר): Enter = ברירת המחדל = «טופל בנושא הזה» — הפריט יורד מהנושא הזה בלבד, נשאר בשאר הנושאים
+     שלו, והכלי המלא אינו רואה אותו. «טופל בכל הנושאים» (#tpdnAll) — הסימון handled של הכלי המלא, כמו קודם */
+  const in0=await P.evaluate(k=>{const r=ALL.find(x=>markKey(x)===k);return TP_REAL.filter(t=>tpRows(t,true).includes(r))},row.key);
   await P.click('#lite tr.r [data-tp="done"]');await P.press('#tpdnN','Enter');await P.waitForTimeout(400);
+  const d1=await P.evaluate(k=>{const r=ALL.find(x=>markKey(x)===k);
+   return {mark:MARKS[k]&&MARKS[k].t||null,topic:tpMkOn(r,'cust'),n1:tpRows('cust',true).length,in1:TP_REAL.filter(t=>tpRows(t,true).includes(r)),
+    list:!!document.querySelector('#lite details.off [data-tp="tpundone"]')}},row.key);
+  ok('«טופל» (ברירת המחדל): בנושא הזה בלבד — הפריט ירד מ«הזמנות לקוח», נשאר בשאר הנושאים שלו, ומופיע ב«טופלו»',
+   !d1.mark&&d1.topic&&d1.n1===row.n0-1&&in0.includes('cust')&&JSON.stringify(d1.in1)===JSON.stringify(in0.filter(t=>t!=='cust'))&&d1.list,JSON.stringify({d1,in0}));
+  const F1=await open('?nobrief=1');
+  const fd1=await F1.evaluate(pn=>{const r=ALL.find(x=>x.pn===pn);return {t:r.mark&&r.mark.t||null,cat:r.cat}},row.pn);
+  ok('הכלי המלא אינו רואה «טופל בנושא הזה» — הפריט שם כמו קודם',!fd1.t,JSON.stringify(fd1));
+  await F1.close();
+  await P.click('#lite details.off summary');await P.click('#lite [data-tp="tpundone"]');await P.waitForTimeout(400);
+  const u1=await P.evaluate(k=>({tp:TPMK[k]||null,n:tpRows('cust',true).length}),row.key);
+  ok('«החזר לנושא» מבטל את הסימון בנושא והפריט חוזר',!u1.tp&&u1.n===row.n0,JSON.stringify(u1));
+  await P.click(`#lite [data-tp="done"][data-key="${row.key}"]`);await P.click('#tpdnAll');await P.waitForTimeout(400);
   const d=await P.evaluate(k=>{const r=ALL.find(x=>markKey(x)===k);
-   return {mark:MARKS[k]&&MARKS[k].t,n1:tpRows('cust',true).length,inAny:Object.keys(TOPICS).filter(k=>k!=='all').some(t=>tpRows(t,true).includes(r)),
+   return {mark:MARKS[k]&&MARKS[k].t,tp:TPMK[k]||null,n1:tpRows('cust',true).length,inAny:Object.keys(TOPICS).filter(k=>k!=='all').some(t=>tpRows(t,true).includes(r)),
     list:!!document.querySelector('#lite details.off [data-tp="undone"]')}},row.key);
-  ok('«טופל»: סימון handled (של הכלי המלא), הפריט ירד מכל הנושאים, ומופיע ברשימת «טופלו»',d.mark==='handled'&&d.n1===row.n0-1&&!d.inAny&&d.list,JSON.stringify(d));
+  ok('«טופל בכל הנושאים»: סימון handled (של הכלי המלא), הפריט ירד מכל הנושאים, ומופיע ברשימת «טופלו»',d.mark==='handled'&&!d.tp&&d.n1===row.n0-1&&!d.inAny&&d.list,JSON.stringify(d));
   const F2=await open('?nobrief=1');
   const fd=await F2.evaluate(pn=>{const r=ALL.find(x=>x.pn===pn);return {t:r.mark&&r.mark.t,cat:r.cat}},row.pn);
   ok('הכלי המלא רואה את אותו סימון «טופל»',fd.t==='handled',JSON.stringify(fd));
