@@ -1471,3 +1471,40 @@ BZ is the single financial source of truth.
       «Inventory Planner». The reversed checkbox persists. No check was
       removed.
   - **Unchanged:** every calculation, classification, count, list and export.
+- **2026-12-03 · «למה דחוף» and «מה לעשות» side by side in the row (WHY1).**
+  Step 1 of the «לטיפול היום» proposal. Two answers from the planner: «להוריד
+  את «סיווג» (מומלץ)» and «כן, להזיז (מומלץ)».
+  - **The «חריגים לטיפול» list** now reads מק״ט · דגם · תיאור · **למה דחוף** ·
+    **הפעולה הבאה**, then the numbers (מלאי · דרישת לקוח · בדרך · חוסר חזוי ·
+    שווי · ותק).
+  - **«למה דחוף»** is the first line of `r.why`. It is what the engine already
+    wrote for the item, and the same line that heads the card. For example:
+    «הזמנת לקוח 5 מול מלאי 0 — אין הזמנת רכש». No new calculation.
+    - It is on screen only (`noX`). It is not in the Excel file, following the
+      1.11 decision of no new columns in Excel.
+    - It is up to 300px wide at 1366. «הפעולה הבאה» gives up 50px here only
+      (min-width 180 → 130). The table does not overflow at 1366 / 1440 /
+      1920, with or without the card open.
+    - With the card open, the column hides, as «סיווג» did before, because
+      the same sentence heads the card.
+  - **«סיווג»** left the default columns of this list. The group header already
+    says it, and the column was empty to the eye in most rows. It is still in
+    the column picker, in the card, and in the «נתונים עיקריים» and «פירוט
+    מלא» sheets.
+  - **«חוסר חזוי»** in this list is grey and regular weight instead of bold red,
+    so that it does not compete with the recommendation. Other screens are
+    unchanged.
+  - **Approved Excel change, this screen only:** in the «חריגים לטיפול» export,
+    the «התצוגה» sheet changes in two ways:
+    - The «סיווג» column is gone.
+    - «הפעולה הבאה» moved from after «שווי» to right after «תיאור».
+    - Rows, row order and every value are unchanged. The «סיכום», «נתונים
+      עיקריים» and «פירוט מלא» sheets, the SAP files, and every other screen's
+      export are unchanged.
+    - `business-golden.json` changed in one hash only: home → excel → התצוגה.
+  - **Tests:**
+    - New: why1.test.js (14 checks).
+    - open7.test.js now adds «סיווג» back to this list through the column
+      picker, as a user would, before checking how it behaves in a grouped
+      list. It resets the picker at the end. No check was removed.
+  - **Unchanged:** every calculation, classification, count, list and SAP file.

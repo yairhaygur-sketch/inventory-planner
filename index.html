@@ -308,6 +308,12 @@ button.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #subChip b,#subChip .subx{flex:0 0 auto}
 #w_queue .phd>span:first-child>.title{white-space:nowrap}
 .phd h1.title{display:inline;margin:0;line-height:inherit}
+/* WHY1: «למה דחוף» — משפט המנוע בשורה אחת, המלא ב-title; צבע הטקסט רגיל (הצבע בכותרת הקבוצה) */
+/* ב-1366 אין יותר מקום: 300px ל«למה» על חשבון 50px מ«הפעולה הבאה» (min 180 → 130 כאן בלבד), כך שהטבלה לא גולשת */
+#tbl[data-track=agenda] td.act1{min-width:130px}
+#tbl td.why1{max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+/* «חוסר חזוי» בתור החריגים: נתון רקע ליד ההמלצה, לא מספר אדום שמתחרה בה */
+#tbl[data-track=agenda] td[data-ck="miss"] .stake.qty{color:var(--ink-2);font-weight:400}
 /* TODAY1: ארבעה טאבים דקים מעל הרשימה — טוקני הכלי, צבע התחום בקו התחתון בלבד */
 .qtabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--surface)}
 .qtab{display:inline-flex;align-items:baseline;gap:7px;padding:7px 12px 6px;border:0;border-bottom:2px solid transparent;background:none;
@@ -4980,6 +4986,7 @@ function shortCovered(r){
    +(t1?' · אינן מנוכות: לקוח כבר ממתין מול מדף ריק, וכשל שירות שקרה אינו מתבטל בתאריך עתידי':''))}">`
    +`${m.toLocaleString('he-IL')}${t1?'<span class="nodeduct">⊘</span>':''}</td>`}
 /* «נשאר» נושא את החשבון עצמו כשהוא אינו טריוויאלי. */
+function whyTop(r){const w=(r&&r.why||[]).find(x=>x&&x[1]);return w?String(w[1]):''}
 function shortLeft(r){
  const gross=Math.ceil(r.unsGross!=null?r.unsGross:(r.unsQty||0));
  const left=Math.ceil(r.unsQty||0),m=r.etaMonth||0;
@@ -10829,6 +10836,12 @@ const SCOL={
     (tpShortAct): מספר בתוך הפעולה מאומץ בלי בדיקה. את הכמות קובעים מול הספק והמלאי;
     הכרטיס נשאר עם הכמות (בחירת המעתד). בשאר המסכים — המשפט של המנוע, כמו קודם.
     הייצוא לא משתנה: xval הוא המשפט של המנוע בכל מסך, כפי ש-val היה עד כאן */
+ /* ============ WHY1 (3.12) — «למה דחוף» בשורה, בלי חישוב חדש ============
+    השורה הראשונה ב-r.why — מה שהמנוע כבר כתב לפריט, ואותה שורה שבראש ההסבר בכרטיס.
+    במסך בלבד (noX): גיליון «התצוגה» באקסל נשאר כמו שהיה (החלטה 1.11 — בלי עמודות חדשות באקסל). */
+ why:{t:'למה דחוף',noX:true,ttl:'הסיבה הראשונה שהמנוע רשם לפריט — אותה שורה שבראש ההסבר בכרטיס',
+  val:r=>whyTop(r),
+  cell:r=>{const t=whyTop(r);return t?`<td class="why1" title="${esc(t)}">${esc(t)}</td>`:'<td class="why1"><span class="mut">—</span></td>'}},
  act:{t:'הפעולה הבאה',val:r=>SHORTLIKE()?tpShortAct(r):String((r.act||[])[0]||''),xval:r=>String((r.act||[])[0]||''),
   ttl:()=>SHORTLIKE()?'פעולת אספקה אחת, בלי כמות — את הכמות קובעים מול הספק והמלאי (בכרטיס הפריט). באקסל — המשפט המלא של המנוע':'הצעד הבא לפריט הזה, נגזר מהסיווג ומהנתונים',
   cell:r=>{if(SHORTLIKE()){const a=tpShortAct(r);return `<td class="act1" title="${esc(a)}">${esc(a)}</td>`}
@@ -11147,7 +11160,7 @@ const SCOL={
   xval:r=>r.risk||0,
   cell:r=>`<td class="num strong">${r.risk?money(r.risk,r.currency):'—'}</td>`}};
 /* הסדר כאן הוא סדר הבורר, ולא סדר התצוגה */
-const SCOL_ORDER=['sel','profCur','profTgt','profH','profSt','profWhy','profNet','profSimRop','profSimSs','mdot','cPn','pn','pnPlain','cDesc','desc','sup','cSpark','covbar','spark','cFree','free','freeRop','freeDry','cCust','cust','waiting','stock',
+const SCOL_ORDER=['sel','profCur','profTgt','profH','profSt','profWhy','profNet','profSimRop','profSimSs','mdot','cPn','pn','pnPlain','cDesc','desc','why','sup','cSpark','covbar','spark','cFree','free','freeRop','freeDry','cCust','cust','waiting','stock',
  'cPo','po','poPlain','tr','cov','stuck','otw','eta','missq','cMiss','miss','m1gap','buy','cCov','cova',
  'rop','ss','apRop','apSs','need','ssMin','lt','dLT','dryM','d12','c3','r3','cons11',
  'fgap','fval','tpct','trate','trop','tgap','tval','upct','urate','urop','ugap',
@@ -11200,7 +11213,10 @@ const SCOL_DEF={
  /* גם כאן «ספק» פינה את מקומו לדגם — ומרכז העבודה גלש אופקית
     ‏185px ב-1366 ו-77px ב-1512 *לפני* השינוי, כלומר זו גם סגירה של
     פער קיים ולא רק פינוי מקום. */
- agenda:['pn','model','desc','cat','free','cust','poPlain','miss','val','act','age'],
+ /* WHY1 (3.12, אושר): «למה דחוף» אחרי התיאור ו«הפעולה הבאה» צמודה אליה — מק״ט ← למה ← מה לעשות.
+    «סיווג» ירד מברירת המחדל כאן: כותרת הקבוצה אומרת אותו, והוא היה ריק לעין ברוב השורות.
+    הוא נשאר בבורר העמודות, בכרטיס ובגיליונות «נתונים עיקריים» ו«פירוט מלא». */
+ agenda:['pn','model','desc','why','act','free','cust','poPlain','miss','val','age'],
  /* מה שבור בנתון, ומה מציעים במקומו */
  qual:['pnPlain','model','desc','cat','rop','ss','need','lt','fix'],
  /* מה צריך כדי לבדוק מול SAP: מי, כמה, ממתי, ולפי איזה מסמך */

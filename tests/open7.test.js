@@ -43,7 +43,10 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  const A2=await p.evaluate(()=>{setMode('floor');return document.body.dataset.area||''});
  ok('דלת בתוך תחום (רצפת SS) — אותו צבע כמו התחום',A2==='month',A2);
 
- /* ---- #1 סיווג ---- */
+ /* ---- #1 סיווג ----
+    WHY1 (3.12, אושר): «סיווג» ירד מברירת המחדל של «חריגים לטיפול» ונשאר בבורר העמודות.
+    ההתנהגות שנבדקת כאן חלה כשמחזירים אותו — ולכן הבדיקה מחזירה אותו כמו משתמש בבורר, ומאפסת בסוף. */
+ await p.evaluate(()=>{const d=SCOL_DEF.agenda.slice();d.splice(d.indexOf('why')+1,0,'cat');colSaveSet('agenda',d)});
  const C=await p.evaluate(()=>{setMode('home');
   const same=[...document.querySelectorAll('#tbl .ocat.same')];
   const vis=same.map(e=>{const r=e.querySelector('.vh');return r?r.getBoundingClientRect().width:99});
@@ -61,6 +64,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  ok('#1 עמודה אחידה מתכווצת ל-0, העמודה שאחריה נשארת מיושרת, והייצוא/בורר העמודות לא יודעים',C2.w<=1&&C2.aligned&&C2.cols,JSON.stringify(C2));
  const C3=await p.evaluate(()=>{setMode('catalog');return (document.getElementById('catHideCss')||{}).textContent||''});
  ok('#1 רשימה לא מקובצת (קטלוג) — העמודה לעולם לא מוסתרת',C3==='',C3.slice(0,60));
+ await p.evaluate(()=>colReset('agenda'));
 
  /* ---- #2 סינון ---- */
  await p.evaluate(()=>{setMode('catalog');if(LAYOUT.hidden.includes('filters'))document.getElementById('filtBtn').click()});await p.waitForTimeout(300);
