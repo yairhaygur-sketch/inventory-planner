@@ -4091,6 +4091,23 @@ body.dark::before{opacity:.75}
 #tbl tbody.ent tr[data-i]{animation:blrow .22s var(--bl-ease) both;animation-delay:calc(var(--ri,10) * 16ms)}
 @keyframes blrow{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#tbl tbody.ent tr[data-i]{animation:none}}
+/* ============ BOLD5 — סרגל הצד וכרטיס הפריט (תצוגה בלבד, אושר 5.12) ============
+   · סרגל הצד: הסימון של התחום הנוכחי הוא משטח אחד (.rind) שקופץ בקפיצה קלה מהתחום
+     הקודם אל החדש. אותו משטח ואותו פס צבע-התחום שהיו על השורה הנבחרת — עכשיו הם זזים.
+     הטקסט של השורה הנבחרת נשאר בדיו הסרגל, על רקע הסרגל (נמדד ב-shell-contrast).
+   · כרטיס הפריט: נכנס בעקומת הקפיצה של הקו (במקום ease), ובראשו קו גרדיאנט דק שמצייר
+     את עצמו פעם אחת בפתיחה. בלי תנועה חוזרת. */
+:root:not(.lite) .rail .tabs.hasind{position:relative}
+:root:not(.lite) .rail .tabs.hasind>.tab.navtab{z-index:1}
+:root:not(.lite) .rail .tabs.hasind>.tab.navtab.sel,:root:not(.lite) body[data-area] .rail .tabs.hasind>.tab.navtab.sel{background:transparent;box-shadow:none}
+.rind{position:absolute;inset-inline:8px;top:0;height:0;border-radius:var(--r-md);background:var(--shell-btn-h);
+ box-shadow:inset -3px 0 0 var(--arail,transparent),inset 0 0 0 1px var(--shell-track);pointer-events:none;z-index:0;
+ transition:transform .45s var(--bl-spring),height .3s var(--bl-ease)}
+:root:not(.lite) .wdetail{transition:transform .22s var(--bl-spring)}
+:root:not(.lite) .wdetail::before{content:"";position:absolute;inset-inline:0;top:0;height:2px;background:var(--bl-grad3);
+ transform:scaleX(0);transform-origin:right;z-index:5;pointer-events:none}
+:root:not(.lite) body.dopen .wdetail::before{transform:scaleX(1);transition:transform .6s var(--bl-ease) .1s}
+@media (prefers-reduced-motion:reduce){.rind,:root:not(.lite) .wdetail,:root:not(.lite) body.dopen .wdetail::before{transition:none}}
 </style>
 </head>
 <body>
@@ -9913,6 +9930,16 @@ function qtabsMotion(el){
  const x=on.offsetLeft+10,wd=on.offsetWidth-20;
  if(QT_IND&&!still){ind.style.transition='none';ind.style.transform=`translateX(${QT_IND.x}px)`;ind.style.width=QT_IND.w+'px';ind.offsetWidth;ind.style.transition=''}
  ind.style.transform=`translateX(${x}px)`;ind.style.width=wd+'px';QT_IND={x,w:wd}}
+/* BOLD5 — המשטח הקופץ של סרגל הצד. נוצר מחדש בכל ציור (tiles מחליף את innerHTML), ומתחיל
+   מהמיקום הקודם כדי שהקפיצה תיראה. בלי שורה נבחרת (מסך שאינו בסרגל) — המשטח מוסתר. */
+let RAIL_IND=null;
+function railInd(t){if(document.documentElement.classList.contains('lite'))return;
+ const sel=t.querySelector('.tab.navtab.sel');const ind=document.createElement('span');ind.className='rind';ind.setAttribute('aria-hidden','true');
+ t.prepend(ind);t.classList.add('hasind');
+ if(!sel){ind.style.height='0';RAIL_IND=null;return}
+ const y=sel.offsetTop,h=sel.offsetHeight,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(RAIL_IND&&!still){ind.style.transition='none';ind.style.transform=`translateY(${RAIL_IND.y}px)`;ind.style.height=RAIL_IND.h+'px';ind.offsetWidth;ind.style.transition=''}
+ ind.style.transform=`translateY(${y}px)`;ind.style.height=h+'px';RAIL_IND={y,h}}
 let RAILGRP_OPEN=false;try{RAILGRP_OPEN=localStorage.getItem('planner_railgrp')==='1'}catch(_){}
 function tiles(){
  const t=document.getElementById('tabs');
@@ -9933,6 +9960,7 @@ function tiles(){
    ${info?'':`<span class="bdg${n?'':' zero'}" data-count="${n}">${k==='moves'?'▤':n.toLocaleString('he-IL')}</span>`}
    <span class="m what">${esc(NAV_WHAT[k]||'')}</span>${sub(k)?`<span class="m stat">${esc(sub(k))}</span>`:''}</button>`};
  t.innerHTML=NAV.map(a=>ent(a[0],a[1],a[2],a[3],'',a[4])).join('');
+ railInd(t);
  qtabsRender();
  /* דלתות המשנה של התחום הפעיל — כל מסלול ותיק נשאר נגיש */
  const area=AREA_OF[mode]||mode;
