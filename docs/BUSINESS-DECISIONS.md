@@ -1871,7 +1871,7 @@ BZ is the single financial source of truth.
     stay opaque. Only «ייצוא לאקסל» gets the gradient, with dark ink on a solid
     base colour so contrast is measurable. `?topics` is untouched.
   - **Table and rows (BOLD4):** when a different list opens, its first ten
-    rows enter one after another (done within ~0.4s; not on every redraw, so
+    rows fade in one after another, opacity only so restoring the scroll position stays exact (done within ~0.4s; not on every redraw, so
     the table does not flicker while working). Hover draws a thin orange
     stripe; the selected row's stripe becomes the line's gradient, while a row
     checked for SAP keeps its blue stripe (a state, not a highlight). The

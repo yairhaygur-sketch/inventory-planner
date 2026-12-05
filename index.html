@@ -4079,17 +4079,18 @@ body.dark::before{opacity:.75}
    · כניסה מדורגת: כשנפתחת רשימה אחרת, עשר השורות הראשונות נכנסות אחת אחרי השנייה
      (16ms הפרש, 0.22 שנ׳ כל אחת — הכול נגמר תוך כ-0.4 שנ׳). רק במעבר רשימה, לא בכל
      ציור מחדש (סימון «טופל», גלילה), כדי שהטבלה לא «תהבהב» בזמן עבודה.
-   · ריחוף: פס כתום דק בצד ההתחלה ומעבר רך של הרקע.
+   · ריחוף: פס כתום דק בצד ההתחלה. בלי מעבר רך לרקע — crit1 מודד את הריחוף מיד,
+     ובאמצע מעבר הניגודיות יורדת (2.15). הכניסה היא שקיפות בלבד, בלי הזזה: pos1 מודד
+     את מיקום השורה בחזרה לרשימה, והזזה של 6px הזיזה אותו ב-6px.
    · שורה נבחרת: הפס הופך לגרדיאנט הקו; הרקע נשאר --mark-bg. שורה שמסומנת ל-SAP
      שומרת את הפס הכחול שלה (--steady) — זה מצב, לא הדגשה.
    · פסי כיסוי מהסקיצה לא נכנסו: אין בטבלה עמודת כיסוי, והוספת עמודה היא שינוי תצוגת נתונים. */
-#tbl tbody tr[data-i]>td{transition:background-color .15s var(--bl-ease)}
 #tbl tbody tr[data-i]:hover>td:first-child{box-shadow:inset -3px 0 0 rgba(255,106,61,.75)}
 #tbl tbody tr.sel:not(:has(.sapsel:checked))>td:first-child{box-shadow:none;background-image:linear-gradient(180deg,var(--bl-a),var(--bl-b) 60%,var(--bl-c));
  background-size:3px 100%;background-position:right center;background-repeat:no-repeat}
 #tbl tbody.ent tr[data-i]{animation:blrow .22s var(--bl-ease) both;animation-delay:calc(var(--ri,10) * 16ms)}
-@keyframes blrow{from{opacity:0;transform:translateY(6px)}}
-@media (prefers-reduced-motion:reduce){#tbl tbody.ent tr[data-i]{animation:none}#tbl tbody tr[data-i]>td{transition:none}}
+@keyframes blrow{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){#tbl tbody.ent tr[data-i]{animation:none}}
 </style>
 </head>
 <body>
@@ -11844,8 +11845,8 @@ function vlist(id,ents,o){
  if(!ents.length){tb.innerHTML=o.empty||'';applyColWidths();st.wire&&st.wire();return st}
  vdraw(st,true);if(ents.length<=VFULL){applyColWidths();hfit(tb.parentNode)}
  if(id==='tbl')rowsEnter(tb);return st}
-/* BOLD4 — כניסה מדורגת, רק כשהרשימה עצמה התחלפה (מסלול אחר). transform ו-opacity בלבד:
-   הגבהים שנמדדו ב-vdraw אינם מושפעים. */
+/* BOLD4 — כניסה מדורגת, רק כשהרשימה עצמה התחלפה (מסלול אחר). שקיפות בלבד: הגבהים
+   והמיקומים שנמדדים (vdraw, שחזור הגלילה) אינם מושפעים. */
 let ROWS_ENTER_KEY='';
 function rowsEnter(tb){const k=typeof mode!=='undefined'?mode:'';if(k===ROWS_ENTER_KEY)return;ROWS_ENTER_KEY=k;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
