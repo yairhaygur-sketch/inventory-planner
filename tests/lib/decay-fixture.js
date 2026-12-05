@@ -7,7 +7,11 @@
    מומצאים; המק״טים מתחילים ב-DECAY- כדי שאי אפשר יהיה לבלבל אותם עם
    מק״ט אמיתי. ההרכב זהה לפריט המבחן PN-07 מהדוח האמיתי:
    1 יח׳ ב-11 חודשים, 6 ב-2025, 202 ב-2024, LT 120 יום, רמת שירות 80,
-   SS ו-ssMin 11 — ולכן ההמלצה הצפויה ROP 12, SS 11 (היה 37). */
+   SS ו-ssMin 11 — ולכן ההמלצה הצפויה ROP 2, SS 1 (היה 37).
+   STALE_FLOOR (החלטת המעתד 5.12): עד אז רצפת ssMin מ-SAP החזיקה אותו על
+   ROP 12, SS 11. פריט שנמכר בעבר וכמעט לא היום — נתיב 3 השנים, בלי מכירה
+   בחודש הנוכחי ועם עמודות מתיישבות — כבר אינו מחזיק אותה. «expStale» =
+   האם הכלל הזה אמור לחול. */
 const XLSX=require('xlsx'),path=require('path'),fs=require('fs'),os=require('os');
 const {FIXTURE_NOW}=require('./fixture-date.js');
 const SD=path.join(__dirname,'..');
@@ -32,16 +36,16 @@ function item(hdr,tpl,o){
 const ITEMS=[
  /* דעיכה חדה, USD — המבנה של PN-07 */
  {pn:'DECAY-USD',srv:80,ss:11,rop:18,ssMin:11,lt:120,price:228.91,cur:'USD',free:21,
-  y:[1,6,202],m:[0,0,0,1],saleAgo:120,decay:true,expROP:12,expSS:11},
+  y:[1,6,202],m:[0,0,0,1],saleAgo:120,decay:true,expROP:2,expSS:1,expStale:true},
  /* דעיכה חדה, ILS — רצפה קטנה יותר, אותה התנהגות */
  {pn:'DECAY-ILS',srv:80,ss:3,rop:10,ssMin:3,lt:120,price:900,cur:'ILS',free:2,
-  y:[1,4,150],m:[0,0,0,0,0,1],saleAgo:180,decay:true,expROP:4,expSS:3},
+  y:[1,4,150],m:[0,0,0,0,0,1],saleAgo:180,decay:true,expROP:2,expSS:1,expStale:true},
  /* נתיב 3 השנים בלי דעיכה — ROP/SS בדיוק כמו קודם */
  {pn:'DECAY-KEEP',srv:80,ss:1,rop:2,ssMin:1,lt:120,price:50,cur:'USD',free:4,
-  y:[1,6,6],m:[1],saleAgo:20,decay:false},
+  y:[1,6,6],m:[1],saleAgo:20,decay:false,expStale:true},
  /* צריכה סדירה (יותר מ-3 יח׳ ב-11 חודשים) — הנתיב אינו פעיל כלל */
  {pn:'DECAY-REG',srv:80,ss:4,rop:12,ssMin:4,lt:90,price:40,cur:'USD',free:30,
-  y:[18,30,30],m:[2,2,2,2,2,2,2,2,2,2,2],saleAgo:5,decay:false}];
+  y:[18,30,30],m:[2,2,2,2,2,2,2,2,2,2,2],saleAgo:5,decay:false,expStale:false}];
 /* כותב את הדוח הסינתטי + ITEMS לקובץ זמני ומחזיר את הנתיב */
 function writeDecayReport(){
  const wb=XLSX.readFile(path.join(SD,'zmrp-demo.xlsx'));const sn=wb.SheetNames[0];

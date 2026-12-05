@@ -6067,10 +6067,36 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
     /* SS_STAT (החלטת המעתד 19.11): בפריט עם צריכה עדכנית (נתיב 6 החודשים, קצב >0) מלאי
        הביטחון הוא הסטטיסטי — רצפת ssMin מ-SAP כבר אינה המדד המכריע. נשארות: רצפת המדיניות
        לביקוש זעום (lowFloor), ROP_MIN_ACT ו-SS≤ROP. פריט בלי צריכה ב-6 החודשים (קצב 0, או
-       קצב מהיסטוריית 3 השנים) — אין לו סטטיסטיקה, ורצפת SAP נשארת כמו קודם. בקובץ העדכון
-       ל-SAP, כשה-SS המוצע נמוך מ-ssMin, עמודת «מלאי ביטחון מינימלי» מקבלת את ה-SS המוצע. */
+       קצב מהיסטוריית 3 השנים) — אין לו סטטיסטיקה, ורצפת SAP נשארת כמו קודם (5.12: בקצב
+       מ-3 השנים — הוחלף ב-STALE_FLOOR, מיד למטה). בקובץ העדכון ל-SAP, כשה-SS המוצע נמוך
+       מ-ssMin, עמודת «מלאי ביטחון מינימלי» מקבלת את ה-SS המוצע. */
+    /* ============ STALE_FLOOR — רצפה מיושנת (החלטת המעתד 5.12, בלי סף) ============
+       פריט שנמכר בעבר וכמעט לא נמכר היום — נתיב 3 השנים: 3 יח׳ או פחות ב-11 החודשים,
+       והקצב בא מהיסטוריית 3 השנים — כבר אינו מחזיק את רצפת ssMin מ-SAP. המעתד: «אם
+       הרצפה מיושנת וגבוהה ומכניסה אותי למצב של עודף מלאי, אז אין טעם להחזיק אותה»,
+       ו«בלי סף» כספי. אותו מבנה בדיוק כמו SS_STAT: SS = max(סטטיסטי, רצפת מדיניות),
+       ROP נגזר ממנו כרגיל (RATE_DECAY, ROP_MIN_ACT, SS≤ROP ו-R3Y_NORAISE חלים כמו
+       קודם), ובקובץ העדכון sapSsMin מציע את ה-SS המוצע כמינימום כשהוא נמוך מ-ssMin.
+       נשאר כמו קודם: פריט בלי קצב בכלל — לא נמכר בחצי השנה ואינו בנתיב 3 השנים, או
+       לא נמכר מעולם. שם רצפת SAP נשארת (החלטת המעתד 4.12: חלופה C נדחתה, כי חוסר
+       עולה לעסק יותר מרבע משווי הפריט).
+       שני תנאי בטיחות, אותם תנאים של זיהוי הדעיכה (RATE_DECAY), לפי עיקרון המעתד
+       «נתונים חסרים או סותרים אינם אפס ביקוש»: פריט שנמכר בחודש הנוכחי — הביקוש חי,
+       והוא אינו «כמעט לא נמכר היום»; ופריט שעמודות הצריכה שלו אינן מתיישבות
+       (decayDataOK) — אי אפשר לדעת שהוא כמעט לא נמכר, כי ייתכן שחסרים חודשים. בשניהם
+       רצפת SAP נשארת, כמו קודם.
+       נמדד על הדוח האמיתי (5.12, מול main): 85 פריטים בנתיב 3 השנים עם רצפה ב-SAP;
+       הכלל חל על 68 (16 נמכרו בחודש הנוכחי, ובאחד העמודות אינן מתיישבות). ב-38 הרצפה
+       החזיקה SS מעל הנדרש: SS −250 יח׳ (כ-−$4,400 וכ-−₪17,500), ו-ROP ירד ב-31
+       (−223 יח׳, כ-−$2,700 וכ-−₪14,000). שום SS או ROP לא עולה, וכמויות ההזמנה לא
+       זזו. 11 פריטים עוברים ל«עדכון פרמטרים»; קובץ העדכון ל-SAP 228 → 238 שורות (11
+       נכנסו; אחת יצאה — ההמלצה בה 0/0, ושורה כזו אינה נכתבת). ב-21 פריטים שלא נמכרו
+       כלל ב-11 החודשים ה-SS המוצע 0; ROP המוצע 0 בשניים מהם.
+       «פוטנציאל הפחתה» (10.11) הראה רק פריטים בדעיכה, ואמר שהכלי אינו משנה את
+       הרצפה; staleFloorNote מחליף אותו. */
     const ssStatOnly=!noRec&&rate>0&&!rateFrom3y;
-    const ssMinEff=noRec||ssStatOnly?0:ssMin;
+    const staleFloor=!noRec&&rateFrom3y&&!(curMonth>0)&&decayDataOK(months,y3,curMonth,ANCHOR.getMonth()+1);
+    const ssMinEff=noRec||ssStatOnly||staleFloor?0:ssMin;
     let sugSS=noRec?0:Math.max(ssStat,ssMinEff,lowFloor);
     /* RATE_DECAY: הקצב העדכני מחליף את קצב 3 השנים רק כשהוא משנה את
        ההמלצה — פריט בלי המלצה (OD/PD/04-14), או פריט שה-ROP שלו יוצא
@@ -6250,6 +6276,8 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
       ...(sharpDrop?{rateROP,sharpDrop,rateDrop,sd3:sdSample(sdR3)}:{}),
       ...(rateW!=null?{rateROP,rateW}:{}),
       ...(ssStatOnly&&ssMin>0?{ssStatOnly:true}:{}),
+      /* STALE_FLOOR: רק בפריט שיש לו רצפה ב-SAP, כמו ssStatOnly */
+      ...(staleFloor&&ssMin>0?{staleFloor:true}:{}),
       /* BASE_MONTH: רק בפריט שבו זה קרה — כמו RATE_DECAY */
       ...(saleAfter?{saleAfterRef:true}:{}),...(entAfter?{entAfterRef:true}:{}),
       /* שלב 2 (PD/LT): כמו RATE_DECAY — רק בפריט שבו זה רלוונטי, כדי שכל פריט
@@ -10396,22 +10424,34 @@ function ropScope(r){return !!r&&r.rate>0&&r.ltM>0&&!r.ltBad&&!r.isOD&&!r.noStoc
    בשאר הפריטים ropRate === rate. ropScope, ROP/SS המוצעים, הסיווג וקובץ
    SAP — ללא שינוי. נמדד בדוח האמיתי: הדלת 18 → 11, «ROP נמוך מהמומלץ»
    221 ללא שינוי, 0 פריטים שאינם בדעיכה. */
-/* ============ ROP/SS שלב 2 — «פוטנציאל הפחתה» (אושר 10.11) ============
-   פריט שהביקוש שלו דעך (RATE_DECAY) ורצפת ssMin של SAP מחזיקה בו מלאי
-   ביטחון גבוה מהנדרש לפי הביקוש העדכני: שורת מידע אחת בכרטיס — כמה
-   יחידות, כמה מלאי יעד (במטבע הפריט, בלי המרה), ומה היה ה-ROP בלי הרצפה.
-   **כרטיס בלבד:** לא it.why, לא המלצה שנייה, לא ייצוא, לא מונה. ההמלצה
-   הרשמית (sugROP/sugSS), קובץ SAP וה-ssMin שבו — ללא שינוי. בלי סף כספי.
-   נמדד על הדוח האמיתי (10.11): 9 פריטים, 88 יח׳ — כ-$2,000 וכ-₪4,000. */
-function floorPotential(r){
- if(!r||!r.rateDecay||r.isOD||r.noStock||r.isPDItem||recNA(r))return '';
- const fl=r.ssMin||0,st=r.ssStat;
- if(!(fl>0)||st==null||!(fl>st)||r.sugSS!==fl)return '';
- const up=fl-st,ropT=Math.ceil((r.rateRecent||0)*(r.ltM||0)+st);
- const val=r.price?`, כ-${money(up*r.price,r.currency)} מלאי יעד`:' (מחיר FOB חסר — השווי אינו מכומת)';
- return `פוטנציאל הפחתה: רצפת ה-SS ב-SAP (${fl.toLocaleString('he-IL')}) גבוהה ב-${up.toLocaleString('he-IL')} יח׳ מהנדרש לפי הביקוש העדכני${val}.`
-  +(ropT<(r.sugROP||0)?` בלי הרצפה ה-ROP היה ${ropT.toLocaleString('he-IL')}.`:'')
-  +' הכלי אינו משנה את הרצפה; שינוי נעשה ידנית ב-SAP — זו אינה המלצה נוספת.'}
+/* ============ STALE_FLOOR — שורת מידע בכרטיס (אושר 5.12) ============
+   מחליף את «פוטנציאל הפחתה» (ROP/SS שלב 2, 10.11). אז הכלי השאיר את רצפת
+   ssMin של SAP בפריט שבדעיכה, ובכרטיס אמר כמה היא גבוהה מהנדרש ושהכלי אינו
+   משנה אותה. מ-5.12 הכלי אינו מחזיק רצפה מיושנת (STALE_FLOOR, ליד SS_STAT),
+   ולכן השורה אומרת מה קרה לה: כמה נמכר, מה הרצפה ב-SAP, ומה מוצע — גם
+   כמינימום בקובץ העדכון. **כרטיס בלבד,** כמו קודם: לא it.why, לא ייצוא, לא
+   מונה. «פוטנציאל הפחתה» גם התעלם מרצפת המדיניות לביקוש זעום — בפריט אחד
+   בדוח האמיתי נכתב «בלי הרצפה ה-ROP היה 3», ובפועל 4. כאן המספרים הם
+   ההמלצה עצמה.
+   הקובץ ל-SAP: השורה מבטיחה מינימום בקובץ רק כשהפריט באמת נכנס אליו
+   (sapUsableBase — כמו השבב «בקובץ העדכון» ב-paramStrip), ואחרת אומרת שאינו
+   בקובץ ולמה (sapOutTxt). נמדד על הדוח האמיתי (5.12): מ-38 השורות, 16 בקובץ;
+   21 «מלאי איטי» שהכלי לא סימן לעדכון פרמטרים (כלל המלאי האיטי מסמן רק פריט
+   שה-ROP או ה-SS שלו ב-SAP גבוהים מהמכירות ב-3 שנים וגם מ-3 יח׳), ואחת שההמלצה
+   בה 0/0. בגרסה הראשונה של השורה כל 38 אמרו
+   «יוצע גם מינימום» — 22 מהן בלי שורה בקובץ. */
+function staleFloorNote(r){
+ if(!r||!r.staleFloor||r.isOD||r.noStock||r.isPDItem||recNA(r))return '';
+ const fl=r.ssMin||0;if(!(fl>(r.sugSS||0)))return '';
+ const N=v=>(v||0).toLocaleString('he-IL');
+ return `רצפה מיושנת: הפריט נמכר בעבר (${N(r.cons3y)} יח׳ ב-3 שנים) וכמעט לא היום (${N(r.d12)} יח׳ ב-11 החודשים האחרונים), ולכן מלאי הביטחון המינימלי ב-SAP (${N(fl)}) כבר אינו מחזיק את ההמלצה: מלאי ביטחון מוצע ${N(r.sugSS)}`
+  +(sapUsableBase(r)?`, ובקובץ העדכון ל-SAP יוצע גם מינימום ${N(sapSsMin(r))}.`:`. ${sapOutTxt(r)}.`)}
+/* למה פריט אינו בקובץ העדכון ל-SAP — הסיבה מ-sapWhyOut, באותו סדר בדיקות של
+   sapUsableBase. בנוסח של משפט בכרטיס, ולא כשורה בטבלת הסיבות (SAP_WHY). */
+function sapOutTxt(r){
+ const why={nofix:'הכלי לא סימן אותו לעדכון פרמטרים',nolt:'אין זמן אספקה בדוח',
+  zero:'המלצה של אפס גם במלאי הביטחון וגם בנקודת ההזמנה אינה נכתבת לקובץ'}[sapWhyOut(r)];
+ return 'הפריט אינו בקובץ העדכון ל-SAP'+(why?`: ${why}`:'')}
 function ropRate(r){return r&&r.rateDecay?r.rateRecent:r&&r.sharpDrop?r.rateDrop:r&&r.rateW!=null?r.rateW:r.rate}
 function ropDry(r){if(!ropScope(r))return null;const q=ropRate(r);return q>0?(r.ltM-((r.rop||0)/q)):null}
 function ropAll(){return (QF&&QF.all?QF.all:[]).filter(ropScope)}
@@ -12908,8 +12948,8 @@ function decisionBlock(r){
   :'ללא חשיפה';
  const done=r.mark&&r.mark.t==='handled';
  const ic={err:'✖',warn:'▲',ok:'✔',info:'ℹ',idea:'💡'};
- /* ROP/SS שלב 2 — «פוטנציאל הפחתה»: שורת מידע בכרטיס בלבד (floorPotential) */
- const fpot=floorPotential(r);
+ /* STALE_FLOOR — שורת מידע בכרטיס בלבד (staleFloorNote; החליפה את «פוטנציאל הפחתה») */
+ const fpot=staleFloorNote(r);
  /* OPEN_DEL — שורת מידע: אספקה שנפתחה וטרם נופקה (אינה ביקוש ואינה רכש — 15.11) */
  const odl=(r.openDel||0)>0?`${(r.openDel).toLocaleString('he-IL')} יח׳ באספקה ללקוח שטרם נופקה («אספקות פת.») — כבר משויכות מהמלאי ואינן במלאי הפנוי; אינן ביקוש פתוח ואינן רכש בדרך`:'';
  const why=(r.why||[]).concat(fpot?[['info',fpot]]:[],odl?[['info',odl]]:[]);
@@ -13198,6 +13238,9 @@ function explain(r){const A=r.A;
  if(!noSS&&rateZero&&floorTop>0)flags+=`<div class="flag info">🛈 <b>קצב חודשי = 0 — המרכיב הסטטיסטי מתאפס, הרצפה נשמרת.</b> אין צריכה מדודה בחלון ולכן ⌈Z×σ_LT⌉ = 0. ${r.ssSrc==='policy'?`רצפת המדיניות (${lowFloorV})`:`רצפת ssMin מ-SAP (${ssMinEffV})`} אינה תלויה בקצב — היא כרית מעבר לצריכה הצפויה בזמן האספקה, ולכן SS מוצע = ${r.sugSS}. הפער מול המרכיב הסטטיסטי (0) הוא מידע לבחינה, לא המלצה.</div>`;
  if(floorDecided)flags+=`<div class="flag info">🛈 <b>הרצפה היא שקבעה.</b> המרכיב הסטטיסטי (${ssStatV}) נמוך מ${r.ssSrc==='sap'?`רצפת ssMin מ-SAP (${ssMinEffV})`:`רצפת המדיניות (${lowFloorV})`}, ולכן SS נקבע לפי הרצפה: ${r.sugSS}. הפער — <b>${ssMax-ssStatV} יח׳</b> — מוצג כמידע לבחינה: הרצפה היא החלטת מדיניות, לא תוצאה סטטיסטית.</div>`;
  if(floorGapShown&&ssMinEffV>0&&r.d12>0&&ssMinEffV>r.d12)flags+=`<div class="flag">ℹ רצפת ssMin (${ssMinEffV}) גבוהה מהצריכה ב-11 חודשים (${r.d12} יח׳) — כרית של כ-${fmt1(ssMinEffV/(r.d12/11))} חודשי צריכה. אם זו החלטה מכוונת, זה המצב הנכון; אם זו שארית ישנה ב-SAP, זה המקום לבדוק. הכלי אינו מכריע ביניהן.</div>`;
+ /* STALE_FLOOR: ההסבר בשורת דגל ולא בתא — תא הערך בטבלה אינו נשבר לשורות (td: nowrap), וטקסט ארוך
+    בו דוחף את עמודת הערכים אל מחוץ לחלון. בתא — רק «X ב-SAP → 0 · רצפה מיושנת». */
+ if(r.staleFloor&&r.ssMin>0)flags+=`<div class="flag info">🛈 <b>רצפה מיושנת — הרצפה מ-SAP אינה קובעת.</b> הפריט נמכר בעבר וכמעט לא היום (קצב מהיסטוריית 3 השנים, בלי מכירה בחודש הנוכחי), ולכן רצפת ssMin (${r.ssMin}) אינה מחזיקה את מלאי הביטחון: הוא הגבוה מבין המרכיב הסטטיסטי ורצפת המדיניות.${r.sugSS<r.ssMin?(sapUsableBase(r)?` בקובץ העדכון ל-SAP יוצע מינימום ${r.sugSS}.`:` ${sapOutTxt(r)}.`):''}</div>`;
  if(r.noStock)flags+=`<div class="flag info">🛈 <b>סטטוס שאינו מיועד לחידוש מלאי</b> (לא פעיל / גמר המלאי) — הכלי אינו מציע כאן מלאי ביטחון ולא נקודת הזמנה${r.ssMin>0?`, ורצפת ssMin=${r.ssMin} שב-SAP אינה מוחלת`:''}. פריט שמיועד להיגמר אינו מקבל המלצת רכש או הגדלת מלאי. המלאי עצמו נשאר גלוי לבקרה ולבחינת חיסול.</div>`;
  /* מגמה — מוצגת בשני הכיוונים, אבל רק אחד מהם משנה מספר. */
  if(trendGap(r)>0)flags+=`<div class="flag">↘️ <b>הביקוש ירד ב-${Math.abs(trendPct(r))}% בתוך חלון הקצב</b> — ${fmt1(r.tRec)} יח׳ בשלושת החודשים האחרונים מול ${fmt1(r.tPre)} בשלושה שלפניהם. הממוצע השטוח (${fmt1(r.rate)} יח׳/חודש) יושב מעל הרמה הנוכחית; קצב מרוסן ${fmt1(r.rateT)} נותן נקודת הזמנה <b>${r.sugROPT}</b> במקום ${r.sugROP} — <u>${trendGap(r)} יח׳ פחות</u> (${money(trendGap(r)*(r.price||0),r.currency)}). ההמלצה שבטבלה לא שונתה — זו בדיקה, לא החלטה.</div>`;
@@ -13214,6 +13257,7 @@ function explain(r){const A=r.A;
     <tr class="step"><td>① SS סטטיסטי = ⌈ Z × סיכון כולל ⌉</td><td>${rateZero?`0 — קצב חודשי = 0`:`⌈${z} × ${sdTot}⌉ = ${ssStatV}`}</td></tr>
     <tr class="step"><td>② רצפת ssMin מ-SAP</td><td>${(r.noStock&&r.ssMin>0)?`${r.ssMin} → 0 · סטטוס שאינו לחידוש מלאי`
      :r.ssStatOnly?`${r.ssMin} ב-SAP → 0 · פריט עם צריכה: מלאי הביטחון סטטיסטי, הרצפה מ-SAP אינה קובעת${r.sugSS<r.ssMin?` · בקובץ העדכון יוצע מינימום ${r.sugSS}`:''}`
+     :r.staleFloor?`${r.ssMin} ב-SAP → 0 · רצפה מיושנת`
      :ssMinEffV}</td></tr>
     <tr class="step"><td>③ רצפת מדיניות נוספת</td><td>${tierNote}</td></tr>
     <tr class="total"><td>SS סופי = max( ① , ② , ③ )</td><td>max(${ssStatV}, ${ssMinEffV}, ${lowFloorV}) = ${ssMax}${r.ssSrc!=='none'?` · קבע: ${SS_SRC[r.ssSrc]}`:''}</td></tr>
@@ -16334,7 +16378,7 @@ function tpdParams(r){const N=tpN,q=tpRec(r);
    :`<td class="v rec${sap!==v?' diff':''}"><b>${N(v)}</b>${sap===v?' <span class="note">זהה</span>':''}${q.src==='sim'?' <span class="note">אחרי ZM-C</span>':''}</td>`;
  const row=(l,sap,recTd)=>`<tr><th scope="row">${l}</th><td class="v">${sap}</td>${recTd}</tr>`;
  const na='<td class="v note">—</td>';
- const ssMinNote=(!q.na&&q.src==='engine'&&r.ssMinEff!==r.ssMin)?` <span class="note">${r.ssStatOnly?'(לא קובע — פריט עם צריכה, מלאי ביטחון סטטיסטי)':'(לא חל)'}</span>`:'';
+ const ssMinNote=(!q.na&&q.src==='engine'&&r.ssMinEff!==r.ssMin)?` <span class="note">${r.ssStatOnly?'(לא קובע — פריט עם צריכה, מלאי ביטחון סטטיסטי)':r.staleFloor?'(לא קובע — רצפה מיושנת: נמכר בעבר וכמעט לא היום)':'(לא חל)'}</span>`:'';
  /* SS_STAT: כשה-SS המוצע נמוך מ-ssMin, הקובץ ל-SAP מציע גם את המינימום — אותו ערך כאן */
  const minRec=(!q.na&&q.src==='engine'&&r.ssMin>0&&sapSsMin(r)<r.ssMin)?`<td class="v rec diff"><b>${N(sapSsMin(r))}</b> <span class="note">בקובץ SAP</span></td>`:null;
  const ltSap=r.ltBad?`<b style="color:var(--high)">${r.ltRaw===''?'ריק':'0'}</b>`:N(ltRawOf(r))+' ימים';

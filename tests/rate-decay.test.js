@@ -1,7 +1,9 @@
 /* ============ RATE_DECAY — הכלל עצמו, דרך build() ============
    קצב 3 השנים משמש ל-ROP/SS רק כשהביקוש לא דעך. כאן נבדק הכלל ברמת
    המנוע: הנוסחה של recentRate מול מימוש עצמאי, גבול 0.25 משני צדדיו,
-   ומה שאסור לו לזוז — rate, הכיסוי, רצפות ה-SS, ופריטים מחוץ לנתיב.
+   ומה שאסור לו לזוז — rate, הכיסוי, ופריטים מחוץ לנתיב. רצפת ssMin: מ-5.12
+   פריט כזה אינו מחזיק אותה (STALE_FLOOR — נבדק כאן ב-PN-07 וב-ss-stat.test.js),
+   חוץ ממכירה בחודש הנוכחי ומעמודות שאינן מתיישבות.
    המסלול המלא עד קובץ SAP ואקסל נבדק ב-rate-decay-export.test.js. */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const SD=__dirname;
@@ -73,17 +75,24 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
   const reg=one('B-REG',{ss:4,ssMin:4,rop:12,m:Array(11).fill(2),y:[18,30,30],free:30});
   const pick=x=>x&&{rate:x.rate,rateROP:x.rateDecay?x.rateROP:x.rate,rateDecay:!!x.rateDecay,rateRecent:x.rateRecent==null?null:x.rateRecent,rate3y:x.rate3y,
    dLT:x.dLT,ltM:x.ltM,sugSS:x.sugSS,sugROP:x.sugROP,ssStat:x.ssStat,ssMin:x.ssMin,cov:x.cov,free:x.free,rateFrom3y:x.rateFrom3y,has3y:x.has3y,
-   /* ROP/SS שלב 2 */fpot:floorPotential(x),ssStat:x.ssStat,
+   /* STALE_FLOOR (5.12) — החליף את «פוטנציאל הפחתה». build() לבדו אינו מסווג (אין paramFix), ולכן
+      note הוא הנוסח של פריט שאינו בקובץ העדכון; noteIn — אותו פריט מסומן לעדכון פרמטרים (בקובץ);
+      noteZero — וההמלצה 0/0, שאינה נכתבת לקובץ */note:staleFloorNote(x),
+   noteIn:staleFloorNote(Object.assign({},x,{paramFix:true})),noteZero:staleFloorNote(Object.assign({},x,{paramFix:true,sugSS:0,sugROP:0})),stale:!!x.staleFloor,ssMinEff:x.ssMinEff,lowFloor:x.lowFloor||0,fileMin:sapSsMin(x),ssStat:x.ssStat,
    /* ROP_GAP × RATE_DECAY */rop:x.rop,scope:ropScope(x),ropRateV:ropRate(x),dry:ropDry(x),dryOld:(x.rate>0&&x.ltM>0)?x.ltM-((x.rop||0)/x.rate):null};
   return {ref:pick(ref),below:pick(below),above:pick(above),no3y:pick(no3y),st04:pick(st04),reg:pick(reg),curm:pick(curm),badY0:pick(badY0),badY1:pick(badY1),lam,anchor:ANCHOR.getMonth()+1}});
  const {ref,below,above,no3y,st04,reg,curm,badY0,badY1}=B;
  const near=(a,b)=>Math.abs(a-b)<1e-9;
- ok('המבנה של PN-07: הביקוש דעך — ROP 12, SS 11 (היה 37)',ref.rateDecay&&ref.sugROP===12&&ref.sugSS===11,
+ ok('המבנה של PN-07: הביקוש דעך והרצפה מיושנת — ROP 2, SS 1 (היה 37; עד 5.12 — 12 ו-11 ברצפת SAP)',ref.rateDecay&&ref.stale&&ref.sugROP===2&&ref.sugSS===1,
    `λ ${ref.rateRecent.toFixed(3)} · קצב 3 שנים ${ref.rate3y.toFixed(2)} · ROP ${ref.sugROP} · SS ${ref.sugSS}`);
  ok('ROP/SS מחושבים על הקצב העדכני: ביקוש בזמן אספקה = rateROP × LT',near(ref.dLT,ref.rateROP*ref.ltM)&&near(ref.rateROP,ref.rateRecent));
  ok('rate והכיסוי לא זזו — נשארים על קצב 3 השנים',near(ref.rate,ref.rate3y)&&near(ref.cov,ref.free/ref.rate)&&ref.rateFrom3y===true,
    `rate ${ref.rate.toFixed(2)} · כיסוי ${ref.cov.toFixed(1)}`);
- ok('רצפת SS נשמרת: SS = max(סטטיסטי, ssMin), ssMin כפי שהוא',ref.sugSS===Math.max(ref.ssStat,ref.ssMin)&&ref.ssMin===11);
+ ok('רצפה מיושנת (5.12): SS = max(סטטיסטי, רצפת מדיניות), רצפת SAP אינה קובעת; ssMin כפי שהוא, ובקובץ SAP המינימום = ה-SS המוצע',
+   ref.stale&&ref.ssMinEff===0&&ref.sugSS===Math.max(ref.ssStat,ref.lowFloor)&&ref.ssMin===11&&ref.fileMin===ref.sugSS,`SS ${ref.sugSS} · סטטיסטי ${ref.ssStat} · מינימום בקובץ ${ref.fileMin}`);
+ ok('רצפת SAP נשארת (SS ≥ 11) כשאין ודאות ש«כמעט לא נמכר היום»: מכירה בחודש הנוכחי, «צר.שנה-1» שאינה מתיישבת, בלי נתיב 3 השנים',
+   [curm,badY1,no3y].every(x=>!x.stale&&x.ssMinEff===11&&x.sugSS>=11),[curm,badY1,no3y].map(x=>x.sugSS).join(' · '));
+ ok('רצפת SAP נשארת גם כש«צר.השנה» אינה מתיישבת',B.anchor>11||(!badY0.stale&&badY0.ssMinEff===11&&badY0.sugSS>=11),`עוגן ${B.anchor} · SS ${badY0.sugSS}`);
  ok('גבול: יחס 0.249 — דעיכה',below.rateDecay===true&&near(below.rateROP,below.rateRecent),`יחס ${(below.rateRecent/below.rate3y).toFixed(4)}`);
  ok('גבול: יחס 0.251 — אין דעיכה, קצב 3 השנים נשאר ל-ROP',above.rateDecay===false&&near(above.rateROP,above.rate)&&near(above.dLT,above.rate*above.ltM),
    `יחס ${(above.rateRecent/above.rate3y).toFixed(4)}`);
@@ -103,20 +112,28 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
  ok('ROP קצר × דעיכה: בלי דעיכה — אותו קצב ואותה תוצאה כמו קודם',[above,reg,curm,badY0,badY1].every(x=>near(x.ropRateV,x.rate)&&(x.dry==null||x.dryOld==null?x.dry==x.dryOld||!x.scope:near(x.dry,x.dryOld))),
    [above,reg,curm].map(x=>x.dry==null?'—':x.dry.toFixed(2)).join(' · '));
 
- /* ROP/SS שלב 2 (אושר 10.11): «פוטנציאל הפחתה» — שורת מידע בכרטיס בלבד */
- ok('שלב 2: PN-07 — רצפה 11 מול נדרש 1: 10 יח׳, ובלי הרצפה ROP 2',
-   /רצפת ה-SS ב-SAP \(11\) גבוהה ב-10 יח׳/.test(ref.fpot)&&/בלי הרצפה ה-ROP היה 2\./.test(ref.fpot)&&/אינה המלצה נוספת/.test(ref.fpot),ref.fpot.replace(/[$₪€][\d,]+/,'$X'));
- ok('שלב 2: בלי דעיכה — אין שורה',[above,reg,curm,badY0,badY1,no3y,st04].every(x=>x.fpot===''),'');
- ok('שלב 2: ההמלצה הרשמית לא זזה — SS = הרצפה, ROP 12',ref.sugSS===11&&ref.sugROP===12,`SS ${ref.sugSS} · ROP ${ref.sugROP}`);
+ /* STALE_FLOOR (אושר 5.12): «רצפה מיושנת» — שורת מידע בכרטיס בלבד. החליפה את «פוטנציאל הפחתה»
+    (ROP/SS שלב 2, 10.11), שאמר כמה הרצפה גבוהה מהנדרש ושהכלי אינו משנה אותה */
+ ok('רצפה מיושנת: PN-07 — הרצפה ב-SAP (11), SS מוצע 1, ובקובץ SAP מינימום 1 (פריט שסומן לעדכון פרמטרים, ולכן בקובץ)',
+   /^רצפה מיושנת:/.test(ref.noteIn)&&ref.noteIn.includes('ב-SAP (11)')&&ref.noteIn.includes('מלאי ביטחון מוצע 1,')&&ref.noteIn.includes('יוצע גם מינימום 1.')&&!ref.noteIn.includes('אינו בקובץ'),ref.noteIn);
+ /* השורה אינה מבטיחה שורה שהקובץ לא יכתוב (5.12: בדוח האמיתי 22 מ-38 אינן בקובץ) */
+ ok('רצפה מיושנת: פריט שלא סומן לעדכון פרמטרים — «הפריט אינו בקובץ העדכון ל-SAP» ולמה, בלי «יוצע»',
+   ref.note.includes('מלאי ביטחון מוצע 1. הפריט אינו בקובץ העדכון ל-SAP: הכלי לא סימן אותו לעדכון פרמטרים.')&&!ref.note.includes('יוצע'),ref.note);
+ ok('רצפה מיושנת: המלצה 0/0 — «אינו בקובץ», כי שורה כזו אינה נכתבת',
+   ref.noteZero.includes('הפריט אינו בקובץ העדכון ל-SAP: המלצה של אפס גם במלאי הביטחון וגם בנקודת ההזמנה אינה נכתבת לקובץ.')&&!ref.noteZero.includes('יוצע'),ref.noteZero);
+ ok('רצפה מיושנת: גם בפריט שאינו בדעיכה (יחס 0.251) — אותה שורה, כי הקצב בא מ-3 השנים',below.note!==''&&above.note!==''&&above.rateDecay===false&&above.stale,'');
+ ok('אין שורה בלי רצפה מיושנת — מכירה בחודש הנוכחי, «צר.שנה-1» שאינה מתיישבת, בלי נתיב 3 השנים, 04, צריכה סדירה',
+   [reg,curm,badY1,no3y,st04].every(x=>x.note==='')&&(B.anchor>11||badY0.note===''),'');
+ ok('ההמלצה עצמה — SS 1, ROP 2 — היא מה שהשורה אומרת',ref.sugSS===1&&ref.sugROP===2,`SS ${ref.sugSS} · ROP ${ref.sugROP}`);
 
  /* 3 · הדוח הסינתטי עצמו: אין בו פריט בנתיב הדעיכה, ולכן אף פריט לא זז */
  const D=await p.evaluate(()=>({n:ALL.length,dec:ALL.filter(x=>x.rateDecay).length,
   /* 18.11: גם קצב משוקלל (RATE_W) וירידה חדה (SHARP_DROP) בונים את ה-ROP על קצב אחר — נבדקים בקבצים שלהם */
   diff:ALL.filter(x=>!x.rateDecay&&x.rateW==null&&!x.sharpDrop&&Math.abs(x.dLT-x.rate*x.ltM)>1e-9).length}));
  ok('בכל פריט שאינו בדעיכה: ביקוש בזמן אספקה = rate × LT, כמו קודם',D.diff===0,`${D.n} פריטים · ${D.dec} בדעיכה`);
- const FP=await p.evaluate(()=>({why:ALL.filter(x=>(x.why||[]).some(w=>/פוטנציאל הפחתה/.test(String(w[1])))).length,
-   none:ALL.filter(x=>!x.rateDecay&&floorPotential(x)).length}));
- ok('שלב 2: השורה אינה בנימוקי המנוע (לכן לא בייצוא), ואינה מופיעה בפריט שאינו בדעיכה',FP.why===0&&FP.none===0,JSON.stringify(FP));
+ const FP=await p.evaluate(()=>({why:ALL.filter(x=>(x.why||[]).some(w=>/רצפה מיושנת|פוטנציאל הפחתה/.test(String(w[1])))).length,
+   none:ALL.filter(x=>!x.staleFloor&&staleFloorNote(x)).length,old:typeof floorPotential}));
+ ok('רצפה מיושנת: השורה אינה בנימוקי המנוע (לכן לא בייצוא), ואינה מופיעה בפריט שאינו מסומן; «פוטנציאל הפחתה» הוסר',FP.why===0&&FP.none===0&&FP.old==='undefined',JSON.stringify(FP));
  const G=await p.evaluate(()=>{const sc=ALL.filter(ropScope);return {n:sc.length,diff:sc.filter(x=>!x.rateDecay&&x.rateW==null&&!x.sharpDrop&&!(Math.abs(ropDry(x)-(x.ltM-((x.rop||0)/x.rate)))<1e-9)).length}});
  ok('ROP קצר: בכל פריט בתחום שאינו בדעיכה — «בלי מלאי» כמו קודם',G.diff===0&&G.n>0,`${G.n} בתחום · ${G.diff} שונים`);
  ok('אין שגיאות JS',!errs.length,errs.slice(0,2).join(' | '));

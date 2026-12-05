@@ -7,7 +7,8 @@
    מהם בדעיכה חדה. נבדק:
      · ROP/SS שהמנוע חישב — כצפוי, וזהה למה שנכתב בקובץ ובאקסל
      · ssMin בקובץ SAP = הערך מהדוח, בלי שינוי — אלא אם ה-SS המוצע נמוך ממנו (SS_STAT, 19.11):
-       אז ה-SS המוצע
+       אז ה-SS המוצע. מ-5.12 (STALE_FLOOR) גם בפריט שנמכר בעבר וכמעט לא היום — ולכן שני
+       הפריטים בדעיכה יוצאים בקובץ עם מינימום מוקטן
      · בכל שורה של כל קובץ SAP, בכל 27 המסכים: SS ≥ ssMin (שבאותה שורה) */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const XLSX=require('xlsx');
@@ -33,7 +34,7 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
  /* 1 · המנוע */
  const E=await p.evaluate(pns=>Object.fromEntries(ALL.filter(x=>pns.includes(x.pn)).map(x=>[x.pn,
   {rop:x.sugROP,ss:x.sugSS,ssMin:x.ssMin,dec:!!x.rateDecay,rate:x.rate,rateROP:x.rateDecay?x.rateROP:x.rate,dLT:x.dLT,ltM:x.ltM,paramFix:!!x.paramFix,cat:x.cat,
-   statOnly:x.rate>0&&!x.rateFrom3y,ssStat:x.ssStat||0,lowFloor:x.lowFloor||0,
+   statOnly:x.rate>0&&!x.rateFrom3y,stale:!!x.staleFloor,ssMinEff:x.ssMinEff,ssStat:x.ssStat||0,lowFloor:x.lowFloor||0,sapSS:x.ss,note:staleFloorNote(x),
    /* R3Y_NORAISE (24.11): בנתיב 3 השנים ה-ROP המוצע אינו עולה על SAP — הנוסחה נבדקת על מה שחושב */
    sap:x.rop,cut:x.rop3yCalc!=null,ropCalc:x.rop3yCalc!=null?x.rop3yCalc:x.sugROP,ssCalc:x.ss3yCalc!=null?x.ss3yCalc:x.sugSS}])),ITEMS.map(i=>i.pn));
  ok('ארבעת הפריטים נטענו',ITEMS.every(i=>E[i.pn]),Object.keys(E).join(', '));
@@ -43,9 +44,14 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
   else ok(`${i.pn}: אין דעיכה — ROP/SS על הקצב הקיים, כמו קודם (וב-R3Y_NORAISE: המוצע לא מעל SAP)`,e.dec===false&&Math.abs(e.dLT-e.rate*e.ltM)<1e-9&&e.ropCalc===Math.ceil(e.dLT+e.ssCalc-1e-9)
     &&(e.cut?(e.ropCalc>e.sap&&e.rop===e.sap):e.rop===e.ropCalc),
    `ROP ${e.rop}${e.cut?` (חושב ${e.ropCalc}, SAP ${e.sap})`:''} · SS ${e.ss}`);
-  /* SS_STAT (19.11): פריט עם צריכה עדכנית (נתיב 6 החודשים) — SS סטטיסטי, רצפת ssMin אינה קובעת;
-     פריט בנתיב 3 השנים (כולל הדעיכה) — SS ≥ ssMin כמו קודם. ssMin עצמו תמיד הערך מהדוח. */
-  if(e.statOnly)ok(`${i.pn}: ssMin = הערך מהדוח; פריט עם צריכה — SS = max(סטטיסטי, רצפת מדיניות)`,e.ssMin===i.ssMin&&e.ss===Math.max(e.ssStat,e.lowFloor),`ssMin ${e.ssMin} · SS ${e.ss} · סטטיסטי ${e.ssStat}`);
+  /* SS_STAT (19.11): פריט עם צריכה עדכנית (נתיב 6 החודשים) — SS סטטיסטי, רצפת ssMin אינה קובעת.
+     STALE_FLOOR (5.12): פריט בנתיב 3 השנים (כולל הדעיכה), בלי מכירה בחודש הנוכחי ועם עמודות
+     מתיישבות — אותו מבנה; עד 5.12 שם היה SS ≥ ssMin. ssMin עצמו תמיד הערך מהדוח.
+     SS לפני החיתוך של R3Y_NORAISE (ss3yCalc), ונוכחות מינימלית 1 (ROP_MIN_ACT) כשהיא ב-SAP. */
+  ok(`${i.pn}: ${i.expStale?'רצפה מיושנת (נמכר בעבר, כמעט לא היום)':'לא רצפה מיושנת'} — כצפוי`,e.stale===i.expStale,`${e.stale}`);
+  const ssWant=Math.max(e.ssStat,e.lowFloor);
+  if(e.statOnly||e.stale)ok(`${i.pn}: ssMin = הערך מהדוח; ${e.statOnly?'פריט עם צריכה':'רצפה מיושנת'} — רצפת SAP 0, SS = max(סטטיסטי, רצפת מדיניות)`,
+   e.ssMin===i.ssMin&&e.ssMinEff===0&&(e.ssCalc===ssWant||(ssWant===0&&e.sapSS===1&&e.ssCalc===1)),`ssMin ${e.ssMin} · SS ${e.ssCalc} · סטטיסטי ${e.ssStat} · רצפת מדיניות ${e.lowFloor}`);
   else ok(`${i.pn}: ssMin = הערך מהדוח, ו-SS ≥ ssMin`,e.ssMin===i.ssMin&&e.ss>=e.ssMin,`ssMin ${e.ssMin} · SS ${e.ss}`)}
 
  /* 2 · קובצי SAP — כל המסכים, שני הקבצים */
@@ -67,13 +73,22 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
  /* הפריט בדעיכה שהכלי מציע לתקן ב-SAP חייב להופיע — בערכים שהמנוע חישב */
  const fixItems=ITEMS.filter(i=>i.decay&&E[i.pn]&&E[i.pn].paramFix);
  ok('לפחות פריט אחד בדעיכה נכנס לקובץ SAP',fixItems.length>0&&fixItems.every(i=>seen[i.pn]),fixItems.map(i=>i.pn).join(', ')||'אין');
- for(const i of fixItems){const all=seen[i.pn]||[];const e=E[i.pn];
-  ok(`${i.pn} בקובץ SAP: SS ${e.ss}, ssMin ${i.ssMin} (ללא שינוי), ROP ${e.rop}`,
-   all.length>0&&all.every(x=>x.ss===e.ss&&x.min===i.ssMin&&x.rop===e.rop),all.slice(0,2).map(x=>`${x.where}: ${x.ss}/${x.min}/${x.rop}`).join(' · '))}
+ /* STALE_FLOOR (5.12): שני הפריטים בדעיכה — הקובץ מציע גם מינימום = ה-SS המוצע (1), לא ה-ssMin מהדוח */
+ for(const i of fixItems){const all=seen[i.pn]||[];const e=E[i.pn];const mn=Math.min(i.ssMin,e.ss);
+  ok(`${i.pn} בקובץ SAP: SS ${e.ss}, מינימום ${mn}${mn<i.ssMin?` (ב-SAP ${i.ssMin} — רצפה מיושנת)`:' (ללא שינוי)'}, ROP ${e.rop}`,
+   all.length>0&&all.every(x=>x.ss===e.ss&&x.min===mn&&x.rop===e.rop)&&(!e.stale||mn===e.ss),all.slice(0,2).map(x=>`${x.where}: ${x.ss}/${x.min}/${x.rop}`).join(' · '))}
  /* SS_STAT: פריט עם צריכה שבקובץ, וה-SS שלו מתחת ל-ssMin — המינימום בקובץ = ה-SS המוצע */
  for(const i of ITEMS.filter(i=>E[i.pn]&&E[i.pn].statOnly&&E[i.pn].ss<i.ssMin&&seen[i.pn])){const e=E[i.pn],all=seen[i.pn];
   ok(`${i.pn} בקובץ SAP: SS ${e.ss}, מינימום ${e.ss} (היה ${i.ssMin}), ROP ${e.rop}`,all.every(x=>x.ss===e.ss&&x.min===e.ss&&x.rop===e.rop),
    all.slice(0,2).map(x=>`${x.where}: ${x.ss}/${x.min}/${x.rop}`).join(' · '))}
+ /* STALE_FLOOR — שורת «רצפה מיושנת» בכרטיס מבטיחה מינימום בקובץ רק כשהפריט באמת בקובץ, ובמספר
+    שבקובץ; ואחרת אומרת שאינו בקובץ (5.12: בדוח האמיתי 22 מ-38 השורות אינן בקובץ) */
+ const noted=ITEMS.filter(i=>E[i.pn]&&E[i.pn].note);
+ ok('יש בדוח פריט עם שורת «רצפה מיושנת»',noted.length>0,noted.map(i=>i.pn).join(', '));
+ for(const i of noted){const e=E[i.pn],all=seen[i.pn]||[];
+  const claims=e.note.includes('יוצע גם מינימום'),says=e.note.includes('הפריט אינו בקובץ העדכון ל-SAP');
+  ok(`${i.pn}: שורת «רצפה מיושנת» ${all.length?'— «יוצע גם מינימום», במספר שבקובץ':'— «אינו בקובץ העדכון», והפריט באמת אינו בקובץ'}`,
+   all.length?(claims&&!says&&all.every(x=>e.note.includes(`יוצע גם מינימום ${x.min}.`))):(says&&!claims),e.note)}
  /* פריט שאינו «לתקן ב-SAP» לא נכנס לקובץ — גם כשה-ROP שלו ירד */
  for(const i of ITEMS.filter(i=>E[i.pn]&&!E[i.pn].paramFix))
   ok(`${i.pn}: אינו «לתקן ב-SAP» (${E[i.pn].cat}) — ולכן אינו בקובץ`,!seen[i.pn]);
@@ -88,14 +103,16 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
  const M=tab('נתונים עיקריים'),F=tab('פירוט מלא');
  ok('האקסל נכתב, עם «נתונים עיקריים» ו«פירוט מלא»',!!M&&!!F,X.length?X[0].sheets.map(s=>s[0]).join(' | '):'לא נכתב');
  if(M&&F){
-  const needM=['נקודת הזמנה מוצעת','מלאי ביטחון מוצע'],needF=['ביקוש בזמן האספקה','רצפת ssMin מ-SAP'];
+  const needM=['נקודת הזמנה מוצעת','מלאי ביטחון מוצע'],needF=['ביקוש בזמן האספקה','רצפת ssMin מ-SAP','רצפת ssMin בתוקף'];
   ok('העמודות קיימות באקסל',M.ip>=0&&F.ip>=0&&needM.every(k=>M.col(k)>=0)&&needF.every(k=>F.col(k)>=0),
    needM.filter(k=>M.col(k)<0).concat(needF.filter(k=>F.col(k)<0)).join(', '));
   for(const i of ITEMS){const e=E[i.pn];const m=M.t.find(r=>r&&r[M.ip]===i.pn),f=F.t.find(r=>r&&r[F.ip]===i.pn);
    const rop=m&&m[M.col('נקודת הזמנה מוצעת')],ss=m&&m[M.col('מלאי ביטחון מוצע')],mn=f&&f[F.col('רצפת ssMin מ-SAP')],dl=f&&f[F.col('ביקוש בזמן האספקה')];
-   ok(`${i.pn} באקסל: ROP ${e&&e.rop} · SS ${e&&e.ss} · ssMin ${i.ssMin} · ביקוש בזמן אספקה ${e&&e.dLT.toFixed(2)}`,
-    !!m&&!!f&&rop===e.rop&&ss===e.ss&&mn===i.ssMin&&dl===+e.dLT.toFixed(2),
-    m&&f?`${rop} · ${ss} · ${mn} · ${dl}`:'לא נמצא')}}
+   /* STALE_FLOOR: «רצפת ssMin בתוקף» = 0 בפריט עם רצפה מיושנת, ו-ssMin מ-SAP כפי שהוא */
+   const eff=f&&f[F.col('רצפת ssMin בתוקף')];
+   ok(`${i.pn} באקסל: ROP ${e&&e.rop} · SS ${e&&e.ss} · ssMin ${i.ssMin} · בתוקף ${e&&e.ssMinEff} · ביקוש בזמן אספקה ${e&&e.dLT.toFixed(2)}`,
+    !!m&&!!f&&rop===e.rop&&ss===e.ss&&mn===i.ssMin&&eff===e.ssMinEff&&(!i.expStale||eff===0)&&dl===+e.dLT.toFixed(2),
+    m&&f?`${rop} · ${ss} · ${mn} · ${eff} · ${dl}`:'לא נמצא')}}
  ok('אין שגיאות JS',!errs.length,errs.slice(0,2).join(' | '));
  await b.close();
  console.log(out.join('\n'));console.log(`\n${out.length-bad} עברו · ${bad} נכשלו`);
