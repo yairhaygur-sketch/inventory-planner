@@ -1851,3 +1851,10 @@ BZ is the single financial source of truth.
     still until the end — splitting the pipeline was offered, not done.
   - **Unchanged:** every number, queue, screen and export (business-guard on
     the real report: 0 differences); the export box keeps its look.
+  - **One line, not patches:** the planner approved the bold version («נראה
+    טוב») and asked that everything look uniform from start to end. The line
+    now lives as one set of `--bl-*` variables (gradient amber→orange→pink,
+    glow, glass, radii, easing), documented in `docs/DESIGN-LINE.md`; the
+    loading screen is the first component on it. The approved order: loading
+    screen, top cards, background and colors, table and rows, rail and item
+    card — one merge request each.
