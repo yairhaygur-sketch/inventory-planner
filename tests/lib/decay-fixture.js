@@ -3,7 +3,7 @@
    שלו דעך — נמדד: 0 פריטים זזים בו. לכן השוואת הייצוא מול main לא רואה
    את RATE_DECAY בכלל, וצריך פריטים שנבנים במפורש.
 
-   כאן: הדוח הסינתטי כפי שהוא, ועוד ארבעה פריטים בסופו. כל השדות
+   כאן: הדוח הסינתטי כפי שהוא, ועוד חמישה פריטים בסופו. כל השדות
    מומצאים; המק״טים מתחילים ב-DECAY- כדי שאי אפשר יהיה לבלבל אותם עם
    מק״ט אמיתי. ההרכב זהה לפריט המבחן PN-07 מהדוח האמיתי:
    1 יח׳ ב-11 חודשים, 6 ב-2025, 202 ב-2024, LT 120 יום, רמת שירות 80,
@@ -45,7 +45,12 @@ const ITEMS=[
   y:[1,6,6],m:[1],saleAgo:20,decay:false,expStale:true},
  /* צריכה סדירה (יותר מ-3 יח׳ ב-11 חודשים) — הנתיב אינו פעיל כלל */
  {pn:'DECAY-REG',srv:80,ss:4,rop:12,ssMin:4,lt:90,price:40,cur:'USD',free:30,
-  y:[18,30,30],m:[2,2,2,2,2,2,2,2,2,2,2],saleAgo:5,decay:false,expStale:false}];
+  y:[18,30,30],m:[2,2,2,2,2,2,2,2,2,2,2],saleAgo:5,decay:false,expStale:false},
+ /* STALE_FLOOR ב«מלאי איטי» (אושר 5.12, «ותכניס גם את ה-21 לקובץ»): עודף מלאי,
+    ROP/SS ב-SAP אינם מעל המכירות בשלוש שנים — רק רצפת ssMin מיושנת. נכנס לקובץ
+    «מלאי איטי ל-SAP» עם מינימום = ה-SS המוצע. */
+ {pn:'DECAY-SLOW',srv:80,ss:3,rop:5,ssMin:3,lt:90,price:30,cur:'USD',free:80,
+  y:[1,8,40],m:[0,0,1],saleAgo:250,decay:true,expROP:2,expSS:1,expStale:true,slowFix:true}];
 /* כותב את הדוח הסינתטי + ITEMS לקובץ זמני ומחזיר את הנתיב */
 function writeDecayReport(){
  const wb=XLSX.readFile(path.join(SD,'zmrp-demo.xlsx'));const sn=wb.SheetNames[0];

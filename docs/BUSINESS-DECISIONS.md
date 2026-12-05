@@ -1774,8 +1774,8 @@ BZ is the single financial source of truth.
     - annual and monthly columns that do not reconcile (`decayDataOK`).
 
     These are the RATE_DECAY guards, following the standing principle «נתונים
-    חסרים או סותרים אינם אפס ביקוש». **They were added on the planner's behalf
-    and await confirmation.** On the real report they keep the floor in 17 items
+    חסרים או סותרים אינם אפס ביקוש». **Approved by the planner on 5.12**
+    («מאשר את שני התנאים»). On the real report they keep the floor in 17 items
     (16 and 1).
   - **Unchanged:** items with no rate at all keep the floor (4.12, alternative
     C not adopted); `rate`, coverage and the classification rules.
@@ -1786,7 +1786,7 @@ BZ is the single financial source of truth.
     item read «ROP 3» where the tool's ROP without the floor was 4). The line
     names the SAP file minimum only when the item is really in the file;
     otherwise it says the item is not in the file, and why. On the real report
-    16 of the 38 lines are in the file and 22 are not.
+    36 of the 38 lines are in the file; the other 2 have a 0/0 recommendation.
   - **Measured on the real report, against main:**
     - 85 items on the path with a SAP floor; the rule applies to 68.
     - SS down in 38 items: −250 units, about −$4,400 and −₪17,500.
@@ -1807,12 +1807,24 @@ BZ is the single financial source of truth.
       items whose suggested ROP dropped.
     - On the synthetic report nothing moves: almost every item on the path
       sold in the current month there.
-  - **Open, awaiting the planner:** 21 «מלאי איטי» items whose SS drops (88
-    units, about $2,800 and ₪11,000) are not in the SAP update file. The
-    slow-stock rule flags an item for a parameter update only when its SAP ROP
-    or SS is above both its three-year sales and 3 units, and in none of the
-    21 is it. Without a row, SAP keeps the floor until someone changes it by hand.
-    Adding them would change the classification, so it waits for approval.
+  - **21 «מלאי איטי» items enter the SAP file (approved 5.12, «ותכניס גם את
+    ה-21 לקובץ»).** Their SS drops (88 units, about $2,800 and ₪11,000), but
+    they were not in the file: the slow-stock rule flagged an item only when its
+    SAP ROP or SS is above both its three-year sales and 3 units, and in none of
+    the 21 is it. Without a row, SAP kept the floor until a manual change.
+    - **The change:** the slow-stock rung also sets `paramFix` on an excess item
+      with a stale floor (`staleFloor` and `ssMin` above the suggested SS). The
+      item goes to the «מלאי איטי ל-SAP» file, with the minimum = the suggested
+      SS. The card gets an action: «לעדכן ב-SAP מלאי ביטחון ומינימום ל-X (ונקודת
+      הזמנה ל-Y) — הרצפה ב-SAP (Z) מיושנת». The rung's two «why» lines («SAP
+      will order back») stay only for a parameter that is really above sales.
+    - **Measured against the previous commit:** 21 items flagged; the
+      «מלאי איטי ל-SAP» file 484 → 504 rows (20 in). One stays out: its
+      recommendation is 0/0, and such a row is never written (SAP-EXPORT §2).
+      No queue, door, counter or screen moves; the monthly file is unchanged.
+    - **Test:** a synthetic «מלאי איטי» item with a stale floor (DECAY-SLOW in
+      tests/lib/decay-fixture.js) — flagged, only in the slow-stock file, minimum
+      = suggested SS, and the card action. The checks fail on the previous code.
   - **Tests:** ss-stat, rate-decay and rate-decay-export updated to the new
     rule, as strict or stricter, with new checks for both guards, the SAP file
     minimum, «מאחורי החישוב», the 4-topics card and the card line.

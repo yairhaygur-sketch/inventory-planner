@@ -3,8 +3,8 @@
    טעינת דוח דרך #f, המנוע, קובץ העדכון ל-SAP (doSapMass, שני הקבצים),
    וייצוא האקסל (doExport) — ומה שבאמת נכתב בהם.
 
-   הדוח: הסינתטי ועוד ארבעה פריטים (tests/lib/decay-fixture.js), שניים
-   מהם בדעיכה חדה. נבדק:
+   הדוח: הסינתטי ועוד חמישה פריטים (tests/lib/decay-fixture.js), שניים
+   מהם בדעיכה חדה ואחד «מלאי איטי» עם רצפה מיושנת. נבדק:
      · ROP/SS שהמנוע חישב — כצפוי, וזהה למה שנכתב בקובץ ובאקסל
      · ssMin בקובץ SAP = הערך מהדוח, בלי שינוי — אלא אם ה-SS המוצע נמוך ממנו (SS_STAT, 19.11):
        אז ה-SS המוצע. מ-5.12 (STALE_FLOOR) גם בפריט שנמכר בעבר וכמעט לא היום — ולכן שני
@@ -33,11 +33,11 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
 
  /* 1 · המנוע */
  const E=await p.evaluate(pns=>Object.fromEntries(ALL.filter(x=>pns.includes(x.pn)).map(x=>[x.pn,
-  {rop:x.sugROP,ss:x.sugSS,ssMin:x.ssMin,dec:!!x.rateDecay,rate:x.rate,rateROP:x.rateDecay?x.rateROP:x.rate,dLT:x.dLT,ltM:x.ltM,paramFix:!!x.paramFix,cat:x.cat,
+  {rop:x.sugROP,ss:x.sugSS,ssMin:x.ssMin,act:x.act||[],slow:sapSlowUsable(x),dec:!!x.rateDecay,rate:x.rate,rateROP:x.rateDecay?x.rateROP:x.rate,dLT:x.dLT,ltM:x.ltM,paramFix:!!x.paramFix,cat:x.cat,
    statOnly:x.rate>0&&!x.rateFrom3y,stale:!!x.staleFloor,ssMinEff:x.ssMinEff,ssStat:x.ssStat||0,lowFloor:x.lowFloor||0,sapSS:x.ss,note:staleFloorNote(x),
    /* R3Y_NORAISE (24.11): בנתיב 3 השנים ה-ROP המוצע אינו עולה על SAP — הנוסחה נבדקת על מה שחושב */
    sap:x.rop,cut:x.rop3yCalc!=null,ropCalc:x.rop3yCalc!=null?x.rop3yCalc:x.sugROP,ssCalc:x.ss3yCalc!=null?x.ss3yCalc:x.sugSS}])),ITEMS.map(i=>i.pn));
- ok('ארבעת הפריטים נטענו',ITEMS.every(i=>E[i.pn]),Object.keys(E).join(', '));
+ ok(`${ITEMS.length} הפריטים נטענו`,ITEMS.every(i=>E[i.pn]),Object.keys(E).join(', '));
  for(const i of ITEMS){const e=E[i.pn];if(!e)continue;
   if(i.decay)ok(`${i.pn}: דעיכה — ROP ${i.expROP}, SS ${i.expSS}`,e.dec===true&&e.rop===i.expROP&&e.ss===i.expSS,
    `קצב ${e.rate.toFixed(2)} → ל-ROP ${e.rateROP!=null?e.rateROP.toFixed(3):'—'} · ROP ${e.rop} · SS ${e.ss}`);
@@ -77,12 +77,22 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
  for(const i of fixItems){const all=seen[i.pn]||[];const e=E[i.pn];const mn=Math.min(i.ssMin,e.ss);
   ok(`${i.pn} בקובץ SAP: SS ${e.ss}, מינימום ${mn}${mn<i.ssMin?` (ב-SAP ${i.ssMin} — רצפה מיושנת)`:' (ללא שינוי)'}, ROP ${e.rop}`,
    all.length>0&&all.every(x=>x.ss===e.ss&&x.min===mn&&x.rop===e.rop)&&(!e.stale||mn===e.ss),all.slice(0,2).map(x=>`${x.where}: ${x.ss}/${x.min}/${x.rop}`).join(' · '))}
+ /* STALE_FLOOR ב«מלאי איטי» (אושר 5.12, «ותכניס גם את ה-21 לקובץ»): ROP/SS ב-SAP אינם מעל
+    המכירות, רק רצפת ssMin מיושנת — ובכל זאת «לתקן ב-SAP», בקובץ «מלאי איטי ל-SAP» בלבד,
+    עם מינימום = ה-SS המוצע, ופעולה בכרטיס שאומרת את זה */
+ for(const i of ITEMS.filter(i=>i.slowFix)){const e=E[i.pn],all=seen[i.pn]||[];
+  ok(`${i.pn}: «מלאי איטי» עם רצפה מיושנת — מסומן «לתקן ב-SAP», ובקובץ «מלאי איטי ל-SAP»`,
+   !!e&&e.cat==='מלאי איטי'&&e.stale&&e.paramFix&&e.slow&&e.ss<i.ssMin,e?`${e.cat} · ${e.paramFix} · SS ${e.ss} · ssMin ${i.ssMin}`:'לא נמצא');
+  ok(`${i.pn} בקובץ: רק בקובץ «מלאי איטי», SS ${e&&e.ss}, מינימום ${e&&e.ss}, ROP ${e&&e.rop}`,
+   all.length>0&&all.every(x=>x.where.endsWith('/slow')&&x.ss===e.ss&&x.min===e.ss&&x.rop===e.rop),all.slice(0,3).map(x=>`${x.where}: ${x.ss}/${x.min}/${x.rop}`).join(' · '));
+  ok(`${i.pn}: פעולה בכרטיס — לעדכן מלאי ביטחון ומינימום ל-${e&&e.ss}`,
+   !!e&&e.act.some(a=>a.includes(`לעדכן ב-SAP מלאי ביטחון ומינימום ל-${e.ss}`)&&a.includes(`(${i.ssMin}) מיושנת`)),e?e.act.join(' | '):'')}
  /* SS_STAT: פריט עם צריכה שבקובץ, וה-SS שלו מתחת ל-ssMin — המינימום בקובץ = ה-SS המוצע */
  for(const i of ITEMS.filter(i=>E[i.pn]&&E[i.pn].statOnly&&E[i.pn].ss<i.ssMin&&seen[i.pn])){const e=E[i.pn],all=seen[i.pn];
   ok(`${i.pn} בקובץ SAP: SS ${e.ss}, מינימום ${e.ss} (היה ${i.ssMin}), ROP ${e.rop}`,all.every(x=>x.ss===e.ss&&x.min===e.ss&&x.rop===e.rop),
    all.slice(0,2).map(x=>`${x.where}: ${x.ss}/${x.min}/${x.rop}`).join(' · '))}
  /* STALE_FLOOR — שורת «רצפה מיושנת» בכרטיס מבטיחה מינימום בקובץ רק כשהפריט באמת בקובץ, ובמספר
-    שבקובץ; ואחרת אומרת שאינו בקובץ (5.12: בדוח האמיתי 22 מ-38 השורות אינן בקובץ) */
+    שבקובץ; ואחרת אומרת שאינו בקובץ (5.12, בדוח האמיתי: בגרסה הראשונה 22 מ-38 לא היו בקובץ; אחרי הכנסת ה-21 — 2, שההמלצה בהן 0/0) */
  const noted=ITEMS.filter(i=>E[i.pn]&&E[i.pn].note);
  ok('יש בדוח פריט עם שורת «רצפה מיושנת»',noted.length>0,noted.map(i=>i.pn).join(', '));
  for(const i of noted){const e=E[i.pn],all=seen[i.pn]||[];
