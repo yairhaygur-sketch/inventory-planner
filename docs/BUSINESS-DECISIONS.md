@@ -1825,6 +1825,12 @@ BZ is the single financial source of truth.
     - **Test:** a synthetic «מלאי איטי» item with a stale floor (DECAY-SLOW in
       tests/lib/decay-fixture.js) — flagged, only in the slow-stock file, minimum
       = suggested SS, and the card action. The checks fail on the previous code.
+  - **The 0/0 rule stays (5.12, «להשאיר את הכלל»).** A row whose SS and ROP
+    are both 0 is still never written. 0/0 means «stop ordering the item», a
+    capital and service decision made item by item, not through a file row.
+    On the real report this leaves 2 stale-floor items out of the files (one
+    of the 21, and one that left the monthly file); SAP keeps their floor
+    until a manual change.
   - **Tests:** ss-stat, rate-decay and rate-decay-export updated to the new
     rule, as strict or stricter, with new checks for both guards, the SAP file
     minimum, «מאחורי החישוב», the 4-topics card and the card line.
