@@ -1752,3 +1752,85 @@ BZ is the single financial source of truth.
     as they are.
   - **Nothing changes in the tool:** no formula, recommendation, count or
     export. This entry records the decision only.
+- **2026-12-05 · A stale SAP floor no longer holds the Safety Stock
+  (STALE_FLOOR).** Section 1 of the floor proposal, approved by the planner:
+  «את סעיף 1 בלי סף».
+  - **The planner's reasoning:** «אולי עכשיו זה 7 פריטים, אבל אם עכשיו אני נגיד
+    טוען 80,000 מקטים עם מותג שיש לו קצת יותר היסטוריה, אז יהיו הרבה יותר. אז
+    אני חושב שאם הרצפה מיושנת וגבוהה ומכניסה אותי למצב של עודף מלאי, אז אין טעם
+    להחזיק אותה.»
+  - **The rule:** an item that sold in the past and hardly sells now — the
+    three-year-rate path (3 units or fewer in 11 months, rate from the
+    three-year history) — no longer keeps the SAP `ssMin` floor. SS =
+    max(statistical, low-demand policy floor), and the ROP follows. It is the
+    SS_STAT structure (19.11). RATE_DECAY, ROP_MIN_ACT, SS ≤ ROP and
+    R3Y_NORAISE apply as before.
+  - **No money threshold.** The $250 threshold proposed earlier is dropped.
+  - **The SAP update file:** when the suggested SS is below `ssMin`, the
+    minimum column gets the suggested SS (`sapSsMin`, as in SS_STAT). Every row
+    keeps SS ≥ its minimum.
+  - **Not applied (the SAP floor stays):**
+    - a sale in the current month;
+    - annual and monthly columns that do not reconcile (`decayDataOK`).
+
+    These are the RATE_DECAY guards, following the standing principle «נתונים
+    חסרים או סותרים אינם אפס ביקוש». **Approved by the planner on 5.12**
+    («מאשר את שני התנאים»). On the real report they keep the floor in 17 items
+    (16 and 1).
+  - **Unchanged:** items with no rate at all keep the floor (4.12, alternative
+    C not adopted); `rate`, coverage and the classification rules.
+  - **Card:** the «פוטנציאל הפחתה» line (10.11) is replaced by «רצפה מיושנת»:
+    what sold in three years and in 11 months, the SAP floor, the suggested SS
+    and the minimum the SAP file will propose. Card only — not in «למה», not in
+    exports, not counted. The old line ignored the low-demand policy floor (one
+    item read «ROP 3» where the tool's ROP without the floor was 4). The line
+    names the SAP file minimum only when the item is really in the file;
+    otherwise it says the item is not in the file, and why. On the real report
+    36 of the 38 lines are in the file; the other 2 have a 0/0 recommendation.
+  - **Measured on the real report, against main:**
+    - 85 items on the path with a SAP floor; the rule applies to 68.
+    - SS down in 38 items: −250 units, about −$4,400 and −₪17,500.
+    - ROP down in 31 items: −223 units, about −$2,700 and −₪14,000.
+    - No SS or ROP rises, and no order quantity moves.
+    - 11 items move to «עדכון פרמטרים» (10 from «תקין», 1 from «הפרש קטן מכדי
+      לתקן»).
+    - SAP update file: 228 → 238 rows (11 in; 1 out, because its
+      recommendation becomes 0/0 and such a row is never written). Slow-stock
+      file: 4 rows change.
+    - 21 items with no sale at all in 11 months get SS 0; 2 of them also get
+      ROP 0.
+    - Doors: «מלאי ביטחון מינימלי מעל הצורך» 38 → 11; «ללא ביקוש מדיד» 1,851 →
+      1,830. All 11 items left in the first door are guard items (10 sold in
+      the current month, 1 has columns that don't reconcile).
+    - Excess-stock doors: 14 items move from «אין פרמטר לשנות» to «הקטנת נקודת
+      הזמנה» (634 → 648). Total excess value rises by about $10 only: 4 slow-stock
+      items whose suggested ROP dropped.
+    - On the synthetic report nothing moves: almost every item on the path
+      sold in the current month there.
+  - **21 «מלאי איטי» items enter the SAP file (approved 5.12, «ותכניס גם את
+    ה-21 לקובץ»).** Their SS drops (88 units, about $2,800 and ₪11,000), but
+    they were not in the file: the slow-stock rule flagged an item only when its
+    SAP ROP or SS is above both its three-year sales and 3 units, and in none of
+    the 21 is it. Without a row, SAP kept the floor until a manual change.
+    - **The change:** the slow-stock rung also sets `paramFix` on an excess item
+      with a stale floor (`staleFloor` and `ssMin` above the suggested SS). The
+      item goes to the «מלאי איטי ל-SAP» file, with the minimum = the suggested
+      SS. The card gets an action: «לעדכן ב-SAP מלאי ביטחון ומינימום ל-X (ונקודת
+      הזמנה ל-Y) — הרצפה ב-SAP (Z) מיושנת». The rung's two «why» lines («SAP
+      will order back») stay only for a parameter that is really above sales.
+    - **Measured against the previous commit:** 21 items flagged; the
+      «מלאי איטי ל-SAP» file 484 → 504 rows (20 in). One stays out: its
+      recommendation is 0/0, and such a row is never written (SAP-EXPORT §2).
+      No queue, door, counter or screen moves; the monthly file is unchanged.
+    - **Test:** a synthetic «מלאי איטי» item with a stale floor (DECAY-SLOW in
+      tests/lib/decay-fixture.js) — flagged, only in the slow-stock file, minimum
+      = suggested SS, and the card action. The checks fail on the previous code.
+  - **The 0/0 rule stays (5.12, «להשאיר את הכלל»).** A row whose SS and ROP
+    are both 0 is still never written. 0/0 means «stop ordering the item», a
+    capital and service decision made item by item, not through a file row.
+    On the real report this leaves 2 stale-floor items out of the files (one
+    of the 21, and one that left the monthly file); SAP keeps their floor
+    until a manual change.
+  - **Tests:** ss-stat, rate-decay and rate-decay-export updated to the new
+    rule, as strict or stricter, with new checks for both guards, the SAP file
+    minimum, «מאחורי החישוב», the 4-topics card and the card line.
