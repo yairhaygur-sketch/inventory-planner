@@ -1864,3 +1864,9 @@ BZ is the single financial source of truth.
     and the row stays ≤36px; they gain the glass look, a rolling counter (the
     real number stays in `.n` at all times), a hover lift and a gradient mark
     that slides to the active card.
+  - **Background and colors (BOLD3):** the planner chose «orange only for the
+    primary button» (amber already means «runs out this month») and «subtle
+    background patches». Warm paper, a warm-dark top bar with a thin gradient
+    line, three faint drifting patches behind everything; the table and panels
+    stay opaque. Only «ייצוא לאקסל» gets the gradient, with dark ink on a solid
+    base colour so contrast is measurable. `?topics` is untouched.
