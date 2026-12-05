@@ -4075,6 +4075,21 @@ body.dark::before{opacity:.75}
 #exportXls:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(255,106,61,.4)}
 #exportXls .ico{color:#1d1b22}
 @media (prefers-reduced-motion:reduce){body::before{animation:none}#exportXls{transition:none}#exportXls:hover{transform:none}}
+/* ============ BOLD4 — טבלה ושורות (תצוגה בלבד, אושר 5.12) ============
+   · כניסה מדורגת: כשנפתחת רשימה אחרת, עשר השורות הראשונות נכנסות אחת אחרי השנייה
+     (16ms הפרש, 0.22 שנ׳ כל אחת — הכול נגמר תוך כ-0.4 שנ׳). רק במעבר רשימה, לא בכל
+     ציור מחדש (סימון «טופל», גלילה), כדי שהטבלה לא «תהבהב» בזמן עבודה.
+   · ריחוף: פס כתום דק בצד ההתחלה ומעבר רך של הרקע.
+   · שורה נבחרת: הפס הופך לגרדיאנט הקו; הרקע נשאר --mark-bg. שורה שמסומנת ל-SAP
+     שומרת את הפס הכחול שלה (--steady) — זה מצב, לא הדגשה.
+   · פסי כיסוי מהסקיצה לא נכנסו: אין בטבלה עמודת כיסוי, והוספת עמודה היא שינוי תצוגת נתונים. */
+#tbl tbody tr[data-i]>td{transition:background-color .15s var(--bl-ease)}
+#tbl tbody tr[data-i]:hover>td:first-child{box-shadow:inset -3px 0 0 rgba(255,106,61,.75)}
+#tbl tbody tr.sel:not(:has(.sapsel:checked))>td:first-child{box-shadow:none;background-image:linear-gradient(180deg,var(--bl-a),var(--bl-b) 60%,var(--bl-c));
+ background-size:3px 100%;background-position:right center;background-repeat:no-repeat}
+#tbl tbody.ent tr[data-i]{animation:blrow .22s var(--bl-ease) both;animation-delay:calc(var(--ri,10) * 16ms)}
+@keyframes blrow{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){#tbl tbody.ent tr[data-i]{animation:none}#tbl tbody tr[data-i]>td{transition:none}}
 </style>
 </head>
 <body>
@@ -11827,7 +11842,16 @@ function vlist(id,ents,o){
  /* נעילת רוחב שייכת לרשימה שננעלה; רשימה קצרה (מצוירת כולה) — פריסה רגילה */
  tb.parentNode._lockW=tb.parentNode._lockBase=null;tb.parentNode.classList.remove('vfix');hfitOff(tb.parentNode);
  if(!ents.length){tb.innerHTML=o.empty||'';applyColWidths();st.wire&&st.wire();return st}
- vdraw(st,true);if(ents.length<=VFULL){applyColWidths();hfit(tb.parentNode)}return st}
+ vdraw(st,true);if(ents.length<=VFULL){applyColWidths();hfit(tb.parentNode)}
+ if(id==='tbl')rowsEnter(tb);return st}
+/* BOLD4 — כניסה מדורגת, רק כשהרשימה עצמה התחלפה (מסלול אחר). transform ו-opacity בלבד:
+   הגבהים שנמדדו ב-vdraw אינם מושפעים. */
+let ROWS_ENTER_KEY='';
+function rowsEnter(tb){const k=typeof mode!=='undefined'?mode:'';if(k===ROWS_ENTER_KEY)return;ROWS_ENTER_KEY=k;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ let n=0;for(const tr of tb.querySelectorAll('tr[data-i]')){if(n<10)tr.style.setProperty('--ri',n);n++;if(n>=10)break}
+ tb.classList.remove('ent');void tb.offsetWidth;tb.classList.add('ent');
+ clearTimeout(tb._entT);tb._entT=setTimeout(()=>tb.classList.remove('ent'),600)}
 function vdraw(st,force){
  const {ents,box,tb}=st,n=ents.length;
  if(!n||VL[st.id]!==st||!tb.isConnected)return;
