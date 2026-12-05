@@ -4050,6 +4050,31 @@ td.num .neg{unicode-bidi:isolate;direction:ltr}
 /* הסמל הגדול נשאר רק בלוח הראשון — בשורה הצרה הוא עלה על הכותרת (נמדד: «פריטים בעודף…» ב-1366) */
 .dh-door:not(.d1) .dh-art{display:none}
 @media (max-height:820px){.dh-door:not(.d1) .dh-s{display:none}.dh-door:not(.d1){grid-template-areas:"n k go" "n t go"}}
+/* ============ BOLD3 — רקע וצבעים (תצוגה בלבד, אושר 5.12) ============
+   המעתד: «כתום רק לכפתור הראשי» ו«כתמים עדינים, שלא יפריעו לקרוא».
+   · הנייר מקבל גוון חם (כמו בסקיצה) והרצועה העליונה כהה-חמה במקום נייבי.
+     בהירות כמעט זהה, ולכן יחסי הניגודיות נשארים (contrast.js, shell-contrast).
+   · שלושה כתמים חלשים זזים לאט מאחורי הכול — רואים אותם רק בשוליים. הטבלה
+     והלוחות נשארים אטומים, כך שהמספרים תמיד על רקע מלא.
+   · הגרדיאנט רק על הכפתור הראשי של המסך («ייצוא לאקסל»), עם דיו כהה (לבן על
+     כתום נותן 3:1). שאר הכפתורים נשארים ניטרליים; הענבר של «אוזל החודש» נשאר שלו.
+   הכלי המורחב בלבד: תצוגת ?topics (html.lite) לא משתנה.
+   · קו גרדיאנט דק מתחת לרצועה העליונה — סימן המותג, פעם אחת למסך. */
+:root:not(.lite){--paper:#F4F1EC;--bg:#F4F1EC;--panel0:#F4F1EC;--shell:#18151F;--shell-btn:#24202D;--shell-btn-h:#2F2A3A;--shell-track:#2A2533}
+:root:not(.lite) body.dark{--paper:#0D0B12;--bg:#0D0B12;--panel0:#0D0B12}
+:root:not(.lite) .top::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:var(--bl-grad3);opacity:.85;pointer-events:none}
+:root:not(.lite) body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+ background:radial-gradient(38% 32% at 18% 22%,rgba(255,170,90,.22),transparent 70%),
+  radial-gradient(34% 30% at 82% 78%,rgba(255,120,170,.14),transparent 70%),
+  radial-gradient(30% 28% at 70% 12%,rgba(110,160,255,.12),transparent 70%);
+ animation:bldrift 60s ease-in-out infinite alternate}
+body.dark::before{opacity:.75}
+@keyframes bldrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-4%,3%,0) rotate(4deg)}}
+#exportXls{background:var(--bl-grad) #ff8f42;border-color:transparent;color:#1d1b22;box-shadow:var(--bl-glow);
+ transition:transform var(--bl-t) var(--bl-spring),box-shadow var(--bl-t) var(--bl-ease)}
+#exportXls:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(255,106,61,.4)}
+#exportXls .ico{color:#1d1b22}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}#exportXls{transition:none}#exportXls:hover{transform:none}}
 </style>
 </head>
 <body>
