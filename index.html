@@ -388,16 +388,26 @@ button.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #detail .cstrip .cs.g.n{background:transparent;border-color:var(--line2)}
 #detail .cstrip .cs.g.n b{color:var(--ink)}
 .fixbox .dlt.up{color:var(--high)}
-/* TODAY1: ארבעה טאבים דקים מעל הרשימה — טוקני הכלי, צבע התחום בקו התחתון בלבד */
-.qtabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--surface)}
-.qtab{display:inline-flex;align-items:baseline;gap:7px;padding:7px 12px 6px;border:0;border-bottom:2px solid transparent;background:none;
- color:var(--ink-2);font:inherit;font-size:var(--f-sm,13px);font-weight:600;cursor:pointer;margin-bottom:-1px}
-.qtab:hover{color:var(--ink)}
-.qtab .n{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-3);font-weight:600}
-.qtab .n.zero{font-weight:400}
-.qtab.on{color:var(--ink);border-bottom-color:var(--c)}
-.qtab.on .n{color:var(--ink)}
-.qtab:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+/* TODAY1: ארבעה טאבים דקים מעל הרשימה. BOLD2 (5.12, «להפוך את הלשוניות לכרטיסים»): אותם ארבעה
+   כפתורים, אותם יעדים ומונים, בקו הנועז — כרטיסי זכוכית נמוכים (השורה נשארת ≤36px, today1),
+   מונה מתגלגל, הרמה בריחוף, וסימון בגרדיאנט שקופץ בין הכרטיסים. צבע התחום נשאר כנקודה. */
+.qtabs{position:relative;display:flex;gap:8px;padding:3px 10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.qtab{position:relative;display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 12px;border:1px solid var(--bl-glass-line);border-radius:var(--bl-r-s);
+ background:var(--bl-glass);color:var(--ink-2);font:inherit;font-size:var(--f-sm,13px);font-weight:600;cursor:pointer;
+ transition:transform var(--bl-t) var(--bl-spring),box-shadow var(--bl-t) var(--bl-ease),border-color var(--bl-t) var(--bl-ease),color .2s}
+.qtab::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c);flex:none;opacity:.85}
+.qtab:hover{color:var(--ink);transform:translateY(-1px);box-shadow:0 6px 16px rgba(60,40,20,.12)}
+.qtab .n{position:relative;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:15px;color:var(--ink);font-weight:800;letter-spacing:-.3px}
+.qtab .n.zero{font-weight:500;color:var(--ink-3)}
+.qtab .nw{position:relative;display:inline-block}
+.qtab .nr{position:absolute;inset:0;display:none;font:inherit;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:15px;font-weight:800;letter-spacing:-.3px;color:var(--ink);pointer-events:none;white-space:nowrap}
+.qtab .nw.rolling .n{visibility:hidden}.qtab .nw.rolling .nr{display:block}
+.qtab.on{color:var(--ink);border-color:rgba(255,106,61,.45);box-shadow:var(--bl-glow)}
+.qtab.on .n,.qtab.on .nr{color:var(--bl-amtx)}
+.qind{position:absolute;bottom:-1px;left:0;height:2px;width:0;border-radius:2px;background:var(--bl-grad3);pointer-events:none;
+ transition:transform .45s var(--bl-spring),width .45s var(--bl-spring)}
+.qtab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.qtab,.qind{transition:none!important}.qtab:hover{transform:none}}
 /* UX4 — עם תווית «מסונן», ההסבר הקבוע מתקצר ראשון, לפני התווית */
 #w_queue .phd:has(#subChip:not([hidden])) #phdSub{flex:1 1 0}
 #subChip .subx{background:none;border:0;padding:0 2px;color:inherit;font:inherit;cursor:pointer;line-height:1}
@@ -9841,8 +9851,27 @@ function qtabsRender(){const el=document.getElementById('qtabs');if(!el)return;
  const has=typeof ALL!=='undefined'&&ALL&&ALL.length;el.hidden=!has||cur==='moves';if(el.hidden)return;
  el.innerHTML=QTABS.map(([k,t,c])=>{const n=navCount(k).n,a=AREA_OF[k]||k;
   const on=mode===k||(a===k&&(AREA_OF[mode]||mode)===k);
-  return `<button type="button" class="qtab${on?' on':''}" data-qtab="${k}" style="--c:var(--${c})" aria-pressed="${on}"${on?' aria-current="page"':''} title="${esc(t)} — ${esc(NAV_WHAT[k]||'')}"><span class="t">${esc(t)}</span><span class="n${n?'':' zero'}" dir="ltr">${n.toLocaleString('he-IL')}</span></button>`}).join('');
- el.querySelectorAll('[data-qtab]').forEach(b=>b.onclick=()=>setMode(b.dataset.qtab))}
+  return `<button type="button" class="qtab${on?' on':''}" data-qtab="${k}" style="--c:var(--${c})" aria-pressed="${on}"${on?' aria-current="page"':''} title="${esc(t)} — ${esc(NAV_WHAT[k]||'')}"><span class="t">${esc(t)}</span><span class="nw"><span class="n${n?'':' zero'}" dir="ltr">${n.toLocaleString('he-IL')}</span><span class="nr" dir="ltr" aria-hidden="true"></span></span></button>`}).join('')+'<span class="qind" aria-hidden="true"></span>';
+ el.querySelectorAll('[data-qtab]').forEach(b=>b.onclick=()=>setMode(b.dataset.qtab));
+ qtabsMotion(el)}
+/* BOLD2 — תנועה בלבד. המספר האמיתי תמיד ב-.n (טקסט, קורא מסך, בדיקות); .nr הוא שכבה
+   מוסתרת מקוראי מסך שמגלגלת מהערך הקודם אל האמיתי ב-0.7 שניות ונעלמת. הסימון בגרדיאנט
+   מחליק מהכרטיס הקודם אל הפעיל. reduced-motion: בלי גלגול ובלי החלקה. */
+const QT_LAST={};let QT_IND=null;
+function qtabsMotion(el){
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ el.querySelectorAll('[data-qtab]').forEach(b=>{const k=b.dataset.qtab,nEl=b.querySelector('.n'),to=+nEl.textContent.replace(/\D/g,'')||0;
+  const from=k in QT_LAST?QT_LAST[k]:0;QT_LAST[k]=to;if(still||from===to)return;
+  const w=b.querySelector('.nw'),r=b.querySelector('.nr'),t0=performance.now(),D=700;w.classList.add('rolling');
+  const step=now=>{if(!r.isConnected)return;const q=Math.min(1,(now-t0)/D),e=1-Math.pow(1-q,3);
+   r.textContent=Math.round(from+(to-from)*e).toLocaleString('he-IL');
+   if(q<1)requestAnimationFrame(step);else w.classList.remove('rolling')};
+  requestAnimationFrame(step)});
+ const ind=el.querySelector('.qind'),on=el.querySelector('.qtab.on');if(!ind)return;
+ if(!on){ind.style.width='0';QT_IND=null;return}
+ const x=on.offsetLeft+10,wd=on.offsetWidth-20;
+ if(QT_IND&&!still){ind.style.transition='none';ind.style.transform=`translateX(${QT_IND.x}px)`;ind.style.width=QT_IND.w+'px';ind.offsetWidth;ind.style.transition=''}
+ ind.style.transform=`translateX(${x}px)`;ind.style.width=wd+'px';QT_IND={x,w:wd}}
 let RAILGRP_OPEN=false;try{RAILGRP_OPEN=localStorage.getItem('planner_railgrp')==='1'}catch(_){}
 function tiles(){
  const t=document.getElementById('tabs');

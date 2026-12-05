@@ -1858,3 +1858,9 @@ BZ is the single financial source of truth.
     loading screen is the first component on it. The approved order: loading
     screen, top cards, background and colors, table and rows, rail and item
     card — one merge request each.
+  - **Top cards (BOLD2):** the planner chose «turn the tabs into cards» and
+    «no chart, only real numbers» (a one-day report has no history, so a
+    sparkline would be invented). The four tabs keep their targets and counts
+    and the row stays ≤36px; they gain the glass look, a rolling counter (the
+    real number stays in `.n` at all times), a hover lift and a gradient mark
+    that slides to the active card.
