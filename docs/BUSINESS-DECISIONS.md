@@ -1834,3 +1834,20 @@ BZ is the single financial source of truth.
   - **Tests:** ss-stat, rate-decay and rate-decay-export updated to the new
     rule, as strict or stricter, with new checks for both guards, the SAP file
     minimum, «מאחורי החישוב», the 4-topics card and the card line.
+
+- **2026-12-05 · A new design line for the full tool, starting with the
+  loading screen (LOADER2, display only).**
+  - **The planner's answers:** the line «more bold», «more animations», the
+    loading screen «into the tool now», and light/dark «follows the computer».
+    The prototype (graphite, amber for actions, animations, both modes) lives
+    outside the repo as a design canvas.
+  - **The loading screen:** percent, a filling bar and the four real stages
+    (read from disk, parse, read the sheet, calculate), each ticked when done.
+  - **Honest percent:** each stage owns a slice of the bar; inside a stage the
+    bar approaches the slice's end and never crosses it until the stage is
+    done. 100% appears only in «הדוח מוכן», after the calculation finished, in
+    a separate box that hides by itself (#loadbox still closes the moment the
+    load ends). During the calculation the page is busy, so the number stands
+    still until the end — splitting the pipeline was offered, not done.
+  - **Unchanged:** every number, queue, screen and export (business-guard on
+    the real report: 0 differences); the export box keeps its look.

@@ -127,6 +127,39 @@ body{font-family:"Heebo","Segoe UI",Arial,Helvetica,sans-serif;background:#f3f5f
 .lbspin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:lbspin .8s linear infinite;flex:none}
 @keyframes lbspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.lbspin{animation:none;border-top-color:var(--line)}}
+/* ============ LOADER2 — מסך הטעינה (תצוגה בלבד, אושר 5.12) ============
+   אחוזים, פס מתמלא ושלבים. האחוזים נבנים מהשלבים האמיתיים (zPct): לכל
+   שלב קטע בפס, ובתוך שלב הפס מתקרב לסוף הקטע ואינו חוצה אותו עד שהשלב
+   נגמר. 100% מופיע רק ב«הדוח מוכן» (#loaddone), אחרי שהחישוב באמת הסתיים.
+   בזמן החישוב הדף תפוס (הצינור סינכרוני), ולכן המספר עומד — הברק על
+   הפס הוא אנימציית transform וממשיך לרוץ. */
+.loadbox.lb2,.loaddone{width:min(520px,calc(100vw - 32px));padding:16px 18px;border-radius:16px;box-shadow:0 18px 50px rgba(15,23,42,.22)}
+.loadbox.lb2{animation:lbin .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lbin{from{opacity:0;transform:translateX(50%) translateY(-10px) scale(.98)}to{opacity:1;transform:translateX(50%)}}
+.lbh{display:flex;align-items:center;gap:12px}
+.lbic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(245,165,36,.16);color:#b86b00;flex:none}
+.lbic.ok{background:rgba(31,157,99,.14);color:#1a8f57}
+.lbtt{font-weight:700;font-size:15px}
+.lbf{color:var(--dim);font-size:12px}
+.lbpct{margin-inline-start:auto;font:700 28px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;direction:ltr;min-width:84px;text-align:left}
+.lbpct small{font-size:15px;color:var(--dim);margin-left:2px}
+.lbtr{position:relative;height:8px;border-radius:8px;background:var(--line);margin-top:14px;overflow:hidden}
+.lbfill{position:absolute;inset-block:0;inset-inline-start:0;width:0;border-radius:8px;overflow:hidden;background:linear-gradient(270deg,#f5a524,#ffc35c);box-shadow:0 0 14px rgba(245,165,36,.45);transition:width .25s linear}
+.lbfill::after{content:"";position:absolute;inset-block:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:lbsheen 1.3s linear infinite}
+.lbfill.ok{background:linear-gradient(270deg,#1f9d63,#3dd68c);box-shadow:0 0 14px rgba(31,157,99,.4)}.lbfill.ok::after{animation:none;display:none}
+@keyframes lbsheen{from{transform:translateX(260%)}to{transform:translateX(-130%)}}
+.lbsteps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:2px}
+.lbsteps li{display:flex;align-items:center;gap:10px;min-height:28px;color:var(--dim);transition:color .3s}
+.lbsteps li.now{color:var(--ink);font-weight:600}.lbsteps li.done{color:var(--ink)}
+.lbsteps .lbk{width:18px;height:18px;display:grid;place-items:center;flex:none}
+.lbsteps .lbdot{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.lbsteps .lbn{margin-inline-start:auto;color:var(--dim);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
+.lbsteps li.done .lbk path{stroke-dasharray:24;animation:lbchk .4s ease-out both}
+@keyframes lbchk{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.lbfoot{display:flex;align-items:center;gap:10px;margin-top:10px}.lbhint{flex:1;color:var(--dim);font-size:12px}
+.loaddone{position:fixed;z-index:450;inset-block-start:64px;inset-inline-start:50%;transform:translateX(50%);background:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:13px;line-height:1.5;transition:opacity .4s,transform .4s}
+.loaddone[hidden]{display:none}.loaddone.out{opacity:0;transform:translateX(50%) translateY(-8px)}
+@media (prefers-reduced-motion:reduce){.loadbox.lb2,.lbfill,.lbfill::after,.lbsteps li,.lbsteps li.done .lbk path,.loaddone{animation:none!important;transition:none!important}}
 .dash{flex:1 1 auto;min-height:0;overflow:auto;padding:10px 14px 14px;display:grid;grid-template-columns:minmax(210px,1.1fr) minmax(500px,2.65fr) minmax(320px,1.55fr);grid-template-rows:auto minmax(520px,1fr) minmax(360px,.65fr);gap:10px;align-content:stretch}
 .widget{position:relative;background:var(--panel);border:1px solid #dfe4eb;border-radius:10px;box-shadow:none;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .12s,transform .12s;min-height:0}
 .widget.dragover{box-shadow:0 0 0 2px var(--acc),var(--shadowH)}
@@ -4078,6 +4111,7 @@ td.num .neg{unicode-bidi:isolate;direction:ltr}
 </div>
 <div class="diag" id="diag"></div>
 <div class="loadbox" id="loadbox" role="status" aria-live="polite" hidden></div>
+<div class="loaddone" id="loaddone" role="status" aria-live="polite" hidden></div>
 <!-- ============ מסילת ניווט קבועה ============
      שישה תחומי עבודה בצד ההתחלה (ימין ב-RTL). קודם הם היו שורת
      טאבים שנדחקה מעל הטבלה וגזלה ממנה גובה; כאן הם עמודה קבועה
@@ -14488,7 +14522,7 @@ function zReadWorker(buf,job){return new Promise((res,rej)=>{
  const w=zWorker();if(!w){rej({infra:'none'});return}
  job.worker=w;let names=null,got=false;
  w.onmessage=e=>{if(job.dead)return;got=true;const d=e.data;
-  if(d.t==='names'){names=d.names;return}
+  if(d.t==='names'){names=d.names;zSub(job,'sheet',`${names.length} ${names.length===1?'גיליון':'גיליונות'}`);return}
   if(d.t==='sheet'){const best=zFind(d.a,d.nm);if(best){w.terminate();res({names,best})}else w.postMessage({t:'next'});return}
   if(d.t==='end'){w.terminate();res({names,best:null});return}
   if(d.t==='err'){w.terminate();const er=new Error(d.msg);er.name=d.name;rej(er)}};
@@ -14497,16 +14531,59 @@ function zReadWorker(buf,job){return new Promise((res,rej)=>{
  w.onmessageerror=()=>{w.terminate();rej({infra:'message'})};
  w.postMessage({t:'read',buf,opt:XOPT},[buf])})}
 /* ---- מצב הטעינה על המסך ---- */
-function zBox(html){const el=document.getElementById('loadbox');if(!el)return;
+function zBox(html){const el=document.getElementById('loadbox');if(!el)return;el.classList.remove('lb2');
  if(html==null){el.hidden=true;el.innerHTML='';return}el.innerHTML=html;el.hidden=false}
 function zSize(n){return n>=1048576?(n/1048576).toFixed(n>=10485760?0:1)+'MB':Math.max(1,Math.round(n/1024))+'KB'}
+/* LOADER2 — ארבעת השלבים האמיתיים של הטעינה. job.sub מתקדם מ-zLoad
+   (הקובץ נקרא מהדיסק) ומ-zReadWorker (הודעת names — הקובץ פוענח);
+   job.stage==='calc' הוא הצינור. */
+const LB_STEPS=[['disk','קריאת הקובץ מהדיסק'],['parse','פענוח הקובץ'],['sheet','קריאת הגיליון'],['calc','חישוב ההמלצות והסיווג']];
+const LB_ICO_FILE='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
+const LB_ICO_OK='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(31,157,99,.15)"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#1a8f57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function zSub(job,sub,note){if(!job||job.dead)return;const k=LB_STEPS.findIndex(s=>s[0]===job.sub);
+ job.notes=job.notes||{};if(k>=0&&note!=null)job.notes[job.sub]=note;job.sub=sub;job.subT=performance.now();zDraw(job)}
+/* האחוז מהשלב: [מ, עד, קבוע זמן בשניות לפי גודל הקובץ]. בתוך שלב — עד 94%
+   מהקטע, ואף פעם לא אחורה. זו הערכה של התקדמות בתוך שלב, לא מדידה. */
+function zPct(job){const mb=Math.max(.05,job.file.size/1048576);
+ const S={disk:[0,8,.15+.03*mb],parse:[8,58,.5+.35*mb],sheet:[58,66,.2+.08*mb],calc:[66,99,1]}[job.stage==='calc'?'calc':(job.sub||'disk')];
+ const dt=(performance.now()-(job.subT||job.t0))/1000;
+ job.pmax=Math.max(job.pmax||0,S[0]+(S[1]-S[0])*.94*(1-Math.exp(-dt/S[2])));return job.pmax}
 function zDraw(job){if(!job||job.dead)return;const sec=Math.round((performance.now()-job.t0)/1000);
- const f=`«${esc(job.file.name)}» · ${zSize(job.file.size)}`;
- if(job.stage==='calc'){zBox(`<div class="lbt"><span class="lbspin" aria-hidden="true"></span>מחשב את ההמלצות…</div><div class="lbs">${f} · ${sec} שנ׳</div>`);return}
- zBox(`<div class="lbt"><span class="lbspin" aria-hidden="true"></span>קורא את הדוח…</div>
-  <div class="lbs">${f} · ${sec} שנ׳${job.via==='main'?' · קריאה רגילה — הדף עשוי לא להגיב עד שתסתיים':' · אפשר להמשיך לעבוד בזמן הקריאה'}</div>
-  ${job.via==='main'?'':'<div class="lbr"><button type="button" class="btn" id="lbCancel">בטל טעינה</button></div>'}`);
- const c=document.getElementById('lbCancel');if(c)c.onclick=()=>zCancel()}
+ const el=document.getElementById('loadbox');if(!el)return;
+ const calc=job.stage==='calc',cancel=!calc&&job.via!=='main';
+ if(!el.classList.contains('lb2')||!el.querySelector('.lbh')){el.classList.add('lb2');job.lbKey='';
+  el.innerHTML=`<div class="lbh"><span class="lbic">${LB_ICO_FILE}</span><div><div class="lbtt"></div>
+   <div class="lbf"><bdi>«${esc(job.file.name)}»</bdi> · <bdi>${zSize(job.file.size)}</bdi> · <span class="lbsec" aria-hidden="true"></span></div></div>
+   <div class="lbpct" aria-hidden="true"><span class="lbpn">0</span><small>%</small></div></div>
+   <div class="lbtr" aria-hidden="true"><div class="lbfill"></div></div>
+   <ol class="lbsteps">${LB_STEPS.map(s=>`<li data-s="${s[0]}"><span class="lbk"></span><span>${s[1]}</span><span class="lbn"></span></li>`).join('')}</ol>
+   <div class="lbfoot"><span class="lbhint"></span></div>`;
+  el.hidden=false}
+ const q=s=>el.querySelector(s);
+ q('.lbsec').textContent=`${sec} שנ׳`;
+ const p=zPct(job);q('.lbpn').textContent=Math.floor(p);q('.lbfill').style.width=p.toFixed(1)+'%';
+ const cur=calc?3:Math.max(0,LB_STEPS.findIndex(s=>s[0]===(job.sub||'disk')));
+ /* השלבים, הכותרת והכפתור נבנים מחדש רק כשהם משתנים — כך הספינר והסימון אינם מתחילים מחדש כל 100ms */
+ const key=cur+'|'+job.via+'|'+cancel;if(job.lbKey===key)return;job.lbKey=key;
+ q('.lbtt').textContent=calc?'מחשב את ההמלצות…':'קורא את הדוח…';
+ el.querySelectorAll('.lbsteps li').forEach((li,i)=>{const st=i<cur?'done':i===cur?'now':'';li.className=st;
+  li.querySelector('.lbk').innerHTML=st==='done'?LB_ICO_OK:st==='now'?'<span class="lbspin" aria-hidden="true"></span>':'<span class="lbdot"></span>';
+  li.querySelector('.lbn').textContent=st==='done'?((job.notes||{})[LB_STEPS[i][0]]||''):''});
+ q('.lbhint').textContent=job.via==='main'?'קריאה רגילה — הדף עשוי לא להגיב עד שתסתיים':calc?'הכול קורה בדפדפן — שום נתון לא נשלח החוצה':'אפשר להמשיך לעבוד בזמן הקריאה';
+ const foot=q('.lbfoot'),old=document.getElementById('lbCancel');
+ if(cancel&&!old){const b=document.createElement('button');b.type='button';b.className='btn';b.id='lbCancel';b.textContent='בטל טעינה';b.onclick=()=>zCancel();foot.appendChild(b)}
+ else if(!cancel&&old)old.remove()}
+/* «הדוח מוכן» — 100% אחרי שהחישוב באמת הסתיים. תיבה נפרדת מ-#loadbox,
+   כי #loadbox יורדת ברגע שהטעינה נגמרת (worker-load.test). יורדת לבד. */
+function zDone(job){const el=document.getElementById('loaddone');if(!el||!ALL)return;
+ const s=((performance.now()-job.t0)/1000).toFixed(1);
+ el.innerHTML=`<div class="lbh"><span class="lbic ok">${LB_ICO_OK}</span><div><div class="lbtt">הדוח מוכן</div>
+  <div class="lbf">${ALL.length.toLocaleString('he-IL')} פריטים · ${s} שנ׳</div></div>
+  <div class="lbpct" aria-hidden="true">100<small>%</small></div></div>
+  <div class="lbtr" aria-hidden="true"><div class="lbfill ok" style="width:100%"></div></div>`;
+ clearTimeout(zDone.t);el.classList.remove('out');el.hidden=false;
+ zDone.t=setTimeout(()=>{el.classList.add('out');zDone.t=setTimeout(()=>{el.hidden=true;el.classList.remove('out')},450)},2200)}
+function zDoneHide(){const el=document.getElementById('loaddone');if(!el)return;clearTimeout(zDone.t);el.hidden=true;el.classList.remove('out')}
 function zMark(job){try{localStorage.setItem(LOAD_KEY,JSON.stringify({n:job.file.name,s:job.file.size,t:Date.now()}))}catch(_){}}
 function zEnd(job){if(job){job.dead=true;clearInterval(job.timer);if(job.worker)try{job.worker.terminate()}catch(_){}}
  if(LOADJOB===job){LOADJOB=null;zBox(null)}
@@ -14523,19 +14600,22 @@ function zFail(job,err,head,txt){zEnd(job);
 function zLoad(file,opt){
  if(LOADJOB){const old=LOADJOB;if(old.stage==='calc')return;zEnd(old)}
  if(typeof XJOB!=='undefined'&&XJOB)xCancel(true);   /* L3: ייצוא שבהכנה אינו ממתין לנתונים חדשים */
- const job={id:++ZJOB,file,opt,t0:performance.now(),stage:'read',via:'worker',prevUpd:document.getElementById('updated').textContent};
+ const job={id:++ZJOB,file,opt,t0:performance.now(),stage:'read',sub:'disk',via:'worker',prevUpd:document.getElementById('updated').textContent};
  LOADJOB=job;zMark(job);
  document.getElementById('updated').textContent='קורא קובץ...';
- zDraw(job);job.timer=setInterval(()=>zDraw(job),1000);
+ zDoneHide();zDraw(job);job.timer=setInterval(()=>zDraw(job),100);
  const diskErr=()=>zFail(job,null,'הדפדפן לא הצליח לפתוח את הקובץ',`⛔ הדפדפן לא הצליח לקרוא את הקובץ מהדיסק — ייתכן שהוא נעול בתוכנה אחרת, או שהוא על כונן רשת שנותק. נסה להעתיק אותו לשולחן העבודה ולהעלות משם. · בנייה ${BUILD}`);
- const go=r=>{if(job.dead)return;job.stage='calc';zDraw(job);
+ const go=r=>{if(job.dead)return;job.notes=job.notes||{};
+  if(!job.notes.parse&&r&&r.names)job.notes.parse=`${r.names.length} ${r.names.length===1?'גיליון':'גיליונות'}`;
+  job.notes.sheet=r&&r.best?`${r.best.rows.length.toLocaleString('he-IL')} שורות`:'';
+  job.stage='calc';zDraw(job);
   /* שני פריימים: «מחשב…» מצויר לפני שהצינור תופס את הדף */
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!job.dead)zCommit(r,job)}))};
  const main=()=>{if(job.dead)return;job.via='main';LOADVIA='main';zDraw(job);
   /* פריים אחד כדי שהודעת «קריאה רגילה» תצויר לפני שהדף נתפס */
-  setTimeout(()=>{if(job.dead)return;file.arrayBuffer().then(buf=>{if(job.dead)return;
+  setTimeout(()=>{if(job.dead)return;file.arrayBuffer().then(buf=>{if(job.dead)return;zSub(job,'parse',zSize(file.size));
    let r;try{r=zReadMain(buf)}catch(err){console.error(err);zFail(job,err);return}go(r)},diskErr)},30)};
- file.arrayBuffer().then(buf=>{if(job.dead)return;LOADVIA='worker';
+ file.arrayBuffer().then(buf=>{if(job.dead)return;LOADVIA='worker';zSub(job,'parse',zSize(file.size));
   zReadWorker(buf,job).then(go,err=>{if(job.dead)return;
    if(err&&err.infra){main();return}            /* ה-Worker עצמו לא עבד — גיבוי */
    console.error(err);zFail(job,err)})},diskErr)}
@@ -14665,7 +14745,7 @@ function zCommit(r,job){const t0=job.t0,opt=job.opt,best=r.best;try{
      שם המסך אבל לא את ה-track שלו, ובלי הקריאה הזאת המסילה סימנה
      «מרכז עבודה» בזמן שהטבלה הציגה את «רכש ואספקות». */
   setMode(modeSaved()||mode,undefined,true);   /* POS1: דוח חדש — כל רשימה מתחילה מהראש */
-  colFilters={};apply();welToggle();LOADMS=Math.round(performance.now()-t0);showBrief(HRUN);doorsShow(true)}catch(err){console.error(err);
+  colFilters={};apply();welToggle();LOADMS=Math.round(performance.now()-t0);zDone(job);showBrief(HRUN);doorsShow(true)}catch(err){console.error(err);
   /* ============ LOAD_ERR_SCOPE ============
      ה-try הזה עוטף את *כל* הצינור — פענוח, סיווג, רינדור ושחזור
      המסך האחרון. כלומר תקלה בכל אחד מהם הציגה «שגיאה בקריאת הקובץ»
