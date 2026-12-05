@@ -4093,15 +4093,16 @@ body.dark::before{opacity:.75}
 @media (prefers-reduced-motion:reduce){#tbl tbody.ent tr[data-i]{animation:none}}
 /* ============ BOLD5 — סרגל הצד וכרטיס הפריט (תצוגה בלבד, אושר 5.12) ============
    · סרגל הצד: הסימון של התחום הנוכחי הוא משטח אחד (.rind) שקופץ בקפיצה קלה מהתחום
-     הקודם אל החדש. אותו משטח ואותו פס צבע-התחום שהיו על השורה הנבחרת — עכשיו הם זזים.
+     הקודם אל החדש. פס צבע-התחום נשאר על השורה הנבחרת עצמה (OPEN7, open7.test) — רק
+     המשטח זז.
      הטקסט של השורה הנבחרת נשאר בדיו הסרגל, על רקע הסרגל (נמדד ב-shell-contrast).
    · כרטיס הפריט: נכנס בעקומת הקפיצה של הקו (במקום ease), ובראשו קו גרדיאנט דק שמצייר
      את עצמו פעם אחת בפתיחה. בלי תנועה חוזרת. */
 :root:not(.lite) .rail .tabs.hasind{position:relative}
 :root:not(.lite) .rail .tabs.hasind>.tab.navtab{z-index:1}
-:root:not(.lite) .rail .tabs.hasind>.tab.navtab.sel,:root:not(.lite) body[data-area] .rail .tabs.hasind>.tab.navtab.sel{background:transparent;box-shadow:none}
+:root:not(.lite) .rail .tabs.hasind>.tab.navtab.sel{background:transparent}
 .rind{position:absolute;inset-inline:8px;top:0;height:0;border-radius:var(--r-md);background:var(--shell-btn-h);
- box-shadow:inset -3px 0 0 var(--arail,transparent),inset 0 0 0 1px var(--shell-track);pointer-events:none;z-index:0;
+ box-shadow:inset 0 0 0 1px var(--shell-track);pointer-events:none;z-index:0;
  transition:transform .45s var(--bl-spring),height .3s var(--bl-ease)}
 :root:not(.lite) .wdetail{transition:transform .22s var(--bl-spring)}
 :root:not(.lite) .wdetail::before{content:"";position:absolute;inset-inline:0;top:0;height:2px;background:var(--bl-grad3);
