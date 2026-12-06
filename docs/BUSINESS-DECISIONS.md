@@ -1882,3 +1882,35 @@ BZ is the single financial source of truth.
     one; the area-colour stripe stays on the selected item itself (OPEN7). The item card opens on the line's
     spring curve, with a thin gradient line that draws itself once along its
     top edge. No looping motion.
+
+- **2026-12-06 · Current-month peak (PEAKNOW, approved 6.12).** The planner
+  asked whether the tool flags a peak in the current month; it did not — the
+  current month («צר.החודש») was read but excluded from every calculation, and
+  peaks were detected only in the 11 full months. Display only: the rate, the
+  recommendation, the classification, the work queues and the SAP file are
+  unchanged (a partial month is not enough to change a parameter).
+  - **The rule (the planner's answers):** at least 3 units sold in the current
+    month, and more than the monthly average of the last 3 full months. An item
+    with no consumption in those 3 months (average 0) is included.
+  - **No conversion to a rate:** the report does not carry the day it was
+    exported, so how much of the month has passed is unknown. The partial
+    month is compared with a full-month average — if part of a month already
+    exceeds it, it is a peak for sure. The 3-unit minimum keeps one unit
+    against an average of 0.3 from counting as a peak.
+  - **Measured on the real report (6.12):** 324 items exceed the average with
+    no minimum; 105 with the minimum (17 of them with no consumption in the 3
+    months). 61 of the 105 were not in topic 2 before (not rising, declining
+    or first consumption). Demo: 359.
+  - **Full tool:** a door «פיק החודש» in «planning and MRP», right after «first
+    consumption», with a counter; the list shows the current month, the
+    3-month average and «×N» (or «no consumption in the 3 months»), free stock,
+    open purchase and arrival; largest excess in units first. The three new
+    columns are screen only (noX), like «first consumption». A line in the
+    item card. The full tool now has 26 screens.
+  - **4-topics view:** a sub-category «פיק החודש» (amber) in topic 2
+    («חריגת צריכה»), a «current month (partial)» column on screen (not in the
+    CSV), the two numbers in the card, and for a peak-only item the action
+    «check whether stock and purchase will hold if the pace continues».
+    When a sub-category is selected, every row in it shows that sub-category's
+    status (before: the first matching one, so peak rows showed «demand
+    declining»); the peak sub-category sorts by excess in units.

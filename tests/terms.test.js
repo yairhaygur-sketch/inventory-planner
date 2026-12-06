@@ -21,7 +21,7 @@ const AREAS=[['home','חריגים לטיפול','חריגים לטיפול'],['
  ['catalog','קטלוג פריטים','קטלוג פריטים'],['applied','בקרת יישום','בקרת יישום']];
 /* שלב 2 (21.11): «זירוז ספקים» במעקב רכש; דלתות ה-ROP ו«מעל מכירות 3 שנים» — סינון ברשימה */
 const SUBS={today:['burn','cust'],line:['line','follow','stale'],
- month:['month','tier','floor','floorNR','rise','trend','first','prof'],
+ month:['month','tier','floor','floorNR','rise','trend','first','peak','prof'],
  cap:['cap','capPO','capStop','capBiz','capNone'],catalog:['catalog','moves'],applied:['applied','done']};
 /* מה שהיה לפני TERMS — אסור שיופיע במסילה או בכותרת */
 const OLD=['מרכז עבודה','רכש ואספקות','תכנון ו-MRP','איכות נתונים','בריאות המלאי','כסף תקוע',
@@ -62,13 +62,13 @@ const OLD=['מרכז עבודה','רכש ואספקות','תכנון ו-MRP','א
   setMode('month');const seq=[...document.querySelectorAll('#railsub > *')].map(e=>e.classList.contains('railgrp')?'@':e.dataset.nav||'');
   o.grp=seq.slice(seq.indexOf('@')+1);
   o.txt=document.querySelector('.rail').textContent+' '+document.getElementById('lt').textContent;
-  o.counts=['home','today','line','month','qual','cap','burn','cust','follow','tier','floor','floorNR','trend','rise','first','prof','applied','done','stale','capPO','capStop','capBiz','capNone']
+  o.counts=['home','today','line','month','qual','cap','burn','cust','follow','tier','floor','floorNR','trend','rise','first','peak','prof','applied','done','stale','capPO','capStop','capBiz','capNone']
    .map(k=>[k,navCount(k).n]);
   return o});
  ok('כותרת דלת = התחום · השם המלא של הדלת',['tier','floor'].every(k=>T[k][0].endsWith(' · '+T[k][1])),JSON.stringify([T.tier,T.floor]));
  ok('«הזמנות רכש באיחור» תחת מעקב הזמנות רכש',T.stale[0]==='מעקב הזמנות רכש · הזמנות רכש באיחור',T.stale[0]);
  ok('«טופלו» תחת בקרת יישום',T.done[0]==='בקרת יישום · טופלו',T.done[0]);
- ok('בקרה תקופתית: מלאי ביטחון מינימלי, מגמות, צריכה ראשונה, סוג MRP',JSON.stringify(T.grp)===JSON.stringify(['floor','floorNR','rise','trend','first','prof']),T.grp.join(','));
+ ok('בקרה תקופתית: מלאי ביטחון מינימלי, מגמות, צריכה ראשונה, פיק החודש, סוג MRP',JSON.stringify(T.grp)===JSON.stringify(['floor','floorNR','rise','trend','first','peak','prof']),T.grp.join(','));
  ok('אף שם ישן במסילה או בכותרת',!OLD.some(w=>T.txt.includes(w)),OLD.filter(w=>T.txt.includes(w)).join(','));
  /* הספירות: הבדיקה משווה ל-navCount עצמו בכל דלת — כלומר המסילה מציגה בדיוק
     את מה שהמנוע סופר. ההוכחה שהמספרים לא זזו מול main היא business-guard. */

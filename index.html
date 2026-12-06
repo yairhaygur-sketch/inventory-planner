@@ -7863,7 +7863,7 @@ const NAV=[
 const AREA_COLOR=new Set(['home','today','line','month','cap']);
 /* הדלתות שבתוך כל תחום — כל מסלול ותיק מופיע כאן, ולכן נגיש. */
 const AREA_OF={home:'home',today:'today',burn:'today',cust:'today',done:'applied',
- line:'line',follow:'line',rise:'month',month:'month',floor:'month',trend:'month',first:'month',applied:'applied',
+ line:'line',follow:'line',rise:'month',month:'month',floor:'month',trend:'month',first:'month',peak:'month',applied:'applied',
  tier:'month',floorNR:'month',
  qual:'qual',stale:'line',prof:'month',cap:'cap',catalog:'catalog',moves:'catalog',
  /* CAP_SPLIT — ארבע הידיות, כולן בתוך «בריאות המלאי» */
@@ -7949,7 +7949,7 @@ const SUBNAV={
    ['@','בקרה תקופתית'],
    ['floor','ביטחון מינימלי מעל הצורך','מלאי ביטחון מינימלי (SS) מעל הצורך'],
    ['floorNR','ביטחון מינימלי ללא ביקוש','מלאי ביטחון מינימלי (SS) ללא ביקוש מדיד'],
-   ['rise','ביקוש עולה'],['trend','ביקוש יורד'],['first','צריכה ראשונה'],['prof','שינוי סוג MRP']],
+   ['rise','ביקוש עולה'],['trend','ביקוש יורד'],['first','צריכה ראשונה'],['peak','פיק החודש'],['prof','שינוי סוג MRP']],
  cap:[['cap','כל המלאי העודף'],['capPO','ביטול/דחיית רכש','ביטול או דחיית הזמנות רכש'],['capStop','הקטנת נקודת הזמנה'],
    /* «אין פרמטר לשנות» ולא «ללא פעולה»: זה שם סיווג של המנוע, שמופיע באותה טבלה (21.11) */
    ['capBiz','מימוש מלאי'],['capNone','אין פרמטר לשנות']],
@@ -7978,6 +7978,7 @@ const NAV_WHAT={
 
  trend:'הביקוש ירד בתוך חלון הקצב',
  first:'פריט שלא נצרך מעולם ועכשיו נצרך לראשונה — לבדוק אם להגדיר לו תכנון',
+ peak:'החודש הנוכחי, עוד לפני שנגמר, כבר מעל הממוצע של 3 החודשים המלאים האחרונים',
  rise:'הביקוש עלה ונקודת ההזמנה מפגרת',
  applied:'מה מההמלצות הקודמות יושם ב-SAP, ומה סימנת כטופל',
  done:'פריטים שסימנת כטופלו',
@@ -8298,6 +8299,7 @@ function navCount(k){
   return {n:r.length,hot:hot(r)}}
  if(k==='trend'){const r=trendRows();return {n:r.length,hot:hot(r)}}
  if(k==='first'){const r=firstRows();return {n:r.length,hot:0}}
+ if(k==='peak'){const r=peakRows();return {n:r.length,hot:0}}
  /* המונה הוא אורך הרשימה עצמה. קודם הוא היה סכום של שני מקורות
     בלי ניכוי חפיפה, והמסך הציג משהו אחר לגמרי. */
  if(k==='home'){const r=agendaRows();return {n:r.length,hot:r.filter(x=>x.sev===3).length}}
@@ -8361,6 +8363,8 @@ const MODESET={
  trend:{cur:'all',track:'trend'},
  /* FIRST_FULL — צריכה ראשונה, כמו בתצוגת 4 הנושאים: כל הפריטים, לא תור עבודה */
  first:{cur:'all',track:'first'},
+ /* PEAKNOW — פיק החודש: כל הפריטים, לא תור עבודה */
+ peak:{cur:'all',track:'peak'},
  /* לקוח ממתין — חוצה סיווג, ולכן כל הפריטים ולא תור עבודה */
  cust:{cur:'all',track:'cust'},
  /* הדלי הבוער: הזמנת לקוח שהמלאי אינו מכסה, ואין מולה שום רכש */
@@ -10324,6 +10328,10 @@ function currentRows(){
  if(track==='trend'){const by=trendRows().filter(passColFilters)
    .sort((a,b)=>trendGap(b)*(b.price||0)-trendGap(a)*(a.price||0));
    return sortCol==='sev'?by:sortRowsBy(by)}
+ /* PEAKNOW — החריגה הגדולה ביחידות קודם (החודש הנוכחי פחות הממוצע) */
+ if(track==='peak'){const by=peakRows().filter(passColFilters)
+   .sort((a,b)=>(pkCm(b)-pkA3(b))-(pkCm(a)-pkA3(a))||String(a.pn).localeCompare(String(b.pn)));
+   return sortCol==='sev'?by:sortRowsBy(by)}
  /* FIRST_FULL — הצריכה הגדולה קודם (החודש המלא האחרון והנוכחי יחד) */
  if(track==='first'){const by=firstRows().filter(passColFilters)
    .sort((a,b)=>(firstM0(b)+firstCm(b))-(firstM0(a)+firstCm(a))||String(a.pn).localeCompare(String(b.pn)));
@@ -10796,6 +10804,28 @@ function trendRows(){return (QF&&QF.all?QF.all:[]).filter(r=>trendGap(r)>0)}
    המעתד), ושורה בכרטיס. בלי חישוב חדש ובלי שינוי בסיווג, בתורים או בקובץ SAP. */
 const firstM0=r=>Math.max(0,+((r.months||[])[0])||0),firstCm=r=>Math.max(0,+r.curMonth||0);
 function firstRows(){return (QF&&QF.all?QF.all:[]).filter(tpFirst)}
+/* ============ PEAKNOW — פיק בחודש הנוכחי (החלטת המעתד 6.12) ============
+   הכלל: נמכרו בחודש הנוכחי לפחות PEAK_MIN יחידות, וזה יותר מהממוצע החודשי של 3
+   החודשים המלאים האחרונים. גם פריט שלא נמכר בהם כלל (ממוצע 0) נכלל.
+   **בלי המרה לקצב:** בדוח אין את היום שבו הופק, ולכן אי אפשר לדעת כמה מהחודש עבר.
+   משווים את מה שכבר נמכר בחודש החלקי לחודש מלא — אם חלק מחודש כבר עבר את הממוצע,
+   זה פיק בטוח. **מינימום 3 יחידות:** בלעדיו יחידה אחת מול ממוצע 0.3 היא «חריגה» —
+   בדוח האמיתי (6.12) 324 פריטים עוברים את הממוצע, ו-105 עם המינימום.
+   תצוגה בלבד: דלת ב«תכנון ו-MRP» ליד «צריכה ראשונה», שורה בכרטיס, ותת-קטגוריה בנושא 2
+   של תצוגת 4 הנושאים. בלי שינוי בקצב, בהמלצה, בסיווג, בתורים או בקובץ SAP — חודש חלקי
+   אינו מספיק כדי לשנות פרמטר. */
+const PEAK_MIN=3;
+const pkCm=r=>Math.max(0,+r.curMonth||0);
+const pkA3=r=>{const m=r.months||[];return (Math.max(0,+m[0]||0)+Math.max(0,+m[1]||0)+Math.max(0,+m[2]||0))/3};
+function peakNow(r){if(!r||r.curMonth==null||!Array.isArray(r.months)||r.months.length<3)return false;
+ const cm=pkCm(r);return cm>=PEAK_MIN&&cm>pkA3(r)}
+function peakRows(){return (QF&&QF.all?QF.all:[]).filter(peakNow)}
+/* «פי X» — או «אין צריכה ב-3 ח׳» כשהממוצע 0 */
+function peakX(r){const a=pkA3(r);return a>0?`פי ${fmt1(pkCm(r)/a)}`:'אין צריכה ב-3 החודשים'}
+function peakTxt(r){const N=n=>n.toLocaleString('he-IL'),a=pkA3(r);
+ return `פיק החודש: ${N(pkCm(r))} יח׳ בחודש הנוכחי, עוד לפני שנגמר — `
+  +(a>0?`פי ${fmt1(pkCm(r)/a)} מהממוצע של 3 החודשים המלאים האחרונים (${fmt1(a)} יח׳ לחודש)`:'ולא נמכר כלום ב-3 החודשים המלאים האחרונים')
+  +'. ההמלצה לא משתנה: חודש חלקי אינו מספיק כדי לשנות פרמטר.'}
 /* הצד העולה — ראה RISE_ASYM. הפער הוא כמה יחידות נקודת ההזמנה מפגרת
    אחרי הביקוש שנמדד, ולא כמה להזמין. */
 function risePct(r){return r.tRatio==null?null:Math.round((r.tRatio-1)*100)}
@@ -11486,6 +11516,13 @@ const SCOL={
   val:firstM0,cell:r=>`<td class="num">${firstM0(r)?`<b>${firstM0(r).toLocaleString('he-IL')}</b>`:'—'}</td>`},
  fCm:{t:'החודש הנוכחי',noX:1,ttl:'הצריכה בחודש הנוכחי — חלקי, עד תאריך הדוח',
   val:firstCm,cell:r=>`<td class="num">${firstCm(r)?`<b>${firstCm(r).toLocaleString('he-IL')}</b>`:'—'}</td>`},
+ /* PEAKNOW — שלוש עמודות של «פיק החודש». noX, כמו «צריכה ראשונה»: לאקסל של הכלי המלא לא נוספות עמודות */
+ pkCm:{t:'החודש הנוכחי',noX:1,ttl:'הצריכה בחודש הנוכחי — חלקי, עד תאריך הדוח',
+  val:pkCm,cell:r=>`<td class="num"><b>${pkCm(r).toLocaleString('he-IL')}</b></td>`},
+ pkA3:{t:'ממוצע 3 ח׳',noX:1,ttl:'הממוצע החודשי של 3 החודשים המלאים האחרונים',
+  val:pkA3,cell:r=>`<td class="num">${fmt1(pkA3(r))}</td>`},
+ pkX:{t:'חריגה',noX:1,ttl:'החודש הנוכחי מול הממוצע של 3 החודשים המלאים',
+  val:r=>{const a=pkA3(r);return a>0?pkCm(r)/a:1e9},cell:r=>`<td class="num">${esc(peakX(r))}</td>`},
  /* ============ עמודות הקטלוג ============
     עשר עמודות שהיו כתובות ישירות בתוך המרנדר הגנרי — המסך שמשרת
     את «קטלוג פריטים» ואת כל דליי הסיווג. הן מקבלות מפתחות משלהן
@@ -11552,6 +11589,8 @@ const SCOL_DEF={
  trend:['pnPlain','model','desc','tpct','trate','trop','tgap','tval','eta'],
  /* FIRST_FULL — כמה נצרך ומתי, מה יש ומה בדרך, ואיך הפריט מוגדר היום ב-SAP */
  first:['pnPlain','model','desc','fM0','fCm','free','poPlain','mrp','cat'],
+ /* PEAKNOW — כמה נמכר החודש מול הממוצע, ומה יש ומה בדרך */
+ peak:['pnPlain','model','desc','pkCm','pkA3','pkX','free','poPlain','eta'],
  rise:['pnPlain','model','desc','upct','urate','urop','ugap','eta','freeRop'],
  /* ROP_BRIDGE — השאלה בשורה: כמה נמכר בזמן האספקה, מה ה-ROP, וכמה
     זמן תהיה יבש. «מדף» ו«בדרך» כי הם קובעים אם זה דחוף עכשיו. */
@@ -11617,7 +11656,7 @@ function colChoices(v){const d=SCOL_DEF[v]||[];
 /* מפתח התצוגה: טבלת העבודה מתפצלת לפי הקיבוץ, ושאר המסלולים הם
    המסלול עצמו. FIXLIKE («תיקוני פרמטרים») נקרא fix. */
 /* המסלולים ש-render() מפנה למרנדר ההחלטות לפני שהוא בודק את cur */
-const REGTRACK=new Set(['floor','trend','first','rise','cust','applied','done','agenda','qual','stale','ropb','prof']);
+const REGTRACK=new Set(['floor','trend','first','peak','rise','cust','applied','done','agenda','qual','stale','ropb','prof']);
 function colViewKey(){
  /* טבלת התנועות ראשונה: היא חולקת track עם מסכים אחרים, ובדיקת
     «קטלוג» שלמטה חטפה אותה והחזירה 'catalog' — כלומר בלי רישום,
@@ -12380,6 +12419,9 @@ function renderDecisions(rows){
      :track==='first'?((QF&&QF.all||[]).some(r=>r.has3y)
         ?'אין פריט שנצרך עכשיו לראשונה — לכל פריט שנצרך יש צריכה קודמת בדוח.'
         :'בדוח אין עמודות 3 השנים, ולכן אי אפשר לומר על פריט שלא נצרך מעולם.')
+     :track==='peak'?((QF&&QF.all||[]).some(r=>r.curMonth!=null)
+        ?'אין פריט שהחודש הנוכחי שלו כבר מעל הממוצע של 3 החודשים המלאים האחרונים (ולפחות 3 יח׳).'
+        :'בדוח אין עמודת «צר.החודש», ולכן אי אפשר לראות את החודש הנוכחי.')
      :track==='done'?'לא סימנת עדיין אף פריט כ"טופל". סימון מוציא פריט מתור העבודה עד שתבטל אותו כאן.'
      :track==='prof'?(PROF_TAB==='down'?'אין פריט ZM שתדירות הצריכה שלו מצדיקה פרופיל נמוך יותר.':'אין פריט PD שהצריכה נטו שלו מצדיקה מעבר ל-ZM-C.')
      :track==='stale'?(ETA?'אף שורה בדוח ה-ETA אינה נושאת תאריך שכבר עבר — הדוח נקי.':'לא נטען דוח ETA, ולכן אין תאריכי הגעה לבדוק. '+EMPTY_ETA)
@@ -12406,7 +12448,7 @@ function renderDecisions(rows){
  const m1dry=track==='m1'?rows.filter(r=>r.free<=0).length:0;
  /* כל ענף שמסתיים בסכום מקבל את הסייג. «done» ו«fix» אינם כספיים. */
  /* FIRST_FULL — «צריכה ראשונה» אינה רשימה כספית, ולכן גם בלי סייג «בלי מחיר» */
- const npx=(track==='done'||track==='first'||FIXLIKE())?'':noPriceTxt(rows);
+ const npx=(track==='done'||track==='first'||track==='peak'||FIXLIKE())?'':noPriceTxt(rows);
  /* «רכש בדרך לעודף» — המספר שמכריע הוא הכמות שעוד לא נכנסה.
     `po` הוא הרכש הפתוח כפי שהדוח מדווח אותו, בלי תאריך הגעה
     ובלי להניח אחד. */
@@ -12434,6 +12476,8 @@ function renderDecisions(rows){
        +(inc.n?` · ומעבר לזה: ${inc.n.toLocaleString('he-IL')} פריטים · ${inc.units.toLocaleString('he-IL')} יח׳ · ${moneyMix(inc.list,r=>r.etaQty*(r.price||0))} כבר בדרך לתוך הביקוש היורד`:'')})()
    :track==='first'
    ?`${rows.reduce((a,r)=>a+firstM0(r),0).toLocaleString('he-IL')} יח׳ בחודש המלא האחרון · ${rows.reduce((a,r)=>a+firstCm(r),0).toLocaleString('he-IL')} יח׳ בחודש הנוכחי · ${rows.filter(r=>r.po>0).length.toLocaleString('he-IL')} עם רכש פתוח`
+   :track==='peak'
+   ?`${rows.reduce((a,r)=>a+pkCm(r),0).toLocaleString('he-IL')} יח׳ בחודש הנוכחי · ${rows.filter(r=>pkA3(r)===0).length.toLocaleString('he-IL')} בלי צריכה ב-3 החודשים · ${rows.filter(r=>r.po>0).length.toLocaleString('he-IL')} עם רכש פתוח`
    :track==='prof'
    ?(()=>{const c={},t={};for(const r of rows){const x=profStatus(r);c[x.k]=(c[x.k]||0)+1;t[x.k]=x.t}
       const off=profExclRows().length;
@@ -12467,6 +12511,8 @@ function renderDecisions(rows){
    :'רצפת מלאי הביטחון שהגדרת ב-SAP גבוהה מהדרישה הסטטיסטית — ממוין לפי שווי הפער · עמודת ההגעה כאן היא הקשר בלבד: תאריך משלוח אינו משנה אם הרצפה גבוהה מדי')
   :track==='first'
   ?'פריט שלא נצרך מעולם — לא ב-11 החודשים ולא ב-3 השנים שבדוח — ועכשיו נצרך לראשונה, בחודש המלא האחרון או בחודש הנוכחי · לבדוק אם להגדיר לו תכנון · ממוין לפי הצריכה'
+  :track==='peak'
+  ?'החודש הנוכחי, עוד לפני שנגמר, כבר מעל הממוצע החודשי של 3 החודשים המלאים האחרונים, ולפחות 3 יח׳ · מוצג בלבד: ההמלצה לא משתנה · ממוין לפי החריגה ביחידות'
   :track==='trend'
   ?'הביקוש ירד בתוך ששת החודשים שמהם נגזר הקצב · ההמלצה לא שונתה אוטומטית · עמודת ההגעה אומרת מה כבר בדרך לתוך הירידה — תחזית עודף, לא בקשה לבטל'
   :track==='rise'
@@ -12586,6 +12632,9 @@ function render(){LAST_VIEW=null;catHideSync(null);sapBtnSync();capAllSync(null)
    renderDecisions(rows);return}
  if(track==='first'){const tkF=document.getElementById('track');
    if(tkF){tkF.innerHTML='';tkF.style.display='none'}
+   renderDecisions(rows);return}
+ if(track==='peak'){const tkP=document.getElementById('track');
+   if(tkP){tkP.innerHTML='';tkP.style.display='none'}
    renderDecisions(rows);return}
  if(track==='rise'){const tkR=document.getElementById('track');
    if(tkR){tkR.innerHTML='';tkR.style.display='none'}
@@ -13192,6 +13241,8 @@ function detail(r){CURRENT_DETAIL=r;openDetail();const A=r.A;const ic={err:'✖'
  /* FIRST_FULL — אותו משפט כמו בכרטיס של 4 הנושאים, ואותה פעולה */
  if(tpFirst(r)){const m0=firstM0(r),cm=firstCm(r),N=n=>n.toLocaleString('he-IL');
   notes.push(`<span class="anom f">✦ צריכה ראשונה: ${[m0?`${N(m0)} יח׳ בחודש המלא האחרון`:'',cm?`${N(cm)} יח׳ בחודש הנוכחי`:''].filter(Boolean).join(' ו-')}. לא נרשמה צריכה קודמת — לא ב-11 החודשים ולא ב-3 השנים שבדוח. לבדוק אם להגדיר תכנון לפריט.</span>`)}
+ /* PEAKNOW — אותו משפט כמו בכרטיס של 4 הנושאים */
+ if(peakNow(r))notes.push(`<span class="anom s">▲ ${esc(peakTxt(r))}</span>`);
  const anomHTML=notes.length?`<div class="anoms">${notes.join('')}</div>`:'';
  const isDone=r.mark&&r.mark.t==='handled';
  document.getElementById('detail').innerHTML=`
@@ -15289,6 +15340,9 @@ const XP={
  'nav-first':{t:'צריכה ראשונה',
   see:'פריטים שלא נצרכו מעולם — לא ב-11 החודשים ולא ב-3 השנים שבדוח — ועכשיו נצרכו לראשונה, בחודש המלא האחרון או בחודש הנוכחי. אותו כלל כמו בתצוגת 4 הנושאים.',
   chk:'זו שאלה של המשכיות: האם הפריט הזה יחזור? אם כן — לבדוק אם להגדיר לו תכנון (סוג MRP, נקודת הזמנה). אם זו הזמנה חד-פעמית — אין מה לשנות.'},
+ 'nav-peak':{t:'פיק החודש',
+  see:'פריטים שהחודש הנוכחי שלהם, עוד לפני שנגמר, כבר מעל הממוצע החודשי של 3 החודשים המלאים האחרונים — ולפחות 3 יח׳. גם פריט שלא נמכר כלל ב-3 החודשים נכלל. אותו כלל כמו בנושא 2 של תצוגת 4 הנושאים.',
+  chk:'חודש חלקי אינו מספיק כדי לשנות פרמטר, ולכן ההמלצה לא משתנה. השאלה כאן: האם המלאי והרכש יחזיקו אם הקצב ימשיך עד סוף החודש, ומה גרם לצריכה — לקוח חדש, פרויקט, או הזמנה חד-פעמית.'},
  'nav-rise':{t:'ביקוש עולה',
   see:'פריטים שהביקוש שלהם עלה בתוך חלון הקצב, ונקודת ההזמנה ב-SAP מפגרת אחריו. המספר מייעץ בלבד — הכלי אינו מרים את ההמלצה לבד.',
   chk:'פתח את הפריט וראה בגרף אם העלייה נמשכת או שזה חודש אחד. אם היא נמשכת, זו נקודת הזמנה שצריך להעלות לפני שהיא מייצרת חוסר.'},
@@ -16226,6 +16280,8 @@ function tpTopicAct(t,r,s){
     רוב פריטי חריגת הצריכה אינם בקובץ העדכון ל-SAP (המנוע מטפל בהם אחרת: עודף מלאי,
     לקוח ממתין…). אצלם אין «המלצה לקובץ SAP» — רק הערך ב-SAP היום, והמספר המייעץ */
  if(t==='trend'&&tpFirst(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0))return 'לבדוק אם להגדיר תכנון לפריט';
+ /* PEAKNOW — פיק בלבד: אין מספר מייעץ, רק בדיקה */
+ if(t==='trend'&&peakNow(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0))return 'לבדוק אם המלאי והרכש יחזיקו אם הקצב ימשיך';
  if(t==='trend'){const q=tpRec(r),inF=!q.na&&tpInFix(r),up=riseGap(r)>0,adv=up?r.sugROPU:trendGap(r)>0?r.sugROPT:null;
   if(adv==null)return tpAct(r);
   const dir=up?'העלייה':'הירידה';
@@ -16281,7 +16337,10 @@ function tpFirst(r){if(!r||!r.has3y||!Array.isArray(r.months)||!r.months.length)
  return (r.cons3y||0)-m0-cm<=0}
 const TP_URG={
  cust:{l:'אין רכש קודם, ואז שווי ההזמנה',f:(a,b)=>((a.burn?0:1)-(b.burn?0:1))||tpByMoney(a,b,r=>r.priceMissing?null:custVal(r))},
- trend:{l:'ההשפעה על נקודת ההזמנה',f:(a,b)=>(Math.max(riseGap(b),trendGap(b))-Math.max(riseGap(a),trendGap(a)))},
+ /* PEAKNOW: בתת-הקטגוריה «פיק החודש» — החריגה הגדולה ביחידות קודם, כמו בדלת של הכלי המלא */
+ trend:{get l(){return TP.cat&&TP.cat.trend==='peak'?'החריגה ביחידות בחודש הנוכחי':'ההשפעה על נקודת ההזמנה'},
+  f:(a,b)=>TP.cat&&TP.cat.trend==='peak'?((pkCm(b)-pkA3(b))-(pkCm(a)-pkA3(a)))
+   :(Math.max(riseGap(b),trendGap(b))-Math.max(riseGap(a),trendGap(a)))},
  short:{l:'מלאי 0 קודם, ואז הימים עד אפס',f:(a,b)=>{const c=r=>shelfQty(r)<=0?0:(r.unsQty||0)>0?1:2,d=r=>{const x=tpdDays(r);return x==null?1e9:x};
   return (c(a)-c(b))||(d(a)-d(b))||((b.cust||0)-(a.cust||0))}},
  fix:{l:'נתונים שבורים, עדכון SS/ROP לפי שווי, ואז פרופיל',f:(a,b)=>{const c=r=>(tpLtMissing(r)||tpSrvMissing(r))?0:(tpInFix(r)&&!recNA(r))?1:2;
@@ -16305,11 +16364,13 @@ const TOPICS={
     const t=etaRefsTxt(etaRefsByDate(r,d=>d===r.etaFirst));return t?`<span title="${esc(t)}">${tpdDate(r.etaFirst)}</span>`:tpdDate(r.etaFirst)}},
    ...tpFobCols(),
    tpActCol('cust')]},
- trend:{t:'חריגת צריכה',short:'3 החודשים המלאים האחרונים מול 3 שלפניהם — רק כשהמגמה משנה את נקודת ההזמנה.',
-  lead:'אותו חישוב מגמה ואותם ספים של הכלי המלא: 3 החודשים המלאים האחרונים (בלי החודש הנוכחי) מול 3 שלפניהם, ורק כשהמגמה משנה את נקודת ההזמנה המייעצת. הסכומים מחושבים על סדרה מנוקה: חודש שבו כנראה אזל המלאי מוחלף בחציון, קפיצה נחתכת לפעמיים החציון, והחזרות נספרות כ-0. כשהסכום בדוח שונה, הוא מוצג לידו («בדוח»), ובכרטיס הפריט — איזה חודש תוקן ולמה.',
-  rows:()=>tpUniq([riseRows(),trendRows(),((QF&&QF.all)||[]).filter(tpFirst)]),
+ trend:{t:'חריגת צריכה',short:'3 החודשים המלאים האחרונים מול 3 שלפניהם — רק כשהמגמה משנה את נקודת ההזמנה. «פיק החודש»: החודש הנוכחי כבר מעל הממוצע שלהם.',
+  lead:'אותו חישוב מגמה ואותם ספים של הכלי המלא: 3 החודשים המלאים האחרונים (בלי החודש הנוכחי) מול 3 שלפניהם, ורק כשהמגמה משנה את נקודת ההזמנה המייעצת. הסכומים מחושבים על סדרה מנוקה: חודש שבו כנראה אזל המלאי מוחלף בחציון, קפיצה נחתכת לפעמיים החציון, והחזרות נספרות כ-0. כשהסכום בדוח שונה, הוא מוצג לידו («בדוח»), ובכרטיס הפריט — איזה חודש תוקן ולמה. «פיק החודש»: נמכרו בחודש הנוכחי, עוד לפני שנגמר, לפחות 3 יח׳, וזה יותר מהממוצע החודשי של 3 החודשים המלאים האחרונים — אותו כלל כמו בכלי המלא. מוצג בלבד: ההמלצה לא משתנה.',
+  rows:()=>tpUniq([riseRows(),trendRows(),((QF&&QF.all)||[]).filter(tpFirst),peakRows()]),
   /* FIX4 §4 (4.12, אושר): כתום לסיכון עתידי; השאר ניטרלי — כחול שמור לבחירה */
-  cats:[['up','ביקוש עולה','amb',r=>riseGap(r)>0],['down','ביקוש יורד','gry',r=>trendGap(r)>0],['first','צריכה ראשונה','gry',r=>tpFirst(r)]],
+  cats:[['up','ביקוש עולה','amb',r=>riseGap(r)>0],['down','ביקוש יורד','gry',r=>trendGap(r)>0],['first','צריכה ראשונה','gry',r=>tpFirst(r)],
+   /* PEAKNOW (6.12): סיכון עתידי — כתום, כמו «ביקוש עולה». אחרון: פריט שגם עולה/יורד/ראשון מקבל את המצב ההוא */
+   ['peak','פיק החודש','amb',r=>peakNow(r)]],
   cols:[
    {k:'kind',l:'מצב',kind:1,v:r=>tpKind(r)[1],h:r=>tpP(tpKind(r)[2],tpKind(r)[1])},
    /* TOPICS_UX #14: קודם ההשפעה על נקודת ההזמנה (מוצעת ← לפי המגמה), ואחר כך האחוז */
@@ -16324,6 +16385,9 @@ const TOPICS={
    {k:'tPre',l:'3 ח׳ קודמים (מנוקה)',n:1,v:r=>r.tPre,h:r=>tpTrendCell(r,3),x:[['3 ח׳ קודמים — מנוקה',r=>r.tPre],['3 ח׳ קודמים — בדוח',r=>tpRawSum(r,3)]]},
    {k:'pct',l:'שינוי',n:1,v:r=>r.tRatio==null?null:Math.round((r.tRatio-1)*100),
     h:r=>r.tRatio==null?'—':`${r.tRatio>1?'+':''}${Math.round((r.tRatio-1)*100)}%`},
+   /* PEAKNOW — החודש הנוכחי (חלקי); מודגש כשהוא פיק, והממוצע בבועית. x:[] — במסך בלבד: ה-CSV של הנושא
+      לא משתנה (כמו noX בכלי המלא; fix4-topics נועל את כותרות ה-CSV) */
+   {k:'cm',l:'החודש הנוכחי (חלקי)',n:1,x:[],v:r=>r.curMonth==null?null:pkCm(r),h:r=>r.curMonth==null?'—':peakNow(r)?`<b title="ממוצע 3 החודשים המלאים: ${fmt1(pkA3(r))} לחודש">${tpN(pkCm(r))}</b>`:tpN(pkCm(r))},
    {k:'rate',l:'קצב לחודש',n:1,v:r=>r.rate,h:r=>tpN(r.rate)},
    {k:'free',l:'מלאי פנוי',n:1,v:r=>r.free},
    ...tpFobCols(),
@@ -16404,7 +16468,9 @@ const TOPICS={
 const TP_REAL=['cust','trend','short','fix'];
 const tpTopicsOf=r=>TP_REAL.filter(k=>TP.inSets&&TP.inSets[k]&&TP.inSets[k].has(r));
 /* הקטגוריה הראשונה שהשורה עונה עליה — לעמודת «סוג» / «מצב» */
-function tpKind(r){const c=TOPICS[TP.tab].cats.find(c=>c[3](r));return c||['','—','gry']}
+/* PEAKNOW (6.12): כשתת-קטגוריה נבחרה, כל שורה בה מקבלת את המצב שלה — אחרת ב«פיק החודש» שורות
+   שגם יורדות הראו «ביקוש יורד», והרשימה לא נראתה כמו מה שנבחר. בלי בחירה — הראשונה שמתאימה, כמו קודם */
+function tpKind(r){const cs=TOPICS[TP.tab].cats,k=TP.cat&&TP.cat[TP.tab],s=k&&cs.find(c=>c[0]===k&&c[3](r));return s||cs.find(c=>c[3](r))||['','—','gry']}
 const tpDone=r=>!!(r&&r.mark&&r.mark.t==='handled');
 /* ============ TP_TOPIC_DONE — «טופל» לפי נושא (בקשת המעתד 4.12, אושר) ============
    עד כאן «טופל» היה סימון אחד לפריט (handled של הכלי המלא): הפריט ירד מכל הנושאים ומתור העבודה בכלי
@@ -16553,8 +16619,12 @@ function tpdProblem(t,r){const N=tpN;
   if(r.sugROP>r.rop)return `נקודת ההזמנה ב-SAP (${N(r.rop)}) נמוכה מזו שהמנוע מחשב (${N(r.sugROP)}).`;
   if(r.sugROP<r.rop)return `נקודת ההזמנה ב-SAP (${N(r.rop)}) גבוהה מזו שהמנוע מחשב (${N(r.sugROP)}).`;
   return `מלאי הביטחון ב-SAP (${N(r.ss)}) שונה מזה שהמנוע מחשב (${N(r.sugSS)}).`}
+ /* PEAKNOW — כשהמתכנן בחר «פיק החודש», המשפט הראשון הוא הפיק, גם בפריט שנצרך לראשונה */
+ if(t==='trend'&&peakNow(r)&&TP.cat&&TP.cat.trend==='peak')return peakTxt(r);
  if(t==='trend'&&tpFirst(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0)){const m0=Math.max(0,r.months[0]||0),cm=Math.max(0,r.curMonth||0);
   return `צריכה ראשונה: ${[m0?`${N(m0)} יח׳ בחודש המלא האחרון`:'',cm?`${N(cm)} יח׳ בחודש הנוכחי`:''].filter(Boolean).join(' ו-')}. לא נרשמה צריכה קודמת — לא ב-11 החודשים ולא ב-3 השנים שבדוח.`}
+ /* פיק בלבד — או כשהמתכנן בחר «פיק החודש» */
+ if(t==='trend'&&peakNow(r)&&((!(riseGap(r)>0)&&!(trendGap(r)>0))||(TP.cat&&TP.cat.trend==='peak')))return peakTxt(r);
  if(t==='trend'){const p=r.tRatio==null?null:Math.round((r.tRatio-1)*100);
   const adj=tpTrendAdj(r),note=adj.length?`<p class="note">החישוב על הסדרה המנוקה. בדוח: ${N(tpRawSum(r,0))} מול ${N(tpRawSum(r,3))}. תוקנו: ${adj.map(x=>`${esc(x.name)} ${N(x.raw)} ← ${N(x.clean)} (${esc(x.why)})`).join(' · ')}</p>`:'';
   if(riseGap(r)>0)return `הצריכה ב-3 החודשים האחרונים (${N(r.tRec)}) גבוהה ב-${p}% מ-3 החודשים שלפניהם (${N(r.tPre)}).`+note;
@@ -16581,6 +16651,8 @@ function tpdImpact(t,r){const out=[],N=tpN,add=(v,l,s)=>out.push(`<div><b>${v}</
   if(t==='fix'&&!q.na&&q.rop!==r.rop){add((q.rop>r.rop?'+':'−')+N(Math.abs(q.rop-r.rop)),'יח׳ שינוי בנק׳ ההזמנה'+(q.src==='sim'?' (אחרי ZM-C)':''),'rec');
    const v=tpVal(q.rop-r.rop,r);if(v!=null&&v!==0)add((v>0?'+':'−')+money(Math.abs(v),r.currency),'שווי השינוי','calc')}}
  if(r.slowEst&&r.expCap>0)add(money(r.expCap,r.currency),'שווי עודף — אומדן בלבד','calc');
+ /* PEAKNOW — שני המספרים של הפיק */
+ if(t==='trend'&&peakNow(r)){add(N(pkCm(r)),'יח׳ בחודש הנוכחי (חלקי)','calc');add(fmt1(pkA3(r)),'ממוצע לחודש ב-3 החודשים המלאים','calc')}
  if(t==='trend'){const p=r.tRatio==null?null:Math.round((r.tRatio-1)*100);
   if(p!=null)add((p>0?'+':'')+N(p)+'%','3 ח׳ מול 3 קודמים','calc');
   const q=tpRec(r);if(!q.na&&(riseGap(r)>0||trendGap(r)>0)){
