@@ -606,6 +606,9 @@ body.dark .cantknow .ck{border-color:#2b3a63;color:#93b4f5}
 .mi.act .btn.na{opacity:.5;cursor:not-allowed}
 .sapprev .row{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap}
 .calc td{padding:6px 12px;border-bottom:1px solid var(--line2)}
+/* EXPL_WRAP: ה-td הכללי הוא nowrap, ו-.calc חותך (overflow:hidden). שורות ההסבר
+   הארוכות נחתכו: בדוח האמיתי (5.12) ב-1,220 פריטים, עד כ-600px מחוץ למסגרת. כאן הן נשברות. */
+.calc td{white-space:normal;overflow-wrap:break-word}.calc td:first-child{width:46%}
 .calc td:first-child{color:var(--dim)}.calc td:last-child{text-align:left;font-weight:700;font-family:"Courier New",monospace}
 .calc tr.step td{background:#fbfcfe}.calc tr.total td{background:var(--grnL);font-weight:800}.calc tr.total td:last-child{color:var(--grn)}
 .flag{margin:0 12px 12px;padding:9px 11px;border-radius:9px;font-size:12.5px;line-height:1.5;border-inline-start:4px solid var(--org);background:var(--orgL)}
@@ -13426,7 +13429,7 @@ function explain(r){const A=r.A;
     <tr><td>סיכון כולל = √( תנודת הביקוש² + סיכון הספק² )</td><td>√(${sdLT}² + ${sdSup}²) = ${sdTot}</td></tr>
     <tr class="step"><td>① SS סטטיסטי = ⌈ Z × סיכון כולל ⌉</td><td>${rateZero?`0 — קצב חודשי = 0`:`⌈${z} × ${sdTot}⌉ = ${ssStatV}`}</td></tr>
     <tr class="step"><td>② רצפת ssMin מ-SAP</td><td>${(r.noStock&&r.ssMin>0)?`${r.ssMin} → 0 · סטטוס שאינו לחידוש מלאי`
-     :r.ssStatOnly?`${r.ssMin} ב-SAP → 0 · פריט עם צריכה: מלאי הביטחון סטטיסטי, הרצפה מ-SAP אינה קובעת${r.sugSS<r.ssMin?` · בקובץ העדכון יוצע מינימום ${r.sugSS}`:''}`
+     :r.ssStatOnly?`${r.ssMin} ב-SAP → 0 · פריט עם צריכה: מלאי הביטחון סטטיסטי, הרצפה מ-SAP אינה קובעת${r.sugSS<r.ssMin?(sapUsableBase(r)?` · בקובץ העדכון יוצע מינימום ${r.sugSS}`:` · ${sapOutTxt(r)}`):''}`
      :r.staleFloor?`${r.ssMin} ב-SAP → 0 · רצפה מיושנת`
      :ssMinEffV}</td></tr>
     <tr class="step"><td>③ רצפת מדיניות נוספת</td><td>${tierNote}</td></tr>

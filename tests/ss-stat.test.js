@@ -100,9 +100,22 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
 
  /* 4 · «מאחורי החישוב»: אומר מה הערך ב-SAP ולמה אינו רצפה */
  const M=await p.evaluate(()=>{const r=ALL.find(x=>x.ssStatOnly&&x.sugSS<x.ssMin&&!x.ltBad);if(!r)return null;explain(r);
-  const t=document.getElementById('mbody').innerText;document.getElementById('modalwrap').classList.remove('open');
-  return {ok:t.includes(`${r.ssMin} ב-SAP → 0`)&&t.includes('הרצפה מ-SAP אינה קובעת')&&t.includes(`יוצע מינימום ${r.sugSS}`),pn:r.pn}});
- ok('«מאחורי החישוב»: «X ב-SAP → 0 · … אינה קובעת · יוצע מינימום Y»',M&&M.ok,M?M.pn:'אין פריט כזה בדוח');
+  /* EXPL_WRAP: «יוצע מינימום» רק לפריט שבאמת בקובץ העדכון. בדוח האמיתי (5.12) 329 מתוך 468
+     פריטים אמרו «יוצע» ולא היו בקובץ. אותו פריט נבדק פעמיים — בלי סימון לעדכון ועם — והסימון חוזר */
+  const pf=r.paramFix,ex=()=>{explain(r);const t=document.getElementById('mbody').innerText;document.getElementById('modalwrap').classList.remove('open');return t};
+  r.paramFix=false;const tOut=ex();r.paramFix=true;const tIn=ex(),usable=sapUsableBase(r);r.paramFix=pf;
+  const base=t=>t.includes(`${r.ssMin} ב-SAP → 0`)&&t.includes('הרצפה מ-SAP אינה קובעת');
+  return {ok:base(tIn)&&usable&&tIn.includes(`יוצע מינימום ${r.sugSS}`)&&!tIn.includes('הפריט אינו בקובץ העדכון'),
+   okOut:base(tOut)&&!tOut.includes('יוצע מינימום')&&tOut.includes('הפריט אינו בקובץ העדכון ל-SAP: הכלי לא סימן אותו לעדכון פרמטרים'),pn:r.pn}});
+ ok('«מאחורי החישוב», פריט שבקובץ: «X ב-SAP → 0 · … אינה קובעת · יוצע מינימום Y»',M&&M.ok,M?M.pn:'אין פריט כזה בדוח');
+ ok('«מאחורי החישוב», פריט שאינו בקובץ: «הפריט אינו בקובץ העדכון ל-SAP» ולמה, בלי «יוצע מינימום»',M&&M.okOut,M?M.pn:'אין פריט כזה בדוח');
+
+ /* EXPL_WRAP: בכל פריט בדוח, כל טבלה ב«מאחורי החישוב» נכנסת ברוחב המסגרת שלה (.calc חותך,
+    ולכן שורה רחבה פשוט נעלמת). לפני התיקון: 287 מתוך 900 פריטים בדוח הסינתטי, עד כ-600px */
+ const FW=await p.evaluate(()=>{let n=0;const bad=[];for(const r of ALL){if(recNA(r))continue;explain(r);n++;
+   document.querySelectorAll('#mbody .calc').forEach((c,i)=>{const tb=c.querySelector('table');if(tb&&tb.scrollWidth>c.clientWidth+1)bad.push(`${r.pn}#${i}:${tb.scrollWidth}/${c.clientWidth}`)})}
+  document.getElementById('modalwrap').classList.remove('open');return {n,bad}});
+ ok('«מאחורי החישוב»: בכל הפריטים, כל טבלה נכנסת ברוחב המסגרת',FW.n>0&&FW.bad.length===0,`${FW.n} פריטים · ${FW.bad.length} חורגים · ${FW.bad.slice(0,3).join(' ')}`);
 
  /* 5 · כרטיס ארבעת הנושאים: «מלאי ביטחון מינימלי» — הערך ב-SAP, למה אינו קובע, והמינימום שיוצע בקובץ */
  const T=await p.evaluate(()=>{const r=ALL.find(x=>x.ssStatOnly&&x.sugSS<x.ssMin&&!x.ltBad&&!recNA(x));if(!r)return null;
