@@ -85,7 +85,8 @@ async function open(b,file,W,H){
    return res});
   const L=R.filter(r=>!r.none);
   /* TERMS שלב 2 (21.11): 25 מסכים */
-  ok(`${W} · נבדקו כל 25 המסכים`,R.length===25,R.length);
+  /* PEAKNOW (6.12): 26 — «פיק החודש» */
+  ok(`${W} · נבדקו כל 26 המסכים`,R.length===26,R.length);
   let x=L.filter(r=>r.n!==r.want);
   ok(`${W} · הרשימה במסך = כל מה שבסינון (במסכי הכסף — עד קו ה-80%)`,!x.length,
     x.map(r=>`${r.m} ${r.n}≠${r.want}`).join(' · ')||`${N(L.reduce((t,r)=>t+r.n,0))} פריטים`);
