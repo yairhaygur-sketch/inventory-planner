@@ -135,7 +135,7 @@ const PAGE_HELP=()=>{
   const nav=getComputedStyle(document.querySelector('#lite nav'));const on=document.querySelector('#lite nav button.on');
   return {cats,reds,hc,red:__tok('--red'),high:__tok('--high'),navLine:nav.borderBottomColor,track:__tok('--shell-track'),onLine:getComputedStyle(on).borderBottomColor,mark:__tok('--mark')}});
  ok('5 · תת-הקטגוריות: אדום רק ל«אין רכש כלל»; כתום לסיכון ולנתון חסר; השאר אפור — אין כחול או סגול (כחול לבחירה)',
-  JSON.stringify(P.cats)===JSON.stringify({cust:{none:'red',part:'amb'},trend:{up:'amb',down:'gry',first:'gry'},short:{zero:'amb',month:'amb',eta:'amb'},fix:{prof:'gry',pup:'amb',pdown:'gry',pmix:'gry',data:'amb'}}),JSON.stringify(P.cats));
+  JSON.stringify(P.cats)===JSON.stringify({cust:{none:'red',part:'amb'},trend:{up:'amb',down:'gry',first:'gry',peak:'amb'},short:{zero:'amb',month:'amb',eta:'amb'},fix:{prof:'gry',pup:'amb',pdown:'gry',pmix:'gry',data:'amb'}}),JSON.stringify(P.cats));
  ok('5 · אדום בטבלה ובאריחים רק בהזמנות לקוח',P.reds.cust>0&&P.reds.trend===0&&P.reds.short===0&&P.reds.fix===0,JSON.stringify(P.reds));
  ok('5 · בסקירה: «אין רכש כלל» אדום, «מלאי 0 עכשיו» כתום',P.hc.some(([k,c,col])=>k==='cust:none'&&c==='red'&&col===P.red)&&P.hc.some(([k,c,col])=>k==='short:zero'&&c==='amb'&&col===P.high)&&P.hc.every(([k,c])=>c==='red'?k==='cust:none':true),JSON.stringify(P.hc));
  ok('5 · הניווט: הלשונית הפעילה מסומנת בכחול (--mark), והקו שמתחת לניווט ניטרלי',P.onLine===P.mark&&P.navLine===P.track,JSON.stringify({on:P.onLine,mark:P.mark,line:P.navLine}));

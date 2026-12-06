@@ -31,7 +31,8 @@ const GLYPHS=/[◱⚠⇄◆❤⚒☰⭳⇪☎✉◷▦⚑]/;
    acc:getComputedStyle(document.body).getPropertyValue('--mark').trim().toLowerCase()}});
  ok('מסילה: כל תחום עם אייקון SVG, בלי תווי Unicode',R2.svg&&R2.glyph===0,R2.glyph);
  ok('המסך הפעיל מסומן aria-current',JSON.stringify(R2.cur)==='["month"]',R2.cur.join(','));
- ok('«בקרה תקופתית» מקופלת: 6 דלתות מוסתרות, 11 קישורים במסילה (היו 17)',R2.grpExp==='false'&&R2.hidden===6&&R2.links===11,`${R2.links} · ${R2.hidden} · ${R2.grpExp}`);
+ /* PEAKNOW (6.12): «פיק החודש» נוספה לקבוצה — 7 מוסתרות */
+ ok('«בקרה תקופתית» מקופלת: 7 דלתות מוסתרות, 11 קישורים במסילה (היו 18)',R2.grpExp==='false'&&R2.hidden===7&&R2.links===11,`${R2.links} · ${R2.hidden} · ${R2.grpExp}`);
  ok('סרגל הייצוא ב-1366: בלי תווי Unicode, ולכל כפתור טקסט',!R2.tbGlyph.length&&!R2.tbBare.length,R2.tbGlyph.concat(R2.tbBare).join(','));
  ok('קלט הקובץ מחוץ ל-Tab, ויש «דלג לרשימה»',R2.fTab===-1&&R2.skip,`${R2.fTab} · ${R2.skip}`);
  ok('מבטא אחד — פטרול, בלי הצהוב',R2.acc==='#5bbad0',R2.acc);

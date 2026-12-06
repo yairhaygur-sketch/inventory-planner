@@ -48,6 +48,7 @@ const FILES=['offline.test.js','engine.test.js','defects.test.js','bulk.test.js'
  'full-cols.test.js',
  'full-arrivals.test.js',
  'full-first.test.js',
+ 'full-peak.test.js',
  'full-short-act.test.js',
  'zmc-pr2.test.js',
  'topics-zmc.test.js',
