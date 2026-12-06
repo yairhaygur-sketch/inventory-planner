@@ -1877,3 +1877,8 @@ BZ is the single financial source of truth.
     checked for SAP keeps its blue stripe (a state, not a highlight). The
     sketch's coverage bars were left out: the table has no coverage column,
     and adding one changes what data is shown.
+  - **Rail and item card (BOLD5), the last step:** the rail's current-area
+    highlight is one surface that springs from the previous area to the new
+    one; the area-colour stripe stays on the selected item itself (OPEN7). The item card opens on the line's
+    spring curve, with a thin gradient line that draws itself once along its
+    top edge. No looping motion.
