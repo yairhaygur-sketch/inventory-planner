@@ -117,19 +117,29 @@ let total=0;
    if(Math.abs(cc.attrW-cc.wantW)>2||Math.abs(cc.attrH-cc.wantH)>2)
     cfails.push(`מאגר הפיקסלים ${cc.attrW}×${cc.attrH} אינו css×dpr (${cc.wantW}×${cc.wantH})`);
   }
-  /* הגרף אינו מתהפך עם הנושא — אותו ציור בדיוק בבהיר ובכהה */
-  let darkHash=null;
+  /* CRIT-4 (2.12): הגרף הולך עם הנושא — לוח בהיר בבהיר, כהה בכהה (היה: לוח כהה קבוע בשניהם).
+     במצב כהה נבדקים אותם תנאים בדיוק מול הלוח הכהה: כל צבע בפלטה עובר את הסף שלו, הפיקסל
+     שצויר הוא הלוח המוצהר, והציור באמת שונה מהבהיר (אחרת הנושא לא הוחל). */
   if(cc){
    await p.evaluate(()=>{document.body.classList.add('dark');
      const r=(typeof CURRENT_DETAIL!=='undefined'&&CURRENT_DETAIL)?CURRENT_DETAIL:null;if(r)detail(r)});
    await p.waitForTimeout(700);
-   darkHash=await p.evaluate(()=>{const cv=document.getElementById('c1');
-     if(!cv||!cv.width)return null;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
-     let h=0;for(let i=0;i<d.length;i+=97)h=(h*31+d[i])>>>0;return h});
+   const dk=await p.evaluate(()=>{const cv=document.getElementById('c1');
+     if(!cv||!cv.width)return null;const g=cv.getContext('2d');const d=g.getImageData(0,0,cv.width,cv.height).data;
+     let h=0;for(let i=0;i<d.length;i+=97)h=(h*31+d[i])>>>0;
+     const q=g.getImageData(Math.round(cv.width*0.5),Math.round(cv.height*0.14),1,1).data;
+     return {hash:h,surf:CHART_SURF,col:Object.assign({},CHART_C),panelPx:'#'+[q[0],q[1],q[2]].map(v=>v.toString(16).padStart(2,'0')).join('')}});
    await p.evaluate(()=>document.body.classList.remove('dark'));
-   if(darkHash===null)cfails.push('הקנבס לא רונדר במצב כהה');
-   else if(darkHash!==cc.hash)
-    cfails.push(`הגרף משתנה עם הנושא — bright ${cc.hash} מול dark ${darkHash}. משטח קבוע מחייב צעדים קבועים`);
+   if(!dk)cfails.push('הקנבס לא רונדר במצב כהה');
+   else{
+    const NEED={ink:4.5,ink2:4.5,ink3:4.5,base:3,spike:3,drop:3,cur:3,med:3};
+    for(const k in NEED){const v=dk.col[k];
+     if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v)){cfails.push(`כהה · CHART_C.${k} אינו צבע קבוע (${JSON.stringify(v)})`);continue}
+     const r=CR(v,dk.surf);if(r<NEED[k])cfails.push(`כהה · ${r.toFixed(2)} (דרוש ${NEED[k]}) CHART_C.${k} ${v} על ${dk.surf}`)}
+    for(const k in dk.col)if(!(k in NEED))cfails.push(`כהה · CHART_C.${k} אינו מכוסה בבדיקה — הוסף אותו ל-NEED`);
+    if(dk.panelPx.toLowerCase()!==dk.surf.toLowerCase())cfails.push(`כהה · הלוח שצויר ${dk.panelPx} אינו CHART_SURF ${dk.surf}`);
+    if(dk.surf.toLowerCase()===cc.surf.toLowerCase())cfails.push(`הלוח זהה בבהיר ובכהה (${cc.surf}) — הנושא לא הוחל על הגרף`);
+    if(dk.hash===cc.hash)cfails.push('הציור זהה בבהיר ובכהה — הנושא לא הוחל על הגרף')}
   }
   console.log(`\n=== canvas · גרף הפריט · ${cfails.length} כשלים ===`);
   cfails.forEach(f=>console.log('  '+f));

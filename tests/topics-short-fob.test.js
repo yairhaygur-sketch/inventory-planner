@@ -2,7 +2,9 @@
    SHORT_ONE — בנושא «מלאי 0 / צפוי להיגמר»: פעולת אספקה אחת, בלי כמות,
    לפי הסדר: אין רכש → לקוח ממתין ויש ETA → רכש בלי ETA → ETA מאוחר → Back Order.
    FOB_COLS — «מחיר FOB» (BZ) והמטבע (BE) לצדו בכל ארבעת הנושאים; ב-CSV שני שדות.
-   תצוגה בלבד: המנוע, ההמלצות וקובץ SAP לא נוגעים. */
+   תצוגה בלבד: המנוע, ההמלצות וקובץ SAP לא נוגעים.
+   FIX4 §4 (המעתד 4.12): ב«טיוב נתונים» «מחיר FOB» עבר לתפריט «עמודות» — מוסתר כברירת מחדל, ונשאר ב-CSV.
+   הבדיקה שם מדליקה אותו מהתפריט ובודקת את אותם ערכים; בשלושת הנושאים האחרים — גלוי כמו קודם. */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const SD=__dirname,XL=path.join(SD,'zmrp-demo.xlsx'),ETAX=path.join(SD,'zmrp-demo-eta.xlsx');
 const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf8');
@@ -52,8 +54,15 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
   const res={li,exp:tpShortAct(r)};tpdClose();return res});
  ok('הכרטיס במלאי 0: «מה לעשות» — פעולה אחת, זהה לטבלה',C.li.length===1&&C.li[0]===C.exp,C.li.join(' | '));
 
- /* 4 · FOB_COLS בכל ארבעת הנושאים */
+ /* 4 · FOB_COLS בכל ארבעת הנושאים. FIX4 §4: בטיוב נתונים — מוסתר כברירת מחדל ומודלק מהתפריט */
  const F={};
+ await tab('fix');
+ const FX=await p.evaluate(()=>({off:![...document.querySelectorAll('#lite thead th')].some(t=>t.textContent.trim().startsWith('מחיר FOB')),saved:localStorage.getItem('planner_tpcols_v1')}));
+ await p.click('#lite [data-tp="cols"]');
+ FX.menu=await p.evaluate(()=>{const i=document.querySelector('#lite [data-tpc-vis="fob"]');return i?{checked:i.checked,label:i.closest('label').textContent.trim()}:null});
+ await p.check('#lite [data-tpc-vis="fob"]');await p.click('#lite [data-tp="cols"]');
+ FX.on=await p.evaluate(()=>[...document.querySelectorAll('#lite thead th')].some(t=>t.textContent.trim().startsWith('מחיר FOB')));
+ ok('FIX4 §4: בטיוב נתונים «מחיר FOB» מוסתר כברירת מחדל, בתפריט «עמודות» (לא מסומן), ונדלק ממנו',FX.off&&!FX.saved&&!!FX.menu&&!FX.menu.checked&&FX.menu.label.startsWith('מחיר FOB')&&FX.on,JSON.stringify(FX));
  for(const t of ['cust','trend','short','fix']){await tab(t);
   F[t]=await p.evaluate(()=>{const ths=[...document.querySelectorAll('#lite thead th')].map(t=>t.textContent.trim());
    /* עמודה אחת: סימן המטבע (או קוד) והמחיר, מעל 100 בלי אגורות; ב-CSV שני שדות */
@@ -72,9 +81,12 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
    JSON.stringify(Object.fromEntries(Object.entries(F).map(([k,v])=>[k,v.bad.length?v.bad.slice(0,2):v.n]))));
  ok('ב-CSV הכותרת הכפולה היחידה היא «מטבע», והיא יוצאת פעם אחת',Object.values(F).every(x=>x.dup.every(h=>h==='מטבע')),
    JSON.stringify(Object.fromEntries(Object.entries(F).map(([k,v])=>[k,v.dup]))));
- {await tab('fix');const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#lite [data-tp="csv"]')]);
+ /* FIX4 §4: ה-CSV לא תלוי במה שמוצג — גם כשהעמודה מוסתרת (ברירת המחדל) */
+ for(const vis of [true,false]){await tab('fix');if(!vis)await p.evaluate(()=>tpColsVis('fix','fob',false));
+  const shown=await p.evaluate(()=>[...document.querySelectorAll('#lite thead th')].some(t=>t.textContent.trim().startsWith('מחיר FOB')));
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#lite [data-tp="csv"]')]);
   const H=fs.readFileSync(await dl.path(),'utf8').replace(/^﻿/,'').split('\r\n')[0].split(',');
-  ok('CSV של טיוב נתונים: «מחיר FOB» פעם אחת, «מטבע» פעם אחת',H.filter(h=>h==='"מחיר FOB"').length===1&&H.filter(h=>h==='"מטבע"').length===1,H.length+' עמודות')}
+  ok(`CSV של טיוב נתונים: «מחיר FOB» פעם אחת, «מטבע» פעם אחת — כשהעמודה ${vis?'מוצגת':'מוסתרת'}`,shown===vis&&H.filter(h=>h==='"מחיר FOB"').length===1&&H.filter(h=>h==='"מטבע"').length===1,H.length+' עמודות')}
 
  /* 5 · עם דוח ETA — אותם כללים, ואין שגיאות */
  if(fs.existsSync(ETAX)){await p.setInputFiles('#fe',ETAX);await p.waitForTimeout(2500);await tab('short');

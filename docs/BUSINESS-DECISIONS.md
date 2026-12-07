@@ -1173,3 +1173,744 @@ Financial calculations are based on:
 The system does not use selling price (BX) as part of inventory planning decisions.
 
 BZ is the single financial source of truth.
+
+- **2026-12-02 · Design critique, round 1: readability and «סמן כטופל»
+  (CRIT-1, approved 2.12).** From the first Impeccable critique (26/40).
+  Display only; no number, rule, list or export moved.
+  - **The row action «✓ טופל» → «סמן כטופל».** A green pill with a check and a
+    past-tense word on every catalog row read as "already handled". Now a
+    neutral button that names its action, green only on hover/focus. In the
+    catalog (part-number cell) it shows only on the hovered, selected or
+    focused row; Tab reaches it and shows it. Same action, same undo, same
+    shortcut (D). The green ✓ «טופל» stays for items that really are marked.
+  - **Dark mode:** the marking buttons in the item card had a dark background
+    and no text color — black on dark, 1.38:1. Now 8:1 or more.
+  - **Rows below the threshold in the excess screens:** were faded with
+    opacity .62 (2.6:1 on the value, 3.4:1 on model and description). Now a
+    lighter text color, 5:1 or more, in light and dark.
+
+- **2026-12-02 · Design critique, round 2: the SAP export moment (CRIT-2,
+  approved 2.12).** The one file that changes something real. **The file's
+  content is unchanged** — only what the window says before it and the message
+  after it.
+  - **Screen name:** the window names the screen as the rail does (it said
+    «החלטות היום», an internal name, on every screen).
+  - **Nothing marked:** it says the file is built from the whole view; with
+    items marked, it says so and points to «קובץ SAP לנבחרים».
+  - **What the file changes:** ROP and SS — up / down / unchanged — counted
+    from the very rows in the file, three sample rows («ROP מ-16 ל-44»), and
+    «the file changes nothing in SAP until you upload it».
+  - **After the download:** the message carries the file name, the same
+    sentence, and a «בקרת יישום» button (where an upload shows up after the
+    next report).
+
+- **2026-12-02 · Design critique, rounds 3–4: icons, navigation, action bar,
+  colors (CRIT-3/4, approved 2.12 — «calm and professional», collapse the
+  periodic group).** Display only; no number, rule, list or export moved.
+  - **Icons:** one inline SVG set (24 grid, 1.75 stroke, currentColor) in the
+    rail and the action bar, instead of mixed Unicode glyphs (◱ ⚠ ⇄ ◆ ❤ ⚒ ☰ ⭳ ⇪
+    ☎ ✉ ◷ ▦ ⚑). «מלאי עודף ומת» is an archive box, not a heart. Rail icons are
+    monochrome; the active area takes the accent.
+  - **Navigation:** «בקרה תקופתית» collapses to one row (17 → 11 visible rail
+    links on «פרמטרי תכנון»); it opens on click and is always open while you
+    stand on one of its screens. A «דלג לרשימה» skip link, `aria-current` on
+    the active screen, the hidden file input out of the Tab order, and «?»
+    opens the keyboard shortcuts at every width (the hint strip is hidden at
+    1366).
+  - **Action bar:** at 1366 every export button keeps a word («אקסל», «SAP»,
+    «זירוז», «מייל», «הגעות») instead of an icon alone. On «מעקב רכש» the
+    secondary actions (expediting, supplier mail, arrivals) are quiet buttons;
+    nothing was hidden. Reason chips that filter nothing (0 items, or equal to
+    «הכל») are not shown unless active.
+  - **Colors:** one accent — petrol — for selection, focus, the active area
+    and the logo (the yellow «shelf» mark and the old blue were two accent
+    systems). «חדש» is gray, not green. The uncovered part of the coverage bar
+    is a softened red; full red stays on the shortage number. Money totals in
+    group headers are in ink, not the classification color.
+  - **Foreign components:** the dark strip on «מעקב רכש» and the dark chart
+    panel in the item card now follow the work area — light in light mode,
+    dark in dark mode. The chart has a validated palette for each surface
+    (`tests/contrast.js` checks both). This replaces CHART_SURF (one dark
+    surface in both modes, recorded 21.11).
+
+- **2026-12-02 · Design critique, rounds 5–7: status, empty states, filter
+  panel, card, «since the last report» (CRIT-5/6/7, approved 2.12).** Display
+  only; no number, rule, list or export moved.
+  - **Status pill:** «ZMRP · בסיס ספטמבר 2026 · 900 פריטים» — one number when
+    every row was read; both numbers and ⚠ when not (as before). The base
+    month's source shows only when chosen manually or unverified; the rest is
+    in the tooltip. It no longer truncates.
+  - **Empty states give a way out:** «טען דוח ETA» where the screen is empty
+    for lack of an ETA report, «נקה סינון» where a filter hides everything.
+    «הזמנות רכש באיחור» without an ETA report shows «—» with an explanation,
+    not 0 — zero as data and zero as missing data are two states (principle 4).
+    The count itself (navCount) is unchanged.
+  - **Filter panel:** Esc closes it on desktop too (after a card, menu or
+    dialog), and moving to another screen from the rail closes it.
+  - **Item card:** red only on «פער» — «לקוח» is ink. The card header (part
+    number, description, tags) stays pinned while scrolling, with the tabs
+    below it.
+  - **«מאז הדוח הקודם»:** a row at the top of «חריגים לטיפול» — «נכנסו לתור N
+    · החוסר גדל M» — from the history the tool already kept (hNew / hWorse).
+    A click narrows the list; «הכל» brings it back; it resets when you leave
+    the screen. A view filter only: the rail count and every classification
+    are unchanged. On the first upload there is no «previous», so no row.
+
+- **2026-12-02 · A new home screen: «ככה נראה היום» (HOME_DOORS, approved
+  2.12 — direction «four doors», step 1 of a gradual move).** After three
+  rounds of sketches (tables, monday-like boards, then calm full-screen
+  directions), the planner chose four colour panels — one big number and one
+  sentence each — and a gradual path: the home screen first, the visual
+  language across the tool only after living with it.
+  - **What it is:** shown over the work area after a report loads. Four
+    panels: «דברים שמחכים להחלטה שלך» (חריגים לטיפול, the large one),
+    «משלוחים לזרז מול ספקים», «פרמטרים לעדכן ב-SAP», «פריטים בעודף, איטי או
+    מת». Each number is navCount of that area — the same number as the rail —
+    and a click opens the existing list. A line says what changed since the
+    previous report (or that this is the first one).
+  - **Getting past it:** «ישר לרשימה», Esc, or any panel. «לפתוח תמיד ישר
+    לרשימה» remembers the choice; clicking «Inventory Planner» opens the
+    screen again at any time.
+  - **Not shown** with ?nobrief (tests) or in the 4-topics view.
+  - **Unchanged:** every screen behind it, and every calculation, list,
+    count and export (business-guard: 0 differences).
+
+
+- **2026-12-02 · The seven open critique items, and one colour per area
+  (OPEN7 + AREA_COLOR, approved 2.12).** The planner said the new home screen
+  was nice but disconnected: colour panels, then the same grey table. He asked
+  to close everything still open from the first critique and to carry the
+  panel colours into the tool.
+  - **Area colour:** the four areas that have a home-screen panel keep its
+    colour after the click — חריגים לטיפול coral, מעקב רכש amber, פרמטרי תכנון
+    indigo, מלאי עודף green. It shows as a thin band at the top of the screen
+    card, a short mark before the screen name, the marker of the active area
+    in the rail (and its inner doors), and a thin line above the table. Other
+    areas keep the neutral colour. Lighter shades in dark mode.
+  - **#1 «סיווג» repeating the group header:** a row whose class equals the
+    group's main class now shows an empty cell (the class stays for screen
+    readers and in the tooltip); a pill appears only when it differs. When
+    every group is uniform, the column collapses to zero width. Never in an
+    ungrouped list. Column picker and exports are untouched.
+  - **#2 Filter panel:** one row — free-text question, «רק משימות», the active
+    filters as chips, «עוד סינונים» (says how many of the nine are active) and
+    «נקה». The nine dropdowns are behind «עוד סינונים»; none was removed.
+  - **#3 Open card:** before falling back to covering the table, the table
+    gives up secondary columns one by one from the end and is measured again.
+    מק״ט, תיאור, quantity, value, action and «מה לתקן» always stay. When the
+    card closes, everything returns. The slim mode is used only if the
+    description stays ≥90px and the screen header stays on one line; otherwise
+    it covers as before (at 1366: חריגים, רכש and the catalogue now push; at
+    1440 also פרמטרים; at 1920 also עודף). One old test (bug 18: «at 1512 the
+    card covers») now accepts either covering without shrinking or the slim
+    push with value and action visible — the approved decision.
+  - **#4 Title cut after the count («(27)…»):** measured — the sentence after
+    the count was clipped at every width (UX3's `contain:inline-size` gave it
+    only the count's width), so it was never readable. The row now shows the
+    count only; the sentence stays in the tooltip and the summary line.
+  - **#5 Empty «בקרת יישום»:** a sentence says what will appear here and when
+    (after uploading a «עדכון ל-SAP» file and loading the next ZMRP report).
+  - **#6 «מתכנן א׳» in the top bar:** it was the most common planner in the
+    report. It is now a setting in «⋯ עזרה ועוד» («השם בסרגל העליון»); empty
+    by default, and empty shows nothing.
+  - **Table line:** drawn on the sticky header, not as a border on the scroll
+    box (a 2px border broke the scroll-cover check in virtual.test).
+  - **#7 Dark mode:** a small moon/sun button in the top bar; the menu item
+    stays.
+  - **Unchanged:** every calculation, classification, count, list and export
+    (business-guard on the real report: 0 differences).
+
+
+- **2026-12-02 · Re-critique fixes: home screen first, then colours and small
+  notes (RECRIT, approved 2.12: «מסך הפתיחה» · «להשאיר ולתקן» · «הכל ב-PR
+  אחד»).** The second critique scored 27/40 (26 before). Display only.
+  - **Tour vs home screen:** on a first upload the tour and the home screen
+    were open together and covered each other. The tour now waits behind the
+    home screen and continues when it closes. At step 2 («בוחרים מסלול»),
+    choosing an area moves the tour on to step 3 instead of leaving it stuck.
+  - **Names and numbers on the panels:** the small title on each panel is now
+    the area's name in the rail (חריגים לטיפול · מעקב רכש · פרמטרי תכנון ·
+    מלאי עודף ומת), not a second nickname. The purchasing panel still counts
+    «לזירוז» (follow) and now also says «מתוך N», where N is the rail counter
+    of מעקב רכש. Same sources (navCount); no count changed.
+  - **Keyboard:** while the home screen is open, everything behind it is
+    inert, so Tab no longer reaches the rail. Focus goes to the screen itself
+    with no ring (a focus ring on the first panel after an upload was the
+    reason auto-focus was removed before). The first Tab reaches «ישר
+    לרשימה», then the panels. Opening it from the keyboard (Enter on the tool
+    name) focuses the first panel.
+  - **Area colours:** the coral of חריגים was close to the alert red, and the
+    amber of מעקב רכש was the warning colour, so an area could read as a
+    severity. Now חריגים is magenta, מעקב רכש is cyan, and חוסרים ולקוחות
+    (which had no colour) is olive. These hues are outside the severity
+    palette. Indigo and green stay. The panels use the same colours. In dark
+    mode the panels are dimmed (they glared).
+  - **«קיצורי מקלדת»** in the «⋯» menu opens the existing shortcuts window
+    (it was reachable only through «?» and a button hidden at 1366).
+  - **«חוסר חזוי 0»** is no longer red; a real shortage stays red.
+  - **Negative numbers** in the catalogue showed «26-» (minus at the end, RTL).
+    They now show «-26».
+  - **Checked and left as is:**
+    - *The empty «סיווג» column in חריגים:* it is not empty. In the synthetic
+      fixture 35 rows in groups 2–3 differ from their group; the critique saw
+      only the first viewport.
+    - *The cap tiles not summing to 311:* the note under them already explains
+      the rest.
+    - *«ללא פעולה» as an excess type, the clipped report chip and the ⧉N
+      marks:* the first is a classification label that also reaches exports;
+      the chip and the marks have tooltips.
+  - **Tests:** a new recrit.test.js (18 checks). One check in open7.test.js
+    («חוסרים — no area colour») now checks that חוסרים has its own colour,
+    different from the four. That decision changed here. onboarding.test.js
+    pinned the «⋯» menu at 2 help items and 5 menu items; with «קיצורי
+    מקלדת» they are 3 and 6 (every item is still a button with
+    role=menuitem). shell-a11y.test.js (arrow keys through «⋯», and the phone
+    menu) likewise counts 6 instead of 5.
+  - **Unchanged:** every calculation, classification, count, list and export
+    (business-guard on the real report: 0 differences).
+
+
+- **2026-12-02 · More re-critique fixes (RECRIT2, «תמשיך בתיקונים»).**
+  Display only.
+  - **Report chip in the top bar:** it was cut at 1366 («· היו…») while about
+    290px of the bar stayed empty. From 1281px it may now be wider. The top
+    bar still does not overflow at 1366, 1440 or 1920.
+  - **Classification pills in מעקב רכש:** «ייתכן שאזל ולא נרשם» was cut by
+    5px. The pill uses negative side margins (−5px each), but the width cap
+    (100% of the cell) did not count them. The cap now adds the 10px back.
+  - **Collapsed band in מעקב רכש:** the one-line sentence ends in «…» by
+    design. The full sentence is now in its tooltip.
+  - **⧉N next to the part number:** the part-number column header now explains
+    it: the item is also in N other work lists. Hover shows which; the card
+    links to them.
+  - **Item card:** the consumption chart and the note field were 100% wide
+    *plus* 10px side margins, so in RTL they stuck out 10px past the left of
+    their box. They now fit.
+  - **Left as is:** the eight buttons in the מעקב רכש header, panel sizes by
+    urgency, and the coloured group stripe on table rows. These are design
+    choices, not defects; changing them needs a decision.
+  - **Tests:** a new recrit2.test.js (10 checks).
+  - **Unchanged:** every calculation, classification, count, list and export.
+
+
+- **2026-12-03 · The three design choices left from the critique (RECRIT3,
+  «בכולם כן»).** Display only.
+  - **Coloured side stripes:** the 3px severity stripe beside each row's rank
+    number and the colour stripe on group headers are gone. The colour of the
+    rank pill now carries the severity, with the same tokens (3 critical ·
+    2 high · 1 steady · 0 calm). Group headers keep their coloured name and
+    count. No severity or classification changed.
+  - **The eight controls in the מעקב רכש header:** moving actions into a menu
+    would have hidden buttons that tests and keyboard users reach directly
+    (#expXls, #lmailBtn, #arrBtn in 8 test files). זירוז / מייל / הגעות
+    were already borderless. A thin divider now separates them from «אקסל» and
+    «SAP», so the header reads as three groups: filter/view, mark +
+    export/SAP, and supplier actions. No button moved or was removed.
+  - **Home-screen panel sizes:** size now means urgency, not position.
+    «חריגים לטיפול» (today's decisions) is the large panel. The other three
+    are equal, one row each, with the number beside the title. Before, the
+    purchasing panel (5 items) was twice as wide as פרמטרים (27). The large
+    icon stays only on the first panel; in the narrow rows it overlapped the
+    title.
+  - **Tests:** a new recrit3.test.js (8 checks).
+  - **Unchanged:** every calculation, classification, count, list and export.
+- **2026-12-03 · The three P1 items from the third critique (CRIT5,
+  «שלוש ה-P1 · ניגודיות + מקלדת · ללא פעולה להשאיר עכשיו»).** Display only.
+  - **Home-screen buttons:** the white «לזרז» / «לבדוק» labels on the
+    teal and green panels were 3.7–3.9:1. Every panel's button is now solid
+    white with text in the panel's own colour, as on the first panel (7.2–11:1,
+    in light and dark mode).
+  - **Keyboard in the table:** Tab used to walk two buttons in every row (about
+    340 stops on חוסרים). Each table (#tbl, #movtbl) is now one Tab stop with a
+    label that names the keys. The arrows move the selection, Enter opens the
+    card, D marks the selected row as handled, and C copies its PN. The
+    in-row buttons stay clickable with the mouse but are out of the Tab order.
+    C was already listed in the «קיצורי מקלדת» window but did nothing; it now
+    works. The screen title (#lt, #movlt) is an h1 instead of a span, with
+    the same look.
+  - **«מלאי עודף ומת»:**
+    - A fifth tile, «שאר הפריטים», shows the existing remainder
+      (`B.other`: items with excess value that are not עודף / איטי / מת).
+      The tiles now add up to «הכול» (in the demo, 54 + 10 + 38 + 209 = 311).
+      It was already counted and described in a note in the expanded view.
+      When collapsed, the tile shows only its count.
+    - «כיסוי» shows its unit, «ח׳». The export value (xval) is unchanged.
+    - «ללא פעולה» keeps its name, because it is the engine's classification
+      and also appears in exports. Hovering it shows a short explanation:
+      no parameter to change in SAP, and the stock is still on hand.
+  - **Tests:** a new recrit4.test.js (16 checks).
+  - **Unchanged:** every calculation, classification, count, list and export.
+- **2026-12-03 · The list opens straight after loading, with four thin tabs
+  (TODAY1, «מהראשון כן»).** The first step of the «לטיפול היום» proposal.
+  Display and navigation only.
+  - **After a report loads,** the «חריגים לטיפול» queue opens directly,
+    instead of the four large panels.
+    - The panels screen still opens from «Inventory Planner».
+    - Its checkbox is reversed. It used to read «לפתוח תמיד ישר לרשימה»; it now
+      reads «לפתוח את המסך הזה בכל טעינת דוח», for anyone who wants the panels
+      on every load (`planner_doors_onload_v1`). The old key
+      `planner_doors_skip_v1` is no longer read.
+  - **Above the list** there are four tabs by action, in the tool's own look:
+    the surface, the tokens, and the area colour on the active tab's underline
+    only.
+    - The tabs are «לטפל בחריגים | לעקוב אחרי רכש | לעדכן פרמטרים | לבדוק
+      עודפים».
+    - They lead to the same four destinations as the panels (home · follow ·
+      month · cap), with the same counts (navCount).
+    - A click calls setMode and switches the list in the same screen.
+    - A sub-route stays under its tab, for example a list inside «מלאי עודף
+      ומת».
+    - The rail stays as it was.
+  - **The first tab is «לטפל בחריגים»,** not «לטפל בחוסרים» as proposed. The
+    rail already has «חוסרים ולקוחות» (another list, 172 in the demo), and
+    the same word on two different lists would confuse.
+  - **Tests:**
+    - New: today1.test.js (16 checks).
+    - home-doors.test.js and recrit.test.js were updated to the approved behaviour. After loading,
+      the list is open and the panels are closed. The panels open from
+      «Inventory Planner». The reversed checkbox persists. No check was
+      removed.
+  - **Unchanged:** every calculation, classification, count, list and export.
+- **2026-12-03 · «למה דחוף» and «מה לעשות» side by side in the row (WHY1).**
+  Step 1 of the «לטיפול היום» proposal. Two answers from the planner: «להוריד
+  את «סיווג» (מומלץ)» and «כן, להזיז (מומלץ)».
+  - **The «חריגים לטיפול» list** now reads מק״ט · דגם · תיאור · **למה דחוף** ·
+    **הפעולה הבאה**, then the numbers (מלאי · דרישת לקוח · בדרך · חוסר חזוי ·
+    שווי · ותק).
+  - **«למה דחוף»** is the first line of `r.why`. It is what the engine already
+    wrote for the item, and the same line that heads the card. For example:
+    «הזמנת לקוח 5 מול מלאי 0 — אין הזמנת רכש». No new calculation.
+    - It is on screen only (`noX`). It is not in the Excel file, following the
+      1.11 decision of no new columns in Excel.
+    - It is up to 300px wide at 1366. «הפעולה הבאה» gives up 50px here only
+      (min-width 180 → 130). The table does not overflow at 1366 / 1440 /
+      1920, with or without the card open.
+    - With the card open, the column hides, as «סיווג» did before, because
+      the same sentence heads the card.
+  - **«סיווג»** left the default columns of this list. The group header already
+    says it, and the column was empty to the eye in most rows. It is still in
+    the column picker, in the card, and in the «נתונים עיקריים» and «פירוט
+    מלא» sheets.
+  - **«חוסר חזוי»** in this list is grey and regular weight instead of bold red,
+    so that it does not compete with the recommendation. Other screens are
+    unchanged.
+  - **Approved Excel change, this screen only:** in the «חריגים לטיפול» export,
+    the «התצוגה» sheet changes in two ways:
+    - The «סיווג» column is gone.
+    - «הפעולה הבאה» moved from after «שווי» to right after «תיאור».
+    - Rows, row order and every value are unchanged. The «סיכום», «נתונים
+      עיקריים» and «פירוט מלא» sheets, the SAP files, and every other screen's
+      export are unchanged.
+    - `business-golden.json` changed in one hash only: home → excel → התצוגה.
+  - **Tests:**
+    - New: why1.test.js (14 checks).
+    - open7.test.js now adds «סיווג» back to this list through the column
+      picker, as a user would, before checking how it behaves in a grouped
+      list. It resets the picker at the end. No check was removed.
+  - **Unchanged:** every calculation, classification, count, list and SAP file.
+- **2026-12-04 · Each list remembers where you left it (POS1).** Step 2 of the
+  «לטיפול היום» proposal: «הכרטיס נשאר; נסגר במעבר תור, והסינון והמיקום
+  נשמרים כשחוזרים לתור».
+  - **Measured before the change:**
+    - The card already closed on a list switch.
+    - Search and filters (drawer, columns) already apply across the whole tool
+      and are not reset on a switch.
+    - What was lost was the position: on return the list jumped to the top and
+      the row you were on was forgotten.
+    - A new list opened mid-way. The box kept the previous list's scroll; for
+      example, «עודפים» opened at 516px after «חריגים» had been scrolled to
+      900.
+    - A second report opened at the first report's scroll.
+  - **Now:**
+    - On return, the same row is at the top of the window (same part number,
+      same offset), and the row you were on is marked. Enter opens it, and the
+      rail arrow keys return to it, including after the card was closed with ✕
+      or Esc.
+    - Someone who scrolled far from that row comes back to where they
+      scrolled, not to the row.
+    - A first visit, a new report, or a row that has since left the list
+      (marked handled, another filter) starts from the top.
+    - The memory is per screen, held in the page only, and cleared on a report
+      load.
+  - **Unchanged, by the planner's choice:** the list chips («מאז הדוח הקודם»,
+    «סיבה») still reset when you leave the screen, as decided in UX4 and
+    CRIT-7 and tested in routes and crit5. Asked whether to keep them as well,
+    the planner answered «להשאיר את האיפוס (מומלץ)». When you come back, the
+    tab's number matches the list.
+  - **Tests:** new pos1.test.js (18 checks). Against main, 11 of them fail, so
+    the test measures the change. No check was removed or changed.
+  - **Unchanged:** every calculation, classification, count, list and export.
+    Display and navigation only.
+- **2026-12-04 · Red only where the engine says severity 3 (COLOR1).** Step 3
+  of the «לטיפול היום» proposal: «אדום רק כשלקוח ממתין בלי כיסוי; כתום לסיכון
+  עתידי; אפור לנתון חסר».
+  - **Measured before the change, on the synthetic fixture:**
+    - A gap number (חוסר חזוי, פער, חוסר מול ROP) was red in every row that had
+      one, whatever the engine had decided. 386 rows on 8 screens were red
+      although the engine rated them below severity 3. For example, 87 rows at
+      severity 0 in «הזמנות רכש פתוחות».
+    - In «מלאי עודף», the rank pills above the 80% line and the line itself were
+      red: 212 rows over the four views. No customer is waiting there; the line
+      marks money.
+    - The «לקוח ממתין ואין מלאי» group header was red also in «לעקוב אחרי רכש»,
+      where every item in it has a PO that covers it (severity 1).
+    - «חסר» in the lead-time column, which is missing data, was red.
+  - **Now:**
+    - A gap number takes the engine's verdict on the row, as the category label
+      and the rank pill already did: red at severity 3, orange at severity 2,
+      ink otherwise.
+    - Severity 3 is «אין מה למכור מחר בבוקר». Most of these rows are a customer
+      waiting with no cover. It also includes «אוזל החודש» with zero free stock,
+      even when no customer is waiting without cover. On the real report these
+      are about 25 items, 18 of them with a customer waiting for a shipment.
+      Asked whether they should be orange, the planner answered «אדום, כמו היום
+      (מומלץ)».
+    - In «מלאי עודף», the rank pills above the 80% line are ink on grey and
+      still differ from the pills below it. The 80% line is grey and dashed.
+    - The «לקוח ממתין ואין מלאי» header is red only when the group holds a
+      severity 3 item. Otherwise it is orange, or grey when the group is empty.
+    - In the card, «פער» follows the item's severity (red, orange, ink), and
+      «▲ להעלות» is orange.
+    - «חסר» in the lead-time column is grey.
+    - Contrast is at least 4.5:1. Light: orange 6.1, orange on its background
+      5.5, red 5.9, grey 6.9. Dark: 8.9, 7.5, 7.4, 6.7.
+  - **Unchanged:** the «חריגים לטיפול» list, whose «חוסר חזוי» is already grey
+    (WHY1), the rail, the category labels, the rank pill at severity 3, and the
+    home panels.
+  - **Tests:** new color1.test.js (18 checks). It scans every row of every
+    screen, not only the visible window. Against main, 9 of them fail. No check
+    was removed or changed.
+  - **Unchanged:** every calculation, classification, count, list and export.
+    Display only.
+- **2026-12-04 · «חסר ETA» is not «0» (ETA0).** Step 4 of the «לטיפול היום»
+  proposal: «אפור כשחסר נתון. למשל, "חסר ETA" הוא לא "0 איחורים"».
+  - **Measured before the change:** in the full tool, «הזמנות רכש באיחור»
+    already shows «—» without an ETA report (CRIT-5, 2.12). Columns that need
+    ETA are hidden or show «—» without it, and the exports leave them empty.
+    One place still showed
+    a zero: in the 4-topics view, «ייגמר לפני האספקה הבאה» showed 0 when no ETA
+    report was loaded. That sub-category compares the day stock runs out with
+    the next delivery date in the ETA report, so without the report there is
+    nothing to compare, and 0 read as «no item will run out».
+  - **Now, without an ETA report:**
+    - «ייגמר לפני האספקה הבאה» shows «—» in grey (`--ink-3`), on the overview
+      and on the tile in the «מלאי 0 / צפוי להיגמר» tab. A tooltip and the
+      screen-reader text say: «אין דוח ETA — אין מועד אספקה להשוות אליו. זה
+      נתון חסר, לא «אפס».»
+    - Clicking the tile shows that sentence with a link to upload the ETA
+      report, instead of «אין שורות בסינון הנוכחי».
+    - With an ETA report the real number shows, as before.
+  - **The planner chose this one of four (4.12).** Three were offered and not
+    chosen, so they stay as they are:
+    - «אין דוח ETA» and «בלי מחיר» in the «מעקב הזמנות רכש» band stay orange.
+    - «← LT חסר» in the ROP/SS columns stays red.
+    - The top file chip does not show an ETA status; it stays in the menu.
+  - **Unchanged:** the lists, the tab counts, a real zero in every other
+    sub-category, the 4-topics CSV, and every calculation, classification,
+    count and export of the full tool.
+  - **Tests:** new eta0.test.js (17 checks). Against main, 6 of them fail. No
+    check was removed or changed. topics.test.js and topics-home.test.js read
+    the chip and tile numbers as digits; «—» reads as 0, which is still the
+    length of the empty list, so they pass unchanged.
+- **2026-12-04 · FIX4: «טופל» per topic, «לזרז ספקים», the card closes on a
+  queue switch, and a simpler 4-topics view.** The planner's request of 4.12,
+  in four sections. The one behaviour change asked for is the scope of «טופל»
+  in the 4-topics view (§1). Everything else is display and navigation.
+  - **§1 · «טופל» per topic (4-topics view; the approved behaviour change).**
+    - **Before:** «טופל» was one mark per item, the full tool's `handled`
+      (`setMark`). Marking an item in one topic removed it from every topic and
+      from the full tool's work queue.
+    - **Now, the default is «טופל בנושא הזה».** The item leaves only that
+      topic and stays in the others. The full tool does not see the mark.
+      - The marks are stored per topic in `planner_tpmarks_v1` (`TPMK`,
+        `{markKey:{topic:{ts,note,snap}}}`).
+      - They are part of the state backup (`STATE_KEYS`) and are synced
+        between tabs.
+      - In demo mode they live in memory only.
+    - **«טופל בכל הנושאים» is a second, explicit button.** It sets the
+      existing `handled` mark, unchanged.
+    - **What both marks keep:**
+      - the optional note;
+      - the return after 7 days (`MARK_TTL.handled`);
+      - the early return when the item gets worse (the same `markWorse` rule);
+      - undo from «טופלו», which lists both kinds, labelled «בנושא הזה» or
+        «בכל הנושאים».
+    - **An existing «טופל» keeps its meaning:** it stays a mark in all topics
+      and in both tools.
+    - **Keys:** the D key, and Enter in the popover, give «בנושא הזה».
+    - **Counters:** only the counts of the topic the mark was given in move.
+      That is the tab, the tiles, the overview, and the «בוער עכשיו» strip
+      when the topic is «הזמנות לקוח».
+    - **Acceptance, on the demo:**
+      - DEMO-1007 marked in «הזמנות לקוח ללא כיסוי» leaves only that list and
+        stays in «מלאי 0 / צפוי להיגמר».
+      - Only that counter changes (10 → 9), and undo restores it.
+      - «בכל הנושאים» removes the item from both topics and from the full
+        tool, and undo restores it.
+  - **§2 · Main dashboard: «לזרז ספקים» is not «רכש פתוח».**
+    - **The second top tab is renamed «לזרז ספקים».** It opens the
+      expediting queue (`follow`), but it was named «לעקוב אחרי רכש». The
+      target and the counter are the same.
+    - **«רכש פתוח»** (open POs, `line`) stays a separate view with its own
+      counter.
+    - **An empty expediting queue shows two separate lines:**
+      - «אין פריטים לזירוז»;
+      - without an ETA report, also «לא ניתן לבדוק איחורים בלי דוח ETA», with
+        the upload button.
+      - With an ETA report, only the first line shows.
+    - The two group headers with «אין פריטים» are no longer drawn when the
+      queue is empty.
+    - **No counting rule changed.** The demo shows 0 to expedite and 23 open
+      POs.
+  - **§3 · Main dashboard: the item card closes on a tab or queue switch.**
+    - **What changed:** `setMode` now also empties the closed drawer and
+      resets `CURRENT_DETAIL` (`detailClear`).
+    - **The bug it fixes:** the previous queue's card, with its «1 מתוך 24»,
+      stayed in the off-screen drawer. A screen reader read it, and the
+      dark-mode toggle reopened it.
+    - **What is kept:** the queue's filter, search and saved position (POS1).
+      ✕ and Esc inside the same queue work as before.
+  - **§4 · 4-topics view: simpler, with no information lost.**
+    - **«בוער עכשיו»:**
+      - **Full strip,** with the item shortcuts and the money, on the
+        overview, «הזמנות לקוח» and «מלאי 0».
+      - **Compact strip** in «חריגת צריכה» and «טיוב נתונים»: the count, «בלי
+        רכש» and «לכל ההזמנות ←».
+      - The compact strip keeps the money and the three most urgent items in
+        its title and its screen-reader text.
+    - **«טיוב נתונים»:**
+      - **The action cell** shows a short wording derived from the same data:
+        - «לעדכן ROP ו-SS», «לעדכן ROP» or «לעדכן SS»;
+        - «להזין LT ב-SAP»;
+        - «להעלות פרופיל ל-ZM-C»;
+        - «לבדוק מעבר ל-ZM-C».
+
+        The full sentence stays in the title, in the card and in the CSV
+        («פעולה בנושא»).
+      - **ROP/SS cells** show «ב-SAP N» and «מוצע M» instead of «N ← M». M is
+        bold when it differs. The headers are «נק׳ הזמנה (ROP)» and «מלאי
+        ביטחון (SS)».
+      - **«סוג MRP»,** for a profile change, shows «ב-SAP PD · מוצע ZM-C»
+        instead of «PD ← ZM-C».
+      - **Hidden by default, in the «עמודות» menu:** the FOB price, «מה קבע את
+        מלאי הביטחון» and «קצב לחודש». LT and service level stay visible. FOB
+        stays visible in the other three topics.
+    - **Colours:**
+      - **Red only for a customer waiting without cover:** «אין רכש כלל» and
+        its tab badge.
+      - **Orange for future risk or missing data:**
+        - «מלאי 0 עכשיו» and «נתונים שבורים», with their badges and overview
+          chips;
+        - «להעלות ROP/SS»;
+        - «LT חסר», «ריק», «חסרה»;
+        - in the card, the «אזהרת זמן אספקה» and «רמת שירות חסרה» sections.
+      - **Grey for the rest:** «ביקוש יורד», «צריכה ראשונה», «שינוי פרופיל
+        MRP», «להוריד ROP/SS», «מעורב». They were blue or violet.
+      - **Blue (`--mark`) only for selection:** the active tab, the selected
+        tile and the open row.
+      - The nav stays dark and the table light. The line under the nav is
+        neutral.
+    - **This reverses one ETA0 choice.** «LT חסר» in the ROP/SS columns stayed
+      red there. Under the new rule (missing data is orange) it is orange now.
+  - **Unchanged:**
+    - every formula, recommendation rule, classification, count and export
+      (SAP, Excel, CSV);
+    - the 4-topics CSV, which is byte-identical to main in 18 files (each topic
+      and sub-category), on the synthetic fixture with and without ETA, and on
+      the real report;
+    - business-guard on the real report: 0 differences.
+  - **Tests:**
+    - **New:**
+      - tpdone-topic.test.js (35 checks);
+      - fix4-main.test.js (18 checks);
+      - fix4-topics.test.js (30 checks).
+    - **Against main:**
+      - fix4-main: 10 of 18 checks fail;
+      - fix4-topics: 22 of 30 checks fail;
+      - tpdone-topic stops, because `TPMK` does not exist there.
+    - **Updated, as strict or stricter, where the old check asserted the
+      behaviour that was asked to change:**
+      - topics-donenext, topics-ux, topics-round2 and handled-worse: the
+        «טופל» scope;
+      - today1: the tab name;
+      - topics-burn: the compact strip;
+      - topics-ux: the short action, the badge colour and the labels;
+      - topics-short-fob: FOB hidden in «טיוב נתונים».
+- **2026-12-04 · Shortage cost: more than a quarter of the item's value.
+  Alternative C is not adopted, and the SAP floors stay.** The planner's answer
+  of 4.12 to open question 1 in `docs/ROP-SS-POLICY.md` §6.
+  - **The question:** what a shortage costs the business, as a share of the
+    item's value. It decides whether to remove the `ssMin` floor in «dormant»
+    items (alternative C, §3 there).
+  - **What C would have done, as measured there:**
+    - about $93K and ₪22K less target inventory;
+    - about 75 more short units a quarter, in about 26 more items, worth about
+      $22K and ₪8K at cost;
+    - at a 25% yearly holding cost, it pays only if a shortage costs the
+      business less than about a quarter of the item's value.
+  - **The answer:** more than a quarter. C is not adopted, and the floors stay
+    as they are.
+  - **Nothing changes in the tool:** no formula, recommendation, count or
+    export. This entry records the decision only.
+- **2026-12-05 · A stale SAP floor no longer holds the Safety Stock
+  (STALE_FLOOR).** Section 1 of the floor proposal, approved by the planner:
+  «את סעיף 1 בלי סף».
+  - **The planner's reasoning:** «אולי עכשיו זה 7 פריטים, אבל אם עכשיו אני נגיד
+    טוען 80,000 מקטים עם מותג שיש לו קצת יותר היסטוריה, אז יהיו הרבה יותר. אז
+    אני חושב שאם הרצפה מיושנת וגבוהה ומכניסה אותי למצב של עודף מלאי, אז אין טעם
+    להחזיק אותה.»
+  - **The rule:** an item that sold in the past and hardly sells now — the
+    three-year-rate path (3 units or fewer in 11 months, rate from the
+    three-year history) — no longer keeps the SAP `ssMin` floor. SS =
+    max(statistical, low-demand policy floor), and the ROP follows. It is the
+    SS_STAT structure (19.11). RATE_DECAY, ROP_MIN_ACT, SS ≤ ROP and
+    R3Y_NORAISE apply as before.
+  - **No money threshold.** The $250 threshold proposed earlier is dropped.
+  - **The SAP update file:** when the suggested SS is below `ssMin`, the
+    minimum column gets the suggested SS (`sapSsMin`, as in SS_STAT). Every row
+    keeps SS ≥ its minimum.
+  - **Not applied (the SAP floor stays):**
+    - a sale in the current month;
+    - annual and monthly columns that do not reconcile (`decayDataOK`).
+
+    These are the RATE_DECAY guards, following the standing principle «נתונים
+    חסרים או סותרים אינם אפס ביקוש». **Approved by the planner on 5.12**
+    («מאשר את שני התנאים»). On the real report they keep the floor in 17 items
+    (16 and 1).
+  - **Unchanged:** items with no rate at all keep the floor (4.12, alternative
+    C not adopted); `rate`, coverage and the classification rules.
+  - **Card:** the «פוטנציאל הפחתה» line (10.11) is replaced by «רצפה מיושנת»:
+    what sold in three years and in 11 months, the SAP floor, the suggested SS
+    and the minimum the SAP file will propose. Card only — not in «למה», not in
+    exports, not counted. The old line ignored the low-demand policy floor (one
+    item read «ROP 3» where the tool's ROP without the floor was 4). The line
+    names the SAP file minimum only when the item is really in the file;
+    otherwise it says the item is not in the file, and why. On the real report
+    36 of the 38 lines are in the file; the other 2 have a 0/0 recommendation.
+  - **Measured on the real report, against main:**
+    - 85 items on the path with a SAP floor; the rule applies to 68.
+    - SS down in 38 items: −250 units, about −$4,400 and −₪17,500.
+    - ROP down in 31 items: −223 units, about −$2,700 and −₪14,000.
+    - No SS or ROP rises, and no order quantity moves.
+    - 11 items move to «עדכון פרמטרים» (10 from «תקין», 1 from «הפרש קטן מכדי
+      לתקן»).
+    - SAP update file: 228 → 238 rows (11 in; 1 out, because its
+      recommendation becomes 0/0 and such a row is never written). Slow-stock
+      file: 4 rows change.
+    - 21 items with no sale at all in 11 months get SS 0; 2 of them also get
+      ROP 0.
+    - Doors: «מלאי ביטחון מינימלי מעל הצורך» 38 → 11; «ללא ביקוש מדיד» 1,851 →
+      1,830. All 11 items left in the first door are guard items (10 sold in
+      the current month, 1 has columns that don't reconcile).
+    - Excess-stock doors: 14 items move from «אין פרמטר לשנות» to «הקטנת נקודת
+      הזמנה» (634 → 648). Total excess value rises by about $10 only: 4 slow-stock
+      items whose suggested ROP dropped.
+    - On the synthetic report nothing moves: almost every item on the path
+      sold in the current month there.
+  - **21 «מלאי איטי» items enter the SAP file (approved 5.12, «ותכניס גם את
+    ה-21 לקובץ»).** Their SS drops (88 units, about $2,800 and ₪11,000), but
+    they were not in the file: the slow-stock rule flagged an item only when its
+    SAP ROP or SS is above both its three-year sales and 3 units, and in none of
+    the 21 is it. Without a row, SAP kept the floor until a manual change.
+    - **The change:** the slow-stock rung also sets `paramFix` on an excess item
+      with a stale floor (`staleFloor` and `ssMin` above the suggested SS). The
+      item goes to the «מלאי איטי ל-SAP» file, with the minimum = the suggested
+      SS. The card gets an action: «לעדכן ב-SAP מלאי ביטחון ומינימום ל-X (ונקודת
+      הזמנה ל-Y) — הרצפה ב-SAP (Z) מיושנת». The rung's two «why» lines («SAP
+      will order back») stay only for a parameter that is really above sales.
+    - **Measured against the previous commit:** 21 items flagged; the
+      «מלאי איטי ל-SAP» file 484 → 504 rows (20 in). One stays out: its
+      recommendation is 0/0, and such a row is never written (SAP-EXPORT §2).
+      No queue, door, counter or screen moves; the monthly file is unchanged.
+    - **Test:** a synthetic «מלאי איטי» item with a stale floor (DECAY-SLOW in
+      tests/lib/decay-fixture.js) — flagged, only in the slow-stock file, minimum
+      = suggested SS, and the card action. The checks fail on the previous code.
+  - **The 0/0 rule stays (5.12, «להשאיר את הכלל»).** A row whose SS and ROP
+    are both 0 is still never written. 0/0 means «stop ordering the item», a
+    capital and service decision made item by item, not through a file row.
+    On the real report this leaves 2 stale-floor items out of the files (one
+    of the 21, and one that left the monthly file); SAP keeps their floor
+    until a manual change.
+  - **Tests:** ss-stat, rate-decay and rate-decay-export updated to the new
+    rule, as strict or stricter, with new checks for both guards, the SAP file
+    minimum, «מאחורי החישוב», the 4-topics card and the card line.
+
+- **2026-12-05 · A new design line for the full tool, starting with the
+  loading screen (LOADER2, display only).**
+  - **The planner's answers:** the line «more bold», «more animations», the
+    loading screen «into the tool now», and light/dark «follows the computer».
+    The prototype (graphite, amber for actions, animations, both modes) lives
+    outside the repo as a design canvas.
+  - **The loading screen:** percent, a filling bar and the four real stages
+    (read from disk, parse, read the sheet, calculate), each ticked when done.
+  - **Honest percent:** each stage owns a slice of the bar; inside a stage the
+    bar approaches the slice's end and never crosses it until the stage is
+    done. 100% appears only in «הדוח מוכן», after the calculation finished, in
+    a separate box that hides by itself (#loadbox still closes the moment the
+    load ends). During the calculation the page is busy, so the number stands
+    still until the end — splitting the pipeline was offered, not done.
+  - **Unchanged:** every number, queue, screen and export (business-guard on
+    the real report: 0 differences); the export box keeps its look.
+  - **One line, not patches:** the planner approved the bold version («נראה
+    טוב») and asked that everything look uniform from start to end. The line
+    now lives as one set of `--bl-*` variables (gradient amber→orange→pink,
+    glow, glass, radii, easing), documented in `docs/DESIGN-LINE.md`; the
+    loading screen is the first component on it. The approved order: loading
+    screen, top cards, background and colors, table and rows, rail and item
+    card — one merge request each.
+  - **Top cards (BOLD2):** the planner chose «turn the tabs into cards» and
+    «no chart, only real numbers» (a one-day report has no history, so a
+    sparkline would be invented). The four tabs keep their targets and counts
+    and the row stays ≤36px; they gain the glass look, a rolling counter (the
+    real number stays in `.n` at all times), a hover lift and a gradient mark
+    that slides to the active card.
+  - **Background and colors (BOLD3):** the planner chose «orange only for the
+    primary button» (amber already means «runs out this month») and «subtle
+    background patches». Warm paper, a warm-dark top bar with a thin gradient
+    line, three faint drifting patches behind everything; the table and panels
+    stay opaque. Only «ייצוא לאקסל» gets the gradient, with dark ink on a solid
+    base colour so contrast is measurable. `?topics` is untouched.
+  - **Table and rows (BOLD4):** when a different list opens, its first ten
+    rows fade in one after another, opacity only so restoring the scroll position stays exact (done within ~0.4s; not on every redraw, so
+    the table does not flicker while working). Hover draws a thin orange
+    stripe; the selected row's stripe becomes the line's gradient, while a row
+    checked for SAP keeps its blue stripe (a state, not a highlight). The
+    sketch's coverage bars were left out: the table has no coverage column,
+    and adding one changes what data is shown.
+  - **Rail and item card (BOLD5), the last step:** the rail's current-area
+    highlight is one surface that springs from the previous area to the new
+    one; the area-colour stripe stays on the selected item itself (OPEN7). The item card opens on the line's
+    spring curve, with a thin gradient line that draws itself once along its
+    top edge. No looping motion.
+
+- **2026-12-06 · Current-month peak (PEAKNOW, approved 6.12).** The planner
+  asked whether the tool flags a peak in the current month; it did not — the
+  current month («צר.החודש») was read but excluded from every calculation, and
+  peaks were detected only in the 11 full months. Display only: the rate, the
+  recommendation, the classification, the work queues and the SAP file are
+  unchanged (a partial month is not enough to change a parameter).
+  - **The rule (the planner's answers):** at least 3 units sold in the current
+    month, and more than the monthly average of the last 3 full months. An item
+    with no consumption in those 3 months (average 0) is included.
+  - **No conversion to a rate:** the report does not carry the day it was
+    exported, so how much of the month has passed is unknown. The partial
+    month is compared with a full-month average — if part of a month already
+    exceeds it, it is a peak for sure. The 3-unit minimum keeps one unit
+    against an average of 0.3 from counting as a peak.
+  - **Measured on the real report (6.12):** 324 items exceed the average with
+    no minimum; 105 with the minimum (17 of them with no consumption in the 3
+    months). 61 of the 105 were not in topic 2 before (not rising, declining
+    or first consumption). Demo: 359.
+  - **Full tool:** a door «פיק החודש» in «planning and MRP», right after «first
+    consumption», with a counter; the list shows the current month, the
+    3-month average and «×N» (or «no consumption in the 3 months»), free stock,
+    open purchase and arrival; largest excess in units first. The three new
+    columns are screen only (noX), like «first consumption». A line in the
+    item card. The full tool now has 26 screens.
+  - **4-topics view:** a sub-category «פיק החודש» (amber) in topic 2
+    («חריגת צריכה»), a «current month (partial)» column on screen (not in the
+    CSV), the two numbers in the card, and for a peak-only item the action
+    «check whether stock and purchase will hold if the pace continues».
+    When a sub-category is selected, every row in it shows that sub-category's
+    status (before: the first matching one, so peak rows showed «demand
+    declining»); the peak sub-category sorts by excess in units.

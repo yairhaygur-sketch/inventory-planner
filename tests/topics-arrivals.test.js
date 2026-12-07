@@ -28,7 +28,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  ok('צריכה בחודש המלא האחרון בלבד / בחודש הנוכחי בלבד → צריכה ראשונה',F.last&&F.cur);
  ok('צריכה מוקדמת יותר ב-11 החודשים, או ב-3 השנים → לא',!F.older&&!F.hist);
  ok('בלי צריכה, או בלי עמודות 3 השנים → לא',!F.none&&!F.no3y);
- ok('תת-קטגוריה «צריכה ראשונה» בחריגת צריכה, וכל הפריטים בה',F.cats.join('|')==='ביקוש עולה|ביקוש יורד|צריכה ראשונה'&&F.inRows,F.cats.join(' / '));
+ ok('תת-קטגוריה «צריכה ראשונה» בחריגת צריכה, וכל הפריטים בה',F.cats.join('|')==='ביקוש עולה|ביקוש יורד|צריכה ראשונה|פיק החודש'&&F.inRows,F.cats.join(' / '));
  await p.evaluate(()=>{TP.tab='trend';TP.cat={trend:'first'};TP.sort={};tpRender()});
  const T=await p.evaluate(()=>{const ths=[...document.querySelectorAll('#lite thead th')].map(t=>t.dataset.tpSort),ia=ths.indexOf('act');
   const trs=[...document.querySelectorAll('#lite tbody tr')];

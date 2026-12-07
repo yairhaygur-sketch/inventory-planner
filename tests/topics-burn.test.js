@@ -1,7 +1,10 @@
 /* ============ BURN + STICKY_HEAD (החלטות המעתד 18.11) ============
    «בוער עכשיו» — פס מעל שורת הנושאים, בכל נושא: הזמנות לקוח ללא כיסוי (שני הסוגים),
    אותה רשימה ואותו סדר כמו נושא 1, בלי «טופל», לפי המתכנן. שורת הנושאים (עם הפס)
-   קבועה בראש הדף, וכותרת הטבלה נשארת גלויה בגלילה. תצוגה בלבד. */
+   קבועה בראש הדף, וכותרת הטבלה נשארת גלויה בגלילה. תצוגה בלבד.
+   FIX4 §4 (המעתד 4.12): הפס המלא, עם קיצורי הפריטים, בסקירה, בהזמנות לקוח ובמלאי 0. ב«חריגת צריכה»
+   וב«טיוב נתונים» — קומפקטי: המונה, «בלי רכש» ו«לכל ההזמנות»; השווי והדחופים ב-title ולקורא מסך.
+   הבדיקה של הקיצורים עברה לנושאים עם הפס המלא, ונוספו בדיקות לקומפקטי ולסקירה. */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const SD=__dirname,XL=path.join(SD,'zmrp-demo.xlsx');
 const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf8');
@@ -15,24 +18,34 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
 
  /* 1 · התוכן: מונה, «בלי רכש», שלושת הדחופים — מול נושא 1 */
  const A=await p.evaluate(()=>{const exp=tpSorted('cust',TOPICS.cust.rows().filter(r=>!tpDone(r)));
-  const res={};for(const t of ['cust','trend','short','fix']){TP.tab=t;TP.cat={};tpRender();
-   const el=document.querySelector('#lite .tpstick .burn');
-   res[t]={has:!!el,txt:el?el.textContent.replace(/\s+/g,' '):'',chips:[...document.querySelectorAll('#lite .burn [data-tp="burnpn"]')].map(x=>x.dataset.key)}}
+  const one=()=>{const el=document.querySelector('#lite .tpstick .burn');
+   return {has:!!el,sm:!!el&&el.classList.contains('sm'),txt:el?el.textContent.replace(/\s+/g,' '):'',vis:el?[...el.querySelectorAll('*')].filter(x=>!x.closest('.vh')&&!x.children.length).map(x=>x.textContent).join(' ').replace(/\s+/g,' '):'',
+    vh:el?((el.querySelector('.vh')||{}).textContent||''):'',title:el?el.title:'',all:!!(el&&el.querySelector('[data-tp="burnall"]')),h:el?el.getBoundingClientRect().height:0,
+    chips:[...document.querySelectorAll('#lite .burn [data-tp="burnpn"]')].map(x=>x.dataset.key),nopo:[...document.querySelectorAll('#lite .burn .bi')].map(x=>x.classList.contains('nopo'))}};
+  const res={};for(const t of ['cust','trend','short','fix']){TP.tab=t;TP.cat={};tpRender();res[t]=one()}
+  TP.view='home';tpRender();res.home=one();
   TP.view='arr';tpRender();res.arr=!!document.querySelector('#lite .tpstick .burn');TP.view='';tpRender();
-  return {res,n:exp.length,none:exp.filter(r=>r.burn).length,top:exp.slice(0,3).map(markKey),
-   nopo:[...document.querySelectorAll('#lite .burn .bi')].map(x=>x.classList.contains('nopo')),topBurn:exp.slice(0,3).map(r=>!!r.burn)}});
- ok('הפס מופיע בכל ארבעת הנושאים ובלוח ההגעות',['cust','trend','short','fix'].every(t=>A.res[t].has)&&A.res.arr);
- ok('מונה = הזמנות לקוח ללא כיסוי (נושא 1, בלי «טופל»), ו«בלי רכש» = burn',A.n>0&&A.res.short.txt.includes(`${A.n.toLocaleString('he-IL')} הזמנות ללא כיסוי`)&&A.res.short.txt.includes(`${A.none.toLocaleString('he-IL')} בלי רכש`),A.res.short.txt.slice(0,90));
- ok('שלושת הדחופים = שלושת הראשונים בסדר של נושא 1, זהים בכל נושא',JSON.stringify(A.res.short.chips)===JSON.stringify(A.top)&&['cust','trend','fix'].every(t=>JSON.stringify(A.res[t].chips)===JSON.stringify(A.top)));
- ok('גבול אדום רק לפריט בלי רכש כלל',JSON.stringify(A.nopo)===JSON.stringify(A.topBurn),JSON.stringify(A.nopo));
+  const val={};for(const r of exp)if(!r.priceMissing)val[r.currency||'']=(val[r.currency||'']||0)+custVal(r);
+  return {res,n:exp.length,none:exp.filter(r=>r.burn).length,top:exp.slice(0,3).map(markKey),topPn:exp.slice(0,3).map(r=>r.pn),
+   money:Object.entries(val).sort((a,b)=>b[1]-a[1]).map(([c,v])=>money(v,c)),topBurn:exp.slice(0,3).map(r=>!!r.burn)}});
+ ok('הפס מופיע בכל ארבעת הנושאים, בסקירה ובלוח ההגעות',['cust','trend','short','fix','home'].every(t=>A.res[t].has)&&A.res.arr);
+ ok('מונה = הזמנות לקוח ללא כיסוי (נושא 1, בלי «טופל»), ו«בלי רכש» = burn — בכל הפסים, גם הקומפקטי',A.n>0&&A.none>0&&['cust','trend','short','fix','home'].every(t=>A.res[t].txt.includes(`${A.n.toLocaleString('he-IL')} הזמנות ללא כיסוי`)&&A.res[t].txt.includes(`${A.none.toLocaleString('he-IL')} בלי רכש`)),A.res.short.txt.slice(0,90));
+ ok('FIX4 §4: הפס המלא בסקירה, בהזמנות לקוח ובמלאי 0 — שלושת הדחופים = שלושת הראשונים בסדר של נושא 1, והשווי',['home','cust','short'].every(t=>!A.res[t].sm&&JSON.stringify(A.res[t].chips)===JSON.stringify(A.top)&&A.money.every(m=>A.res[t].txt.includes(m)))&&A.top.length===3&&A.money.length>0,
+  JSON.stringify(Object.fromEntries(['home','cust','short'].map(t=>[t,[A.res[t].sm,A.res[t].chips.length]]))));
+ ok('FIX4 §4: בחריגת צריכה ובטיוב נתונים — פס קומפקטי: בלי כפתורי פריט ובלי שווי גלוי, עם «לכל ההזמנות», ונמוך מהמלא',['trend','fix'].every(t=>A.res[t].sm&&!A.res[t].chips.length&&A.res[t].all&&A.money.every(m=>!A.res[t].vis.includes(m))&&A.res[t].h<A.res.short.h),
+  JSON.stringify(Object.fromEntries(['trend','fix'].map(t=>[t,{sm:A.res[t].sm,chips:A.res[t].chips.length,h:A.res[t].h}])))+' · מלא '+A.res.short.h);
+ ok('FIX4 §4: בקומפקטי לא הולך מידע — השווי ושלושת הדחופים ב-title ובטקסט לקורא מסך',['trend','fix'].every(t=>A.topPn.every(pn=>A.res[t].title.includes(pn)&&A.res[t].vh.includes(pn))&&A.money.every(m=>A.res[t].title.includes(m)&&A.res[t].vh.includes(m))),A.res.fix.title.slice(0,120));
+ ok('גבול אדום רק לפריט בלי רכש כלל',JSON.stringify(A.res.short.nopo)===JSON.stringify(A.topBurn)&&JSON.stringify(A.res.cust.nopo)===JSON.stringify(A.topBurn),JSON.stringify(A.res.short.nopo));
 
- /* 2 · לחיצות */
- const C=await p.evaluate(()=>{TP.tab='fix';TP.cat={};tpRender();const k=document.querySelector('#lite .burn [data-tp="burnpn"]').dataset.key;
+ /* 2 · לחיצות. FIX4 §4: הקיצור לפריט — מנושא עם הפס המלא (מלאי 0); «לכל ההזמנות» — גם מהפס הקומפקטי */
+ const C=await p.evaluate(()=>{TP.tab='short';TP.cat={};tpRender();const k=document.querySelector('#lite .burn [data-tp="burnpn"]').dataset.key;
   document.querySelector('#lite .burn [data-tp="burnpn"]').click();const r1={tab:TP.tab,open:TP.open?markKey(TP.open):null,k};tpdClose();
   TP.tab='short';TP.cat={short:'zero'};tpRender();document.querySelector('#lite .burn [data-tp="burnall"]').click();
-  return {...r1,tab2:TP.tab,cat2:TP.cat.cust||''}});
+  const r2={tab2:TP.tab,cat2:TP.cat.cust||''};
+  TP.tab='fix';TP.cat={cust:'part'};tpRender();document.querySelector('#lite .burn.sm [data-tp="burnall"]').click();
+  return {...r1,...r2,tab3:TP.tab,cat3:TP.cat.cust||''}});
  ok('לחיצה על פריט בפס: עוברים להזמנות לקוח והכרטיס שלו נפתח',C.tab==='cust'&&C.open===C.k,JSON.stringify(C));
- ok('«לכל ההזמנות»: נושא 1, בלי תת-קטגוריה',C.tab2==='cust'&&C.cat2==='');
+ ok('«לכל ההזמנות»: נושא 1, בלי תת-קטגוריה — מהפס המלא ומהקומפקטי',C.tab2==='cust'&&C.cat2===''&&C.tab3==='cust'&&C.cat3==='',JSON.stringify(C));
 
  /* 3 · «טופל» ומתכנן */
  const D=await p.evaluate(()=>{const first=tpBurnRows()[0],n0=tpBurnRows().length;setMark(first,'handled','');

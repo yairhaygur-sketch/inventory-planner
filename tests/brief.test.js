@@ -17,6 +17,9 @@ const open=async(ctx,q)=>{
  await p.evaluate(()=>{try{setMode('today')}catch(_){}});
  await p.waitForSelector('#tbl tbody tr[data-i]',{timeout:120000});
  await p.waitForTimeout(600);
+ /* HOME_DOORS (2.12): בלי ?nobrief נפתח קודם מסך «ככה נראה היום» מעל אזור העבודה. משתמש
+    סוגר אותו («ישר לרשימה») — והתדריך מחכה מתחתיו; הבדיקה עושה בדיוק את זה. */
+ await p.evaluate(()=>{const b=document.getElementById('dhSkip');if(b&&!document.getElementById('doorsHome').hidden)b.click()});
  return p};
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});

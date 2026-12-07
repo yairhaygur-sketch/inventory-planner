@@ -1017,6 +1017,10 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
    const di=ths.findIndex(h=>/תיאור/.test(h.textContent));
    return {open:document.body.classList.contains('dopen'),
      push:document.body.classList.contains('push'),
+     /* OPEN7 #3 (2.12): «הכרטיס מצמצם את הטבלה» — עמודות משניות מכווצות, השווי והפעולה גלויים */
+     slim:document.body.classList.contains('cardslim'),
+     keyVis:['val','act','fix','capVal'].map(k=>t.querySelector(`thead th[data-ck="${k}"]`)).filter(Boolean)
+       .every(h=>{const r=h.getBoundingClientRect();return r.width>1&&Math.max(0,Math.min(r.right,db.right)-Math.max(r.left,db.left))<2}),
      overlap:Math.round(Math.max(0,Math.min(tb.right,db.right)-Math.max(tb.left,db.left))),
      shrank:Math.round(tb.width)<s0.w-100,
      shutW:s0.w,openW:Math.round(tb.width),
@@ -1067,16 +1071,20 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
       («לא דוחפת ⇒ הרשימה לא זזה») נמדד כאן דרך מחלקת ה-body, והמדידה
       הזאת התבררה כלא יציבה בין מעברי מצב — ולכן היא לא נקבעת כאן
       כאילו היא אמת. */
-   const bad=r.push&&(r.overlap>5||r.over||!r.shrank||r.desc<200);
+   /* OPEN7 #3: בדחיפה מצומצמת (cardslim) הסף לתיאור הוא 90px (המלא ב-title), והעיקריות חייבות להיות גלויות */
+   const bad=r.push&&(r.overlap>5||r.over||!r.shrank||r.desc<(r.slim?90:200)||(r.slim&&!r.keyVis));
    if(r.push)pushed++;
-   if(bad)inv.push(`${w}/${m} ${r.push?'דוחפת':'מכסה'} ${r.shutW}→${r.openW} חפיפה${r.overlap} תיאור${r.desc}${r.over?' גלישה':''}`);}}
+   if(bad)inv.push(`${w}/${m} ${r.push?'דוחפת':'מכסה'}${r.slim?' מצומצמת':''} ${r.shutW}→${r.openW} חפיפה${r.overlap} תיאור${r.desc}${r.over?' גלישה':''}${r.slim&&!r.keyVis?' עיקרית מוסתרת':''}`);}}
  ok('בכל מצב ובכל רוחב: כשדוחפת — אין חפיפה, אין גלישה, והתיאור קריא',
    inv.length===0,inv.join(' · ')||`${pushed} דוחפות מתוך 24 צירופים`);
  await p.evaluate(()=>{closeDetail();setMode('today')});await p.waitForTimeout(400);
  const dwMid=await dwAt(1512);
- ok('ב-1512 המגירה מכסה — הרשימה לא מצטמצמת (תקלה 18 לא חוזרת)',
-   dwMid.open&&dwMid.overlap>100&&!dwMid.shrank,
-   `חפיפה ${dwMid.overlap}px · ${dwMid.shutW}→${dwMid.openW}`);
+ /* תקלה 18: הרשימה הצטמצמה ועמודת התיאור נעשתה בלתי קריאה. OPEN7 #3 (אושר 2.12) שינה את
+    ההחלטה: כשאין מקום, הטבלה מוותרת על עמודות משניות במקום שהכרטיס יכסה את השווי והפעולה.
+    הטענה שנשמרת: או מכסה בלי לצמצם, או מצמצמת — ואז רק במצב המצומצם, עם תיאור ≥90px והעיקריות גלויות. */
+ ok('ב-1512: מכסה בלי לצמצם, או מצמצמת עמודות משניות — והתיאור והעיקריות קריאים (תקלה 18 לא חוזרת)',
+   dwMid.open&&((dwMid.overlap>100&&!dwMid.shrank)||(dwMid.push&&dwMid.slim&&dwMid.overlap<5&&dwMid.desc>=90&&dwMid.keyVis)),
+   `חפיפה ${dwMid.overlap}px · ${dwMid.shutW}→${dwMid.openW} · ${dwMid.slim?'מצומצמת':'מלאה'} · תיאור ${dwMid.desc}`);
  ok('גם במצב המכסה אין גלישה או שבירת שורות',!dwMid.over&&dwMid.wrapped===0);
  await p.setViewportSize({width:1512,height:860});
  await p.evaluate(()=>closeDetail());await p.waitForTimeout(350);
@@ -1564,7 +1572,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
      if(i<0)return false;
      const tr=document.querySelector('#tbl tbody tr[data-i]');
      const cell=(tr.children[i].textContent||'').trim();
-     const r=ALL.find(x=>x.pn===tr.children[1].textContent.replace(/העתק|✓ טופל/g,'').trim());
+     const r=ALL.find(x=>x.pn===tr.children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim());
      if(!r)return false;
      return r.transferKnown?cell===String(r.transfer||0)||cell==='—':/לא ידוע/.test(cell)}));
  await p.click('#colspick input[data-ck="pn"]');await p.waitForTimeout(400);
@@ -1680,7 +1688,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
      vals:[...document.querySelectorAll('#tbl tbody tr[data-i]')].slice(0,8)
        .map(tr=>+(tr.children[ci].textContent.replace(/[^\d]/g,'')||0)),
      order:[...document.querySelectorAll('#tbl tbody tr[data-i]')].slice(0,6)
-       .map(tr=>tr.children[1].textContent.replace(/העתק|✓ טופל/g,'').trim()).join(',')}});
+       .map(tr=>tr.children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim()).join(',')}});
  const hitSort=()=>p.evaluate(()=>{const th=[...document.querySelectorAll('#tbl thead th.wsrt')]
    .find(t=>/דרישת לקוח/.test(t.textContent));if(th)th.querySelector('.thc').click()});
  const w0=await wsnap();
@@ -2006,6 +2014,8 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
   const filtOpen=await p.evaluate(()=>!!document.querySelector('.ddbtn')
     &&document.querySelector('.ddbtn').getBoundingClientRect().width>0);
   if(!filtOpen){await p.click('#filtBtn');await p.waitForTimeout(600)}
+  /* OPEN7 #2 (2.12): תשעת המסננים מאחורי «עוד סינונים». בלי הפתיחה הרשימה ריקה והבדיקה עוברת בלי לבדוק */
+  await p.evaluate(()=>{const m=document.getElementById('fMore');if(m&&m.getAttribute('aria-expanded')!=='true')m.click()});await p.waitForTimeout(200);
   const dd=await p.evaluate(()=>{
     const bs=[...document.querySelectorAll('.ddbtn')].filter(b=>b.getBoundingClientRect().width>0);
     const out=[];
@@ -2101,7 +2111,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
  const vx=await p.evaluate(()=>{const v=viewExportRows();
    const th=[...document.querySelectorAll('#tbl thead th')].map(t=>t.textContent.trim()).slice(1);
    const screen=[...document.querySelectorAll('#tbl tbody tr[data-i]')].slice(0,5)
-     .map(tr=>tr.children[1].textContent.replace(/העתק|✓ טופל/g,'').trim());
+     .map(tr=>tr.children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim());
    return {head:v.aoa[0],n:v.n,th,first:v.aoa.slice(1,6).map(r=>r[0]),screen,
      rows:currentRows().length}});
  ok('גיליון «התצוגה» נושא בדיוק את העמודות הגלויות',
@@ -2117,14 +2127,14 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
  await hitSort();await p.waitForTimeout(500);
  const st0=await p.evaluate(()=>({top:Math.round(document.querySelector('#w_queue .rows').scrollTop),
    col:WSORT.col,dir:WSORT.dir,
-   first:(document.querySelector('#tbl tbody tr[data-i]')||{}).children[1].textContent.replace(/העתק|✓ טופל/g,'').trim()}));
+   first:(document.querySelector('#tbl tbody tr[data-i]')||{}).children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim()}));
  await p.evaluate(()=>{const rows=[...document.querySelectorAll('#tbl tbody tr[data-i]')];
    rows[Math.min(6,rows.length-1)].click()});
  await p.waitForTimeout(500);
  await p.evaluate(()=>closeDetail());await p.waitForTimeout(400);
  const st1=await p.evaluate(()=>({top:Math.round(document.querySelector('#w_queue .rows').scrollTop),
    col:WSORT.col,dir:WSORT.dir,
-   first:(document.querySelector('#tbl tbody tr[data-i]')||{}).children[1].textContent.replace(/העתק|✓ טופל/g,'').trim()}));
+   first:(document.querySelector('#tbl tbody tr[data-i]')||{}).children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim()}));
  ok('פתיחת פריט וסגירתו משאירות את הגלילה, המיון והשורה הראשונה',
    st1.top===st0.top&&st1.col===st0.col&&st1.dir===st0.dir&&st1.first===st0.first,
    `גלילה ${st0.top}→${st1.top} · מיון ${st0.col}/${st0.dir}→${st1.col}/${st1.dir}`);
@@ -2144,7 +2154,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
    const th=[...document.querySelectorAll('#tbl thead th')].map(t=>t.textContent.trim());
    const i=th.findIndex(t=>/מצב טיפול/.test(t));
    const tr=document.querySelector('#tbl tbody tr[data-i]');
-   const pn=tr?tr.children[1].textContent.replace(/העתק|✓ טופל/g,'').trim():null;
+   const pn=tr?tr.children[1].textContent.replace(/העתק|✓ טופל|סמן כטופל/g,'').trim():null;
    const r=ALL.find(x=>x.pn===pn);
    return {i,pn,txt:i>=0&&tr?tr.children[i].textContent.trim():null,
      cls:i>=0&&tr?(tr.children[i].querySelector('.wchip')||{className:''}).className:'',
@@ -2233,7 +2243,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
    pos:(document.querySelector('#detail .opos')||{}).textContent,
    open:document.body.classList.contains('dopen'),
    selPn:(()=>{const t=document.querySelector('#tbl tbody tr.sel');
-     return t?t.children[1].textContent.replace('העתק','').replace('✓ טופל','').trim():null})()}));
+     return t?t.children[1].textContent.replace('העתק','').replace('✓ טופל','').replace('סמן כטופל','').trim():null})()}));
  ok('בפריט הראשון אין «הקודם» לאן ללחוץ',nav1.prevOff===true,String(nav1.prevOff));
  ok('«הבא» מעביר לפריט אחר בלי לסגור את הכרטיס',
    nav2.pn!==nav1.pn&&nav2.open,`${nav1.pn} → ${nav2.pn}`);

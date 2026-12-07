@@ -48,6 +48,7 @@ const FILES=['offline.test.js','engine.test.js','defects.test.js','bulk.test.js'
  'full-cols.test.js',
  'full-arrivals.test.js',
  'full-first.test.js',
+ 'full-peak.test.js',
  'full-short-act.test.js',
  'zmc-pr2.test.js',
  'topics-zmc.test.js',
@@ -72,7 +73,12 @@ const FILES=['offline.test.js','engine.test.js','defects.test.js','bulk.test.js'
  'line-po.test.js',
  'hold-excess.test.js',
  'xlsx-reform.test.js',
- 'terms3.test.js'];
+ 'terms3.test.js',
+ 'crit1.test.js',
+ 'crit2.test.js',
+ 'crit3.test.js',
+ 'crit5.test.js',
+ 'home-doors.test.js','open7.test.js','recrit.test.js','recrit2.test.js','recrit3.test.js','recrit4.test.js','today1.test.js','why1.test.js','pos1.test.js','color1.test.js','eta0.test.js','tpdone-topic.test.js','fix4-main.test.js','fix4-topics.test.js','d2gap.test.js','hfit.test.js'];
 const SD=__dirname;const res=[];
 for(const f of FILES){
  process.stdout.write(`\n========== ${f} ==========\n`);

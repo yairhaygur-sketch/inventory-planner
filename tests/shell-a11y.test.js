@@ -36,8 +36,9 @@ const act=p=>p.evaluate(()=>{const a=document.activeElement;return a.id||a.datas
   await p.focus('#helpBtn');await p.keyboard.press('Enter');await p.waitForTimeout(150);
   /* UX2: פעולות הקובץ (ייצוא, SAP, מלאי איטי, זירוז) עברו מ«⋯» לכותרת המסך.
      ב«⋯» נשארו 5: עזרה, תצוגות והגדרות. הפעולות שעברו נבדקות למטה, במקלדת, במקומן החדש. */
-  const items=[await act(p)];for(let i=0;i<4;i++){await p.keyboard.press('ArrowDown');items.push(await act(p))}
-  ok('מקלדת · «⋯» נפתח במיקוד על הפריט הראשון והחצים עוברים על כל 5',items.join(',')==='tour,helpXp,topicsOpen,darkToggle,stBtn',items.join(','));
+  /* RECRIT (2.12, אושר): נוסף «קיצורי מקלדת» (helpKeys) תחת «עזרה» — 6 פריטים */
+  const items=[await act(p)];for(let i=0;i<5;i++){await p.keyboard.press('ArrowDown');items.push(await act(p))}
+  ok('מקלדת · «⋯» נפתח במיקוד על הפריט הראשון והחצים עוברים על כל 6',items.join(',')==='tour,helpXp,helpKeys,topicsOpen,darkToggle,stBtn',items.join(','));
   // ייצוא במקלדת
   await p.keyboard.press('Escape');await p.waitForTimeout(100);
   ok('מקלדת · Escape סוגר את «⋯» ומחזיר מיקוד',await act(p)==='helpBtn');
@@ -130,10 +131,11 @@ const act=p=>p.evaluate(()=>{const a=document.activeElement;return a.id||a.datas
   /* ============ UX3 · סיכומים ורצועות מקופלים ============ */
   await p.evaluate(()=>{try{localStorage.removeItem('planner_captop_open_v1')}catch(_){};CAPTOP_OPEN=false;setMode('cap')});await p.waitForTimeout(400);
   const c0=await p.evaluate(()=>{const el=document.getElementById('capTop');const b=el.querySelector('.captog');
-   return {h:Math.round(el.getBoundingClientRect().height),mini:el.classList.contains('mini'),tiles:el.querySelectorAll('.ctile').length,
+   return {h:Math.round(el.getBoundingClientRect().height),mini:el.classList.contains('mini'),tiles:el.querySelectorAll('.ctile').length,other:!!el.querySelector('.ctile.other'),
     panels:el.querySelectorAll('.cpanel').length,panelsVis:[...el.querySelectorAll('.cpanel')].some(x=>x.getBoundingClientRect().height>0),
     cut:[...el.querySelectorAll('.ctile .cm,.ctile .ct')].filter(e=>e.scrollWidth>e.clientWidth+1).length,aria:b&&b.getAttribute('aria-expanded')}});
-  ok('UX3 · «בריאות המלאי»: הסיכום מקופל כברירת מחדל — 4 אריחים בשורה, בלי לוחות הספקים',c0.mini&&c0.tiles===4&&!c0.panelsVis&&c0.h<=100&&c0.aria==='false',JSON.stringify(c0));
+  /* CRIT5 (3.12, אושר): אריח חמישי «שאר הפריטים» (B.other) — האריחים מסתכמים ל«הכול»; גובה ≤100 כמקודם */
+  ok('UX3 · «בריאות המלאי»: הסיכום מקופל כברירת מחדל — 5 אריחים (כולל «שאר הפריטים»), בלי לוחות הספקים',c0.mini&&c0.tiles===5&&c0.other&&!c0.panelsVis&&c0.h<=100&&c0.aria==='false',JSON.stringify(c0));
   ok('UX3 · ואף סכום באריח אינו נחתך',c0.cut===0,c0.cut+' נחתכו');
   ok('UX3 · לוחות הספקים נשארים בדף — מוסתרים, לא נמחקים',c0.panels>0,c0.panels+' לוחות');
   await p.click('#capTop .captog');await p.waitForTimeout(300);
@@ -166,7 +168,8 @@ const act=p=>p.evaluate(()=>{const a=document.activeElement;return a.id||a.datas
   await p.setViewportSize({width:1440,height:900});
   ok('UX3 · שם המסך שלם בכל 25 המסכים, גם כשיש כפתורי ייצוא (1366/1440/1920, כולל חיתוך על ידי האזור העוטף)',!tcut.length,tcut.join(','));
   /* ============ UX6 · בקרה תקופתית ============ */
-  {const g=await p.evaluate(()=>{setMode('prof');const ks=[...document.querySelectorAll('#railsub > *')].map(e=>e.classList.contains('railgrp')?'@'+e.textContent.trim():e.dataset.m);
+  {const g=await p.evaluate(()=>{setMode('prof');/* CRIT-3 (2.12): כותרת הקבוצה היא כפתור מתקפל עם חץ ומונה — השם ב-.gl */
+    const ks=[...document.querySelectorAll('#railsub > *')].map(e=>e.classList.contains('railgrp')?'@'+(e.querySelector('.gl')||e).textContent.trim():e.dataset.m);
     setMode('qual');const qs=[...document.querySelectorAll('#railsub [data-m]')].map(e=>e.dataset.m);setMode('prof');
     return {ks,qs,area:AREA_OF.prof,title:document.getElementById('lt').textContent}});
    /* TERMS (21.11): «שינוי סוג MRP» סוגר את קבוצת «בקרה תקופתית» — אחרי רשימות העיון
@@ -214,7 +217,8 @@ const act=p=>p.evaluate(()=>{const a=document.activeElement;return a.id||a.datas
   await p.evaluate(()=>{if(document.getElementById('diag').getBoundingClientRect().height>0)document.getElementById('dchip').click()});
   await p.tap('#helpBtn');await p.waitForTimeout(250);
   const hm=await inV('#helpMenu [role=menuitem]');
-  ok(`${T} · «⋯» נפתח בנגיעה, 5 פריטים (UX2: הייצוא עבר לכותרת המסך), כולם בתוך המסך`,hm.length===5&&hm.every(x=>x.ok),hm.filter(x=>!x.ok).map(x=>x.id).join(',')||hm.length);
+  /* RECRIT (2.12): 6 — נוסף «קיצורי מקלדת» */
+  ok(`${T} · «⋯» נפתח בנגיעה, 6 פריטים (UX2: הייצוא עבר לכותרת המסך; RECRIT: קיצורי מקלדת), כולם בתוך המסך`,hm.length===6&&hm.every(x=>x.ok),hm.filter(x=>!x.ok).map(x=>x.id).join(',')||hm.length);
   ok(`${T} · גובה פריטי «⋯» ≥ 32px`,hm.every(x=>x.h>=32),hm.map(x=>x.h).join(','));
   const x0=await p.evaluate(()=>window.__x);await p.tap('#exportXls');await p.waitForTimeout(1200);
   ok(`${T} · «ייצוא לאקסל» עובד בנגיעה`,await p.evaluate(()=>window.__x)>x0);

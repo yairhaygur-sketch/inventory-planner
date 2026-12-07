@@ -43,13 +43,15 @@ const SNAP=()=>{const F=['pn','cat','sev','sugSS','sugROP','ss','rop','paramFix'
 /* מודד את הפער הארוך ביותר בין שני טיקים של הדף, רק בזמן שלב הקריאה */
 /* הפער נזקף לשלב שהיה פעיל כשהוא *התחיל*: בקריאה רגילה הטיק שאחרי ההקפאה
    מגיע כשהשלב כבר «מחשב», ובלי זה ההקפאה לא הייתה נמדדת כלל */
-const STALL=()=>{window.__st={max:0,n:0,saw:0,box:'',cancel:false,secs:new Set()};let last=performance.now(),wasRead=false;
+const STALL=()=>{window.__st={max:0,n:0,saw:0,box:'',cancel:false,secs:new Set(),pct:[],steps:0};let last=performance.now(),wasRead=false;
  window.__sti=setInterval(()=>{const now=performance.now();
   if(wasRead)__st.max=Math.max(__st.max,now-last);
   wasRead=typeof LOADJOB!=='undefined'&&!!LOADJOB&&LOADJOB.stage==='read';
   if(wasRead){__st.n++;
    const bx=document.getElementById('loadbox');if(bx&&!bx.hidden){__st.saw++;__st.box=bx.textContent;__st.cancel=__st.cancel||!!document.getElementById('lbCancel');
-    const m=bx.textContent.match(/(\d+) שנ׳/);if(m)__st.secs.add(m[1])}}
+    const m=bx.textContent.match(/(\d+) שנ׳/);if(m)__st.secs.add(m[1]);
+    /* LOADER2: האחוז והשלבים */
+    const pn=bx.querySelector('.lbpn');if(pn)__st.pct.push(+pn.textContent);__st.steps=Math.max(__st.steps,bx.querySelectorAll('.lbsteps li').length)}}
   last=now},16)};
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
@@ -57,13 +59,22 @@ const STALL=()=>{window.__st={max:0,n:0,saw:0,box:'',cancel:false,secs:new Set()
  {const {ctx,p,errs}=await open(b,1440,900);
   /* 1 — Worker + דף מגיב + מצב טעינה, על הקובץ הגדול */
   await p.evaluate(STALL);await p.setInputFiles('#f',BIG);await loaded(p);
-  const w=await p.evaluate(()=>{clearInterval(__sti);return {via:LOADVIA,n:ALL.length,max:Math.round(__st.max),ticks:__st.n,saw:__st.saw,box:__st.box,cancel:__st.cancel,secs:__st.secs.size,
+  const w=await p.evaluate(()=>{clearInterval(__sti);const dn=document.getElementById('loaddone');return {via:LOADVIA,n:ALL.length,max:Math.round(__st.max),ticks:__st.n,saw:__st.saw,box:__st.box,cancel:__st.cancel,secs:__st.secs.size,
+   pct:__st.pct,steps:__st.steps,done:!!dn&&!dn.hidden&&/הדוח מוכן/.test(dn.textContent)&&/100/.test(dn.textContent),
    hidden:document.getElementById('loadbox').hidden,key:localStorage.getItem('planner_loading_v1')}});
   ok('מחשב · הקריאה עוברת ב-Worker, גם מקובץ מקומי',w.via==='worker'&&w.n===20000,`${w.via} · ${w.n} פריטים`);
   ok('מחשב · הדף מגיב בזמן הקריאה (הפער הארוך ביותר בין טיקים)',w.max<600&&w.ticks>20,`${w.max}ms · ${w.ticks} טיקים`);
   ok('מחשב · מצב טעינה: שם הקובץ, גודל, «בטל טעינה»',w.saw>0&&/big-20000\.xlsx/.test(w.box)&&/(KB|MB)/.test(w.box)&&w.cancel,w.box.slice(0,90));
   ok('מחשב · הזמן שעובר מתעדכן',w.secs>=2,`${w.secs} ערכים שונים`);
   ok('מחשב · בסוף הטעינה התיבה יורדת והרישום «טעינה בעיצומה» נמחק',w.hidden&&w.key==null);
+  /* LOADER2 (5.12): אחוזים מהשלבים האמיתיים — עולים, לא יורדים, ולא מגיעים ל-100 לפני הסוף; 100% רק ב«הדוח מוכן» */
+  const pu=w.pct.every((v,i)=>i===0||v>=w.pct[i-1]);
+  ok('מחשב · אחוזי הטעינה עולים ואינם יורדים, ו-100% אינו מופיע לפני שהחישוב הסתיים',w.pct.length>5&&pu&&Math.max(...w.pct)<100&&w.pct[w.pct.length-1]>w.pct[0],
+   `${w.pct.length} דגימות · ${w.pct[0]} → ${w.pct[w.pct.length-1]}`);
+  ok('מחשב · ארבעת השלבים מוצגים בזמן הטעינה',w.steps===4,`${w.steps}`);
+  ok('מחשב · בסוף: «הדוח מוכן» עם 100%, בתיבה נפרדת',w.done);
+  await p.waitForTimeout(3200);
+  ok('מחשב · «הדוח מוכן» יורדת לבד',await p.evaluate(()=>document.getElementById('loaddone').hidden));
   const snapW=await p.evaluate(SNAP);
   /* 2 — גיבוי: בלי Worker → קריאה רגילה; הנתונים זהים; והדף כן נתפס (ההוכחה שהמדידה אמיתית) */
   await p.evaluate(()=>{window.__W=window.Worker;window.Worker=undefined});

@@ -19,7 +19,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  /* 1 · הסימון שומר תמונת מצב */
  const S=await p.evaluate(()=>{TP.tab='cust';TP.cat={};tpRender();const r=TP.list[0],r2=TP.list[1],r3=TP.list[2];
   const want={free:Math.max(0,r.free),gap:Math.max(0,r.cust-Math.max(0,r.free)-Math.max(0,r.po))};
-  tpDoneNext(r,'הוזמן בדחוף');tpDoneNext(r2,'');tpDoneNext(r3,'');
+  tpDoneNext(r,'הוזמן בדחוף','all');tpDoneNext(r2,'','all');tpDoneNext(r3,'','all');   /* FIX4 §1 (4.12): «טופל בכל הנושאים» — הסימון של הכלי המלא, שהבדיקה הזו עליו */
   const m=MARKS[markKey(r)];return {pn:r.pn,pn2:r2.pn,pn3:r3.pn,want,snap:m&&m.snap,gap:want.gap,inList:TP.list.includes(r)}});
  ok('«טופל» שומר את המלאי הפנוי ואת החוסר מול הזמנות הלקוח',JSON.stringify(S.snap)===JSON.stringify(S.want),JSON.stringify(S.snap));
  ok('בנושא «הזמנות לקוח ללא כיסוי» החוסר בתמונה גדול מאפס, והפריט יצא מהרשימה',S.gap>0&&!S.inList,`gap ${S.gap}`);

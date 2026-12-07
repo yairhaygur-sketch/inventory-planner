@@ -7,7 +7,10 @@
      #5 שורת הסבר אחת, ההסבר המלא מאחורי ⓘ
      #6 שורה אחת לפריט
      #7 פס «אין דוח ETA», ועמודות ETA מוסתרות בלעדיו
-     #8 C העתקה · D «טופל» ומעבר לבא */
+     #8 C העתקה · D «טופל» ומעבר לבא
+   FIX4 §4 (המעתד 4.12): ב«טיוב נתונים» התא «פעולה» מציג את הנוסח הקצר (tpTopicAct(t,r,1)), והמשפט המלא
+   ב-title, בכרטיס וב-CSV; #1 בודק עכשיו את שניהם. #11 — התגית בלשונית בצבע תת-הקטגוריה (אדום רק ללקוח).
+   #13 — הכותרות «נק׳ הזמנה (ROP)» ו«מלאי ביטחון (SS)», ובכל תא «ב-SAP» ו«מוצע» במקום חץ. */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const SD=__dirname,XL=path.join(SD,'zmrp-demo.xlsx'),ETAX=path.join(SD,'zmrp-demo-eta.xlsx');
 const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf8');
@@ -24,11 +27,14 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  /* #1 — הפעולה בכל נושא שייכת לנושא */
  const A=await p.evaluate(()=>{const R={};
   for(const t of ['cust','trend','short','fix']){TP.tab=t;TP.cat={};tpRender();
-   const list=TP.list,cells=[...document.querySelectorAll('#lite tbody tr')].map(tr=>tr.lastElementChild.textContent.trim());
-   R[t]={n:list.length,cellsMatch:list.slice(0,cells.length).every((r,i)=>cells[i]===tpTopicAct(t,r)),
+   const list=TP.list,tds=[...document.querySelectorAll('#lite tbody tr')].map(tr=>tr.lastElementChild),cells=tds.map(td=>td.textContent.trim()),tips=tds.map(td=>(td.querySelector('span[title]')||{}).title);
+   /* FIX4 §4: בתא — הנוסח הקצר; ב-title — המשפט המלא. הנוסח הקצר שונה מהמלא רק בטיוב נתונים */
+   R[t]={n:list.length,cellsMatch:cells.length>0&&list.slice(0,cells.length).every((r,i)=>cells[i]===tpTopicAct(t,r,1)&&tips[i]===tpTopicAct(t,r)&&(t==='fix'||tpTopicAct(t,r,1)===tpTopicAct(t,r))),
     /* 17.11: פריט שאינו בקובץ העדכון ל-SAP — «לבחון נק׳ הזמנה N אם … תימשך (… לא בקובץ העדכון)» */
     /* 18.11: פריט «צריכה ראשונה» בלבד — «לבדוק אם להגדיר תכנון לפריט», בלי מספר */
+    /* 6.12: פריט «פיק החודש» בלבד — «לבדוק אם המלאי והרכש יחזיקו אם הקצב ימשיך», בלי מספר */
     trendBad:t==='trend'?list.filter(r=>tpFirst(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0)?tpTopicAct(t,r)!=='לבדוק אם להגדיר תכנון לפריט'
+     :peakNow(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0)?tpTopicAct(t,r)!=='לבדוק אם המלאי והרכש יחזיקו אם הקצב ימשיך'
      :!/^לבחון ((העלאת|הורדת) נק׳ הזמנה ל-|נק׳ הזמנה \d)/.test(tpTopicAct(t,r))).map(r=>r.pn):[],
     trendNum:t==='trend'?list.filter(r=>riseGap(r)>0||trendGap(r)>0).filter(r=>{const a=tpTopicAct(t,r);return riseGap(r)>0?!a.includes(tpN(r.sugROPU)):!a.includes(tpN(r.sugROPT))}).map(r=>r.pn):[],
     fixBad:t==='fix'?list.filter(r=>/הזמנת רכש|רכש יזום|להשלים/.test(tpTopicAct(t,r))).map(r=>r.pn):[],
@@ -41,7 +47,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
       ||/נקודת הזמנה|מלאי ביטחון|יח׳/.test(a)||(/\d/.test(a)&&!/^למסור ללקוח תאריך: /.test(a))}).map(r=>r.pn):[],
     engineDiffers:list.filter(r=>tpTopicAct(t,r)!==tpAct(r)).length}}
   return R});
- ok('#1 כל תא «פעולה» בטבלה = הפעולה של הנושא',Object.values(A).every(x=>x.cellsMatch),JSON.stringify(Object.fromEntries(Object.entries(A).map(([k,v])=>[k,v.cellsMatch]))));
+ ok('#1 כל תא «פעולה» בטבלה = הפעולה של הנושא (בטיוב — הנוסח הקצר, והמלא ב-title)',Object.values(A).every(x=>x.cellsMatch),JSON.stringify(Object.fromEntries(Object.entries(A).map(([k,v])=>[k,v.cellsMatch]))));
  ok('#1 חריגת צריכה: «לבחון העלאת/הורדת נק׳ הזמנה ל-N», N = נקודת ההזמנה המייעצת של המנוע',A.trend.n>0&&!A.trend.trendBad.length&&!A.trend.trendNum.length,[...A.trend.trendBad,...A.trend.trendNum].slice(0,3).join(','));
  ok('#1 טיוב נתונים: אף פעולת רכש; פרופיל ← «… פרופיל:», נתונים שבורים ← «להזין …»',A.fix.n>0&&!A.fix.fixBad.length&&A.fix.fixCat.prof&&A.fix.fixCat.data,JSON.stringify(A.fix.fixCat));
  ok('#1 הזמנות לקוח: הפעולה של המנוע כמו שהיא',A.cust.same);
@@ -116,18 +122,19 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  const clip=await p.evaluate(async()=>await navigator.clipboard.readText().catch(()=>null));
  ok('#8 C על שורה ממוקדת מעתיק את המק״ט',clip===null||clip===k0.pn0,String(clip));
  await p.keyboard.press('d');await p.waitForTimeout(400);
- const k1=await p.evaluate(pn=>({mark:(MARKS[markKey(ALL.find(r=>r.pn===pn))]||{}).t,n:TP.list.length,focus:document.activeElement&&TP.shown[+document.activeElement.dataset.tpRow]&&TP.shown[+document.activeElement.dataset.tpRow].pn}),k0.pn0);
- ok('#8 D על שורה ממוקדת: «טופל» (handled), והמיקוד עובר לפריט הבא',k1.mark==='handled'&&k1.n===k0.n-1&&k1.focus===k0.pn1,JSON.stringify(k1));
+ /* FIX4 §1 (4.12, אושר): D = ברירת המחדל = «טופל בנושא הזה» (TPMK), לא הסימון handled של הכלי המלא */
+ const k1=await p.evaluate(pn=>({topic:tpMkOn(ALL.find(r=>r.pn===pn),'cust'),mark:(MARKS[markKey(ALL.find(r=>r.pn===pn))]||{}).t||null,n:TP.list.length,focus:document.activeElement&&TP.shown[+document.activeElement.dataset.tpRow]&&TP.shown[+document.activeElement.dataset.tpRow].pn}),k0.pn0);
+ ok('#8 D על שורה ממוקדת: «טופל בנושא הזה», והמיקוד עובר לפריט הבא',k1.topic&&!k1.mark&&k1.n===k0.n-1&&k1.focus===k0.pn1,JSON.stringify(k1));
  await p.click('#lite tr.r[data-tp-row="0"]');await p.keyboard.press('d');await p.waitForTimeout(400);
- const k2=await p.evaluate(pn=>({mark:(MARKS[markKey(ALL.find(r=>r.pn===pn))]||{}).t,open:TP.open&&TP.open.pn,first:TP.list[0].pn}),k0.pn1);
- ok('#8 D בכרטיס פתוח: «טופל», והכרטיס עובר לפריט הבא',k2.mark==='handled'&&k2.open===k2.first&&k2.open!==k0.pn1,JSON.stringify(k2));
+ const k2=await p.evaluate(pn=>({topic:tpMkOn(ALL.find(r=>r.pn===pn),'cust'),mark:(MARKS[markKey(ALL.find(r=>r.pn===pn))]||{}).t||null,open:TP.open&&TP.open.pn,first:TP.list[0].pn}),k0.pn1);
+ ok('#8 D בכרטיס פתוח: «טופל בנושא הזה», והכרטיס עובר לפריט הבא',k2.topic&&!k2.mark&&k2.open===k2.first&&k2.open!==k0.pn1,JSON.stringify(k2));
  await p.keyboard.press('Escape');
  await p.click('#lite details.lead summary');await p.click('#lite details.lead summary');
- const k3=await p.evaluate(()=>Object.keys(MARKS).length);await p.keyboard.press('d');await p.waitForTimeout(200);
- ok('#8 בלי פריט ממוקד — D אינו עושה דבר',await p.evaluate(()=>Object.keys(MARKS).length)===k3);
+ const k3=await p.evaluate(()=>JSON.stringify([MARKS,TPMK]));await p.keyboard.press('d');await p.waitForTimeout(200);
+ ok('#8 בלי פריט ממוקד — D אינו עושה דבר (לא בנושא ולא בכל הנושאים)',await p.evaluate(()=>JSON.stringify([MARKS,TPMK]))===k3);
 
  /* ============ בינוני ונמוך (#9–#14) ============ */
- await p.evaluate(()=>{for(const k of Object.keys(MARKS))delete MARKS[k];apply()});
+ await p.evaluate(()=>{for(const k of Object.keys(MARKS))delete MARKS[k];for(const k of Object.keys(TPMK))tpMkEdit(k,e=>{for(const t of Object.keys(e))delete e[t]});apply()});   /* FIX4 §1: גם «טופל בנושא הזה» */
  await tab('cust');
  const M=await p.evaluate(()=>{const R={};
   /* #9 — «גם ב…» בדיוק בפריטים שמופיעים בנושא נוסף, ובאילו */
@@ -147,6 +154,10 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
   TP.tab='cust';TP.cat={cust:'none'};tpRender();R.kindHidden=![...document.querySelectorAll('#lite thead th')].some(x=>x.textContent.trim().startsWith('מצב'));
   TP.cat={};tpRender();R.kindShown=[...document.querySelectorAll('#lite thead th')].some(x=>x.textContent.trim().startsWith('מצב'));
   const u=k=>{const e=document.querySelector(`[data-tp-tab="${k}"] .u`);return e?+((e.textContent.match(/[\d,]+/)||['0'])[0].replace(/,/g,'')):0};
+  /* FIX4 §4: הצבע — של תת-הקטגוריה: «בלי רכש» אדום (--critical), «ב-0» ו«שבורים» כתום (--shell-warn) */
+  const uc=k=>{const e=document.querySelector(`[data-tp-tab="${k}"] .u`);return e?{cls:[...e.classList].filter(c=>c!=='u').join(' '),bg:getComputedStyle(e).backgroundColor}:null};
+  const rgb=v=>{const d=document.createElement('i');d.style.color=v;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c},lv=getComputedStyle(document.getElementById('lite'));
+  R.urgCol={cust:uc('cust'),short:uc('short'),fix:uc('fix'),red:rgb(lv.getPropertyValue('--critical')),amb:rgb(lv.getPropertyValue('--shell-warn'))};
   R.urg={cust:[u('cust'),tpRows('cust',true).filter(r=>r.burn).length],short:[u('short'),tpRows('short',true).filter(TOPICS.short.cats.find(c=>c[0]==='zero')[3]).length],
    fix:[u('fix'),tpRows('fix',true).filter(TOPICS.fix.cats.find(c=>c[0]==='data')[3]).length]};
   /* #12 — חריגת צריכה: מספר אחד בתא, וה«בדוח» בנקודה */
@@ -159,7 +170,15 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
   /* #13 — שמות אחידים */
   const H={};for(const t of ['cust','trend','short','fix'])H[t]=heads(t);
   R.names={kind:['cust','trend','short'].every(t=>H[t].some(h=>h.startsWith('מצב'))),noSug:!H.trend.some(h=>h==='נק׳ הזמנה מוצעת'||h.startsWith('לפי המגמה (מייעץ)')),
-   fixPairs:H.fix.some(h=>h.startsWith('נק׳ הזמנה (SAP ← מוצעת)'))&&H.fix.some(h=>h.startsWith('מלאי ביטחון (SAP ← מוצע)'))};
+   fixPairs:H.fix.some(h=>h.startsWith('נק׳ הזמנה (ROP)'))&&H.fix.some(h=>h.startsWith('מלאי ביטחון (SS)'))&&!H.fix.some(h=>h.includes('←'))};
+  /* FIX4 §4: בכל תא — «ב-SAP» וערך ה-SAP, ו«מוצע» וההמלצה (מודגשת כשהיא שונה); בלי חץ. בלי המלצה — רק «ב-SAP» */
+  {TP.tab='fix';TP.cat={};tpRender();const th=[...document.querySelectorAll('#lite thead th')],ri=th.findIndex(x=>x.dataset.tpSort==='rop'),si=th.findIndex(x=>x.dataset.tpSort==='ss');
+   const badKV=[];let nKV=0;[...document.querySelectorAll('#lite tbody tr')].forEach((tr,i)=>{const r=TP.shown[i],q=tpRec(r);
+    for(const [ix,k] of [[ri,'rop'],[si,'ss']]){const td=tr.children[ix],kv=[...td.querySelectorAll('.tpkv')].map(x=>[x.querySelector('i').textContent,x.querySelector(':scope>span').textContent.trim()]);nKV++;
+     const exp=q.na==='lt'?[['ב-SAP',tpN(r[k])],['מוצע','LT חסר']]:q.na?[['ב-SAP',tpN(r[k])]]:[['ב-SAP',tpN(r[k])],['מוצע',tpN(q[k])+(q.src==='sim'?' ZM-C':'')]];
+     const boldOk=q.na||(!!td.querySelector('.tpkv+.tpkv b'))===(q[k]!==r[k]);
+     if(JSON.stringify(kv)!==JSON.stringify(exp)||/←/.test(td.textContent)||!boldOk)badKV.push(r.pn+':'+k+':'+JSON.stringify(kv))}});
+   R.names.kv=ri>=0&&si>=0&&nKV>0&&!badKV.length;R.names.kvN=nKV;R.names.kvBad=badKV.slice(0,2)}
   /* #14 — חריגה: ההשפעה על נק׳ ההזמנה לפני האחוז; טיוב: שווי 0 ← «—» */
   /* 17.11: הכותרת אומרת מי ההמלצה ומי המייעץ — «נק׳ הזמנה: המלצה ← אם המגמה תימשך» */
   R.impBeforePct=H.trend.findIndex(h=>h.startsWith('נק׳ הזמנה: המלצה ← אם המגמה תימשך'))>=0&&H.trend.findIndex(h=>h.startsWith('נק׳ הזמנה: המלצה ← אם המגמה תימשך'))<H.trend.findIndex(h=>h.startsWith('שינוי'));
@@ -169,16 +188,23 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  ok('#9 «גם ב…» בדיוק בפריטים שמופיעים בנושא נוסף, ושם הנושא נכון',M.n9>0&&!M.bad9.length,`${M.n9} שורות · ${M.bad9.slice(0,3).join(',')}`);
  ok('#10 עמודות שלא מכריעות: «מתכנן» (ערך יחיד), «סוג MRP» בלקוחות, «זמן אספקה» במלאי 0 — לא בטבלה',M.noPlanner&&M.noMrp&&M.noLt,JSON.stringify({pls:M.pls,mrp:M.noMrp,lt:M.noLt}));
  ok('#11 עמודת «מצב» רק כשהרשימה מעורבת',M.kindHidden&&M.kindShown);
- ok('#11 בלשוניות — החלק הדחוף באדום, ובמספר הנכון',Object.values(M.urg).every(([a,b])=>a===b)&&M.urg.cust[0]>0,JSON.stringify(M.urg));
+ ok('#11 בלשוניות — החלק הדחוף, ובמספר הנכון',Object.values(M.urg).every(([a,b])=>a===b)&&M.urg.cust[0]>0,JSON.stringify(M.urg));
+ {const C=M.urgCol;ok('#11 FIX4 §4: הצבע של התגית — אדום רק ל«בלי רכש»; «ב-0» (ו«שבורים» כשיש) כתום',!!C.cust&&C.cust.cls==='red'&&C.cust.bg===C.red&&!!C.short&&C.short.cls==='amb'&&C.short.bg===C.amb&&C.red!==C.amb&&(!C.fix||(C.fix.cls==='amb'&&C.fix.bg===C.amb))&&(M.urg.fix[0]>0)===!!C.fix,JSON.stringify(C))}
  ok('#12 חריגת צריכה: מספר אחד בתא; הסכום בדוח בנקודה ובטקסט לקורא מסך',M.n12>0&&!M.bad12.length,`${M.n12} · ${M.bad12.slice(0,3).join(',')}`);
- ok('#13 שמות אחידים: «מצב» בכל הנושאים, «(SAP ← מוצעת)» בטיוב',M.names.kind&&M.names.noSug&&M.names.fixPairs,JSON.stringify(M.names));
+ ok('#13 שמות אחידים: «מצב» בכל הנושאים; בטיוב «נק׳ הזמנה (ROP)» ו«מלאי ביטחון (SS)», ובכל תא «ב-SAP» ו«מוצע» בלי חץ',M.names.kind&&M.names.noSug&&M.names.fixPairs&&M.names.kv,JSON.stringify(M.names));
  ok('#14 חריגה: ההשפעה על נק׳ ההזמנה לפני האחוז; טיוב: שינוי 0 מוצג «—»',M.impBeforePct&&M.zeroDash,JSON.stringify({imp:M.impBeforePct,zero:M.zeroDash}));
- /* #9 — הודעת «טופל» אומרת מאילו נושאים נוספים הפריט ירד */
- {const k=await p.evaluate(()=>{for(const t of Object.keys(TOPICS).filter(k=>k!=='all')){TP.tab=t;TP.cat={};tpRender();const r=TP.shown.find(x=>tpOthers(x).length);if(r)return {t,i:TP.shown.indexOf(r),oth:tpOthers(r).map(x=>TOPICS[x].t)}}return null});
+ /* #9 — הודעת «טופל» אומרת מה קרה בנושאים הנוספים. FIX4 §1 (4.12, אושר): D = «טופל בנושא הזה» — ההודעה אומרת
+    שהסימון בנושא הזה בלבד ובאילו נושאים הפריט נשאר, והוא באמת נשאר בהם; «טופל בכל הנושאים» — שירד גם מהם */
+ {const k=await p.evaluate(()=>{for(const t of Object.keys(TOPICS).filter(k=>k!=='all')){TP.tab=t;TP.cat={};tpRender();const r=TP.shown.find(x=>tpOthers(x).length);if(r)return {t,i:TP.shown.indexOf(r),pn:r.pn,ot:tpOthers(r),oth:tpOthers(r).map(x=>TOPICS[x].t)}}return null});
   if(k){await p.focus(`#lite tr.r[data-tp-row="${k.i}"]`);await p.keyboard.press('d');await p.waitForTimeout(300);
    const msg=await p.evaluate(()=>(document.getElementById('toast')||{}).textContent||'');
-   ok('#9 «טופל» על פריט בכמה נושאים — ההודעה אומרת שירד גם מהם',k.oth.every(o=>msg.includes(o)),msg.slice(0,120))}
-  else ok('#9 יש פריט בכמה נושאים לבדיקת ההודעה',false)}
+   const st=await p.evaluate(k=>{const r=ALL.find(x=>x.pn===k.pn);return {here:tpRows(k.t,true).includes(r),stay:k.ot.filter(o=>tpRows(o,true).includes(r)).length}},k);
+   ok('#9 «טופל» על פריט בכמה נושאים — ההודעה אומרת שסומן בנושא הזה בלבד ובאילו נושאים נשאר, והוא באמת נשאר בהם',/בלבד/.test(msg)&&msg.includes('נשאר ב')&&k.oth.every(o=>msg.includes(o))&&!st.here&&st.stay===k.ot.length,msg.slice(0,140)+' '+JSON.stringify(st))}
+  else ok('#9 יש פריט בכמה נושאים לבדיקת ההודעה',false);
+  const g=await p.evaluate(()=>{for(const t of Object.keys(TOPICS).filter(k=>k!=='all')){TP.tab=t;TP.cat={};tpRender();const r=TP.shown.find(x=>tpOthers(x).length);
+    if(r){const oth=tpOthers(r).map(x=>TOPICS[x].t);tpDoneNext(r,'','all');
+     return {oth,msg:(document.getElementById('toast')||{}).textContent||'',mark:(MARKS[markKey(r)]||{}).t||null,inAny:Object.keys(TOPICS).filter(k=>k!=='all').some(x=>tpRows(x,true).includes(r))}}}return null});
+  ok('#9 «טופל בכל הנושאים» — ההודעה אומרת שירד גם מהנושאים האחרים, והוא באמת ירד מכולם',!!g&&g.mark==='handled'&&!g.inAny&&g.msg.includes('בכל הנושאים')&&g.msg.includes('ירד גם מ')&&g.oth.every(o=>g.msg.includes(o)),g?g.msg.slice(0,140):'—')}
  /* #14 — כרטיס: PD ← ZM-C שבו מלאי הביטחון יורד אומר למה */
  {const c=await p.evaluate(()=>{const r=QF.all.find(x=>{if(!pdUpgrade(x))return false;const q=tpRec(x);return !q.na&&q.src==='sim'&&q.ss<x.ss});
    if(!r)return null;TP.tab='fix';tpRender();tpdShow(r);const t=document.getElementById('tpd').textContent;tpdClose();return {pn:r.pn,ok:/נקבע מחדש מהצריכה/.test(t)&&/מלאי ביטחון מינימלי/.test(t)}});
