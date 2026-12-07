@@ -21,10 +21,10 @@ const xfile=(name,aoa)=>({name,mimeType:'application/vnd.openxmlformats-officedo
  const fixFile=async(name,aoa)=>{await p.setInputFiles('#fx',xfile(name,aoa));await p.waitForFunction(()=>!!EXCL_PEND,null,{timeout:10000})};
 
  /* 1 · בלי קובץ — אין שום החרגה */
- const Z=await p.evaluate(()=>({excl:EXCL,n:QF.all.filter(isExcl).length,cat:QF.all.filter(r=>r.cat==='מוחרג').length,lbl:MARK_LABEL.excluded,neu:NEUTRAL_T.includes('excluded'),
+ const Z=await p.evaluate(()=>({excl:EXCL,n:QF.all.filter(isExcl).length,cat:QF.all.filter(r=>r.cat==='מוחרג').length,lbl:MARK_LABEL.excluded,neu:isNeuT('excluded')&&!NEUTRAL_T.includes('excluded'),
   btn:(document.querySelector('#lite [data-exopen]')||{}).textContent||''}));
  ok('בלי קובץ: אין רשימה ואף פריט אינו מוחרג',Z.excl===null&&Z.n===0&&Z.cat===0,JSON.stringify(Z));
- ok('«מוחרג» מתנהג כמו נטרול (NEUTRAL_T), והכפתור «מוחרגים» בכותרת',Z.lbl==='מוחרג'&&Z.neu&&/^מוחרגים$/.test(Z.btn.trim()),Z.btn);
+ ok('«מוחרג» מתנהג כמו נטרול (isNeuT) אבל אינו סוג נטרול ידני, והכפתור «מוחרגים» בכותרת',Z.lbl==='מוחרג'&&Z.neu&&/^מוחרגים$/.test(Z.btn.trim()),Z.btn);
 
  /* 2 · שלושה פריטים: בקובץ ה-SAP, בהזמנות לקוח ובשינוי פרופיל */
  const P=await p.evaluate(()=>{const inAll=k=>Object.keys(TOPICS).filter(k=>k!=='all').some(x=>tpRows(x,true).some(r=>markKey(r)===k));

@@ -5614,7 +5614,7 @@ function profMarkWhy(r){if(!r||typeof MARKS==='undefined')return '';
  const mk=mkOf(r);   /* EXCL_FILE: מוחרג מהקובץ — גם בלי המלצת פרופיל */
  if(!mk||!mk.t||markExpired(mk)||markWorse(r,mk))return '';
  /* NEUTRAL: כל סיבות הנטרול (גם «נטרול — כללי» ו«עונתיות»; קמפיין כבר היה; NEU_REASONS — עוד ארבע) */
- if(mk.t==='handled'||NEUTRAL_T.includes(mk.t))return MARK_LABEL[mk.t]||mk.t;
+ if(mk.t==='handled'||isNeuT(mk.t))return MARK_LABEL[mk.t]||mk.t;   /* EXCL_FILE: גם «מוחרג» */
  return String(mk.note||'').trim()?'סימון עם הערה':''}
 function profExcl(r){return profOff(r)||!!profMarkWhy(r)}
 function pdUpgradeRaw(r){return !!r&&isPD(r.mrp)&&!r.noStock&&r.net12!=null&&r.net12>=PD_NET_MIN}
@@ -6497,13 +6497,14 @@ const WIP_TTL=30*864e5;
 /* NEU_REASONS (המעתד 29.11): עוד ארבע סיבות נטרול — אביזרים, כלי עבודה, צריכה חד״פ, ערך גבוה.
    אותה התנהגות בדיוק כמו «כללי»: בלי תפוגה, יוצא מהתורים, מהנושאים ומקובץ SAP עד ביטול. */
 const NEUTRAL_OPTS=[['neutral','כללי'],['season','עונתיות'],['campaign','קמפיין'],['accessory','אביזרים'],['tool','כלי עבודה'],['oneoff','צריכה חד״פ'],['highval','ערך גבוה']];
-/* EXCL_FILE: «מוחרג» (מקובץ המוחרגים) מתנהג כמו נטרול, אבל אינו כפתור — הוא בא מהקובץ בלבד */
-const NEUTRAL_T=NEUTRAL_OPTS.map(o=>o[0]).concat('excluded');
+const NEUTRAL_T=NEUTRAL_OPTS.map(o=>o[0]);
+/* EXCL_FILE: «מוחרג» (מקובץ המוחרגים) מתנהג כמו נטרול, אבל אינו סוג נטרול ידני ואין לו כפתור — הוא בא מהקובץ בלבד */
+const isNeuT=t=>t==='excluded'||NEUTRAL_T.includes(t);
 const NEUTRAL_PH={season:'למשל: חורף, לפני הקיץ',campaign:'למשל: שם הקמפיין',accessory:'למשל: אביזר לרכב מסוים',tool:'למשל: כלי לסדנה',oneoff:'למשל: הזמנה חד-פעמית ללקוח',highval:'למשל: מזמינים רק מול הזמנת לקוח'};
 const MARK_TTL={ondemand:OD_TTL,campaign:Infinity,neutral:Infinity,season:Infinity,accessory:Infinity,tool:Infinity,oneoff:Infinity,highval:Infinity,excluded:Infinity,ignore:OD_TTL,treatment:OD_TTL,
   handled:7*864e5,checking:WIP_TTL,supplier:WIP_TTL,ordered:WIP_TTL};
 function markTTL(t){const v=MARK_TTL[t];return v==null?OD_TTL:v}
-function isNeutral(r){const mk=r&&(r.mark||exclMark(r)||MARKS[markKey(r)]);return !!mk&&NEUTRAL_T.includes(mk.t)}
+function isNeutral(r){const mk=r&&(r.mark||exclMark(r)||MARKS[markKey(r)]);return !!mk&&isNeuT(mk.t)}
 /* ============ EXCL_FILE — קובץ מוחרגים (בקשת המעתד 7.12) ============
    קובץ Excel עם שתי עמודות: מק״ט וסיבת החרגה. כל מק״ט שבו יוצא מכל החישוב בשני הכלים —
    בדיוק כמו נטרול: מחוץ לכל הנושאים, לתורים, למונים, לקובץ העדכון ל-SAP ולהמלצת הפרופיל
