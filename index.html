@@ -593,6 +593,13 @@ body.dark .cantknow .ck{border-color:#2b3a63;color:#93b4f5}
 .modal .mhd{position:sticky;top:0;background:var(--acc);color:var(--on-fill);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
 .modal .mhd b{font-size:14px}.modal .mhd .x{cursor:pointer;font-size:18px;line-height:1;opacity:.9}.modal .mhd .x:hover{opacity:1}
 .modal .mbody{padding:14px 16px}
+/* EXCL_FILE — חלון קובץ המוחרגים (שני הכלים) */
+.excl p{margin:0 0 8px}.excl .exsum{display:flex;gap:16px;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 10px}.excl .exsum b{font-size:16px}
+.excl .exrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 10px}
+.excl details{margin:0 0 8px}.excl summary{cursor:pointer;font-weight:700}
+.extbl{width:100%;border-collapse:collapse;font-size:12.5px}.extbl th,.extbl td{text-align:start;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.extbl th{position:sticky;top:44px;background:var(--surface,#fff)}.extbl td.d{color:var(--gray)}.extbl .btn{padding:2px 8px;font-size:12px}
+#tpd .dexcl span{color:var(--ink)}
 .calc{border:1px solid var(--line);border-radius:11px;margin-bottom:12px;overflow:hidden}
 .calc .ch{background:#f7f8fb;padding:9px 12px;font-weight:700;font-size:13px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
 .calc .ch .res{font-size:16px;color:var(--acc);font-weight:800}
@@ -4153,6 +4160,10 @@ body.dark::before{opacity:.75}
         <div class="msec">דוח ETA</div>
         <div class="mrow"><button class="etachip" id="etachip" type="button" hidden title="לחץ להסרת דוח ה-ETA"></button> <button class="etachip stale" id="storechip" type="button" hidden></button></div>
         <div class="mrow"><label class="btn" for="fe" title="דוח אספקות מתוכננות. נטען בנפרד מ-ZMRP ונשמר בין העלאות — ZMRP כל בוקר, ETA פעם בשבוע">⭱ דוח ETA<input type="file" id="fe" accept=".xlsx,.xls"></label></div>
+        <!-- EXCL_FILE: קובץ מוחרגים — מק״ט וסיבת החרגה; יוצאים מכל החישוב בשני הכלים -->
+        <div class="msec">קובץ מוחרגים</div>
+        <div class="mrow"><button class="btn" id="exBtn" type="button" title="רשימת המוחרגים — ביטול החרגה לפריט, או טעינת קובץ חדש">מוחרגים <span id="exN"></span></button>
+         <label class="btn" for="fx" title="Excel עם שתי עמודות: מק״ט וסיבת החרגה. מחליף את הרשימה השמורה, אחרי תצוגה של מה נוסף ומה ירד">⭱ קובץ מוחרגים<input type="file" id="fx" accept=".xlsx,.xls"></label></div>
       </div></div>
     <label class="btn pri" for="f" title="העלאת קובץ ZMRP"><span>⭱ <span class="lbp">העלאת קובץ </span>ZMRP</span><input type="file" id="f" tabindex="-1" accept=".xlsx,.xls" aria-label="העלאת קובץ ZMRP"></label>
     <!-- ============ «⋯ עזרה ועוד» ============
@@ -5560,10 +5571,10 @@ function profOffRows(){return ((QF&&QF.all)||[]).filter(profOff)}
 function profExclRows(){return ((QF&&QF.all)||[]).filter(r=>{if(profOff(r))return true;
   if(!profMarkWhy(r))return false;const i=profInfoRaw(r);return !!i&&(i.state==='up'||i.state==='down'||i.state==='check')})}
 function profExclWhy(r){return profOff(r)?'ידני — ללא שינוי פרופיל':profMarkWhy(r)}
-function profExclDate(r){const m=profOffMark(r)||((typeof MARKS!=='undefined')&&(MARKS[markKey(r)]||MARKS[r.pn]))||null;
+function profExclDate(r){const m=profOffMark(r)||((typeof MARKS!=='undefined')&&mkOf(r))||null;
  return m&&m.ts?new Date(m.ts).toLocaleDateString('he-IL'):''}
 function profExclNote(r){const o=profOffMark(r);if(o&&o.note)return String(o.note);
- const m=(typeof MARKS!=='undefined')&&(MARKS[markKey(r)]||MARKS[r.pn]);return m&&m.note?String(m.note):''}
+ const m=(typeof MARKS!=='undefined')&&mkOf(r);return m&&m.note?String(m.note):''}
 /* הנטרול בוטל במכירה חדשה — המשפט לכרטיס בשני הכלים */
 function profOffLiftTxt(r){const e=profOffLifted(r);if(!e)return '';const d=profOffLiftSale(r,e);
  return `«ללא שינוי פרופיל» בוטל — מכירה חדשה ב-${fmtDate(d)} (נוטרל ב-${new Date(e.ts).toLocaleDateString('he-IL')}${e.note?`: ${e.note}`:''})`}
@@ -5600,10 +5611,10 @@ function profOffBtn(r,cls){const mk=profOffMark(r);
    אינו מצמיד את כל סוגי הסימון לפריט (סימוני מצב טיפול הולכים ל-it.wip).
    סימון שפג אינו מחריג. ההחרגה חיה כל עוד הסימון חי; ביטולו מחזיר את ההמלצה. */
 function profMarkWhy(r){if(!r||typeof MARKS==='undefined')return '';
- const mk=MARKS[markKey(r)]||MARKS[r.pn];
+ const mk=mkOf(r);   /* EXCL_FILE: מוחרג מהקובץ — גם בלי המלצת פרופיל */
  if(!mk||!mk.t||markExpired(mk)||markWorse(r,mk))return '';
  /* NEUTRAL: כל סיבות הנטרול (גם «נטרול — כללי» ו«עונתיות»; קמפיין כבר היה; NEU_REASONS — עוד ארבע) */
- if(mk.t==='handled'||NEUTRAL_T.includes(mk.t))return MARK_LABEL[mk.t]||mk.t;
+ if(mk.t==='handled'||isNeuT(mk.t))return MARK_LABEL[mk.t]||mk.t;   /* EXCL_FILE: גם «מוחרג» */
  return String(mk.note||'').trim()?'סימון עם הערה':''}
 function profExcl(r){return profOff(r)||!!profMarkWhy(r)}
 function pdUpgradeRaw(r){return !!r&&isPD(r.mrp)&&!r.noStock&&r.net12!=null&&r.net12>=PD_NET_MIN}
@@ -6423,7 +6434,7 @@ function cleanSeries(months,A){
 function stCode(s){const n=parseInt(String(s).replace(/[^\d]/g,''),10);return isNaN(n)?null:n}
 function isPD(mrp){return /^\s*pd\s*$/i.test(String(mrp||''))}
 const MARK_LABEL={campaign:'קמפיין',neutral:'נטרול — כללי',season:'עונתיות',accessory:'אביזרים',tool:'כלי עבודה',oneoff:'צריכה חד״פ',highval:'ערך גבוה',treatment:'לאישור טיפול',ignore:'הוצא ידנית מהרשימה',handled:'טופל',
- ondemand:'לפי דרישה',checking:'בבדיקה',supplier:'ממתין לספק',ordered:'הוזמן'};
+ ondemand:'לפי דרישה',checking:'בבדיקה',supplier:'ממתין לספק',ordered:'הוזמן',excluded:'מוחרג'};
 /* ============ מצב טיפול — סימון שאינו מסתיר ============
    עד כאן כל סימון הוציא את הפריט מתור העבודה ברונג הראשון של
    classify. כלומר לא היה מצב «בטיפול ועדיין ברשימה», ועמודת «מצב
@@ -6487,11 +6498,31 @@ const WIP_TTL=30*864e5;
    אותה התנהגות בדיוק כמו «כללי»: בלי תפוגה, יוצא מהתורים, מהנושאים ומקובץ SAP עד ביטול. */
 const NEUTRAL_OPTS=[['neutral','כללי'],['season','עונתיות'],['campaign','קמפיין'],['accessory','אביזרים'],['tool','כלי עבודה'],['oneoff','צריכה חד״פ'],['highval','ערך גבוה']];
 const NEUTRAL_T=NEUTRAL_OPTS.map(o=>o[0]);
+/* EXCL_FILE: «מוחרג» (מקובץ המוחרגים) מתנהג כמו נטרול, אבל אינו סוג נטרול ידני ואין לו כפתור — הוא בא מהקובץ בלבד */
+const isNeuT=t=>t==='excluded'||NEUTRAL_T.includes(t);
 const NEUTRAL_PH={season:'למשל: חורף, לפני הקיץ',campaign:'למשל: שם הקמפיין',accessory:'למשל: אביזר לרכב מסוים',tool:'למשל: כלי לסדנה',oneoff:'למשל: הזמנה חד-פעמית ללקוח',highval:'למשל: מזמינים רק מול הזמנת לקוח'};
-const MARK_TTL={ondemand:OD_TTL,campaign:Infinity,neutral:Infinity,season:Infinity,accessory:Infinity,tool:Infinity,oneoff:Infinity,highval:Infinity,ignore:OD_TTL,treatment:OD_TTL,
+const MARK_TTL={ondemand:OD_TTL,campaign:Infinity,neutral:Infinity,season:Infinity,accessory:Infinity,tool:Infinity,oneoff:Infinity,highval:Infinity,excluded:Infinity,ignore:OD_TTL,treatment:OD_TTL,
   handled:7*864e5,checking:WIP_TTL,supplier:WIP_TTL,ordered:WIP_TTL};
 function markTTL(t){const v=MARK_TTL[t];return v==null?OD_TTL:v}
-function isNeutral(r){const mk=r&&(r.mark||MARKS[markKey(r)]);return !!mk&&NEUTRAL_T.includes(mk.t)}
+function isNeutral(r){const mk=r&&(r.mark||exclMark(r)||MARKS[markKey(r)]);return !!mk&&isNeuT(mk.t)}
+/* ============ EXCL_FILE — קובץ מוחרגים (בקשת המעתד 7.12) ============
+   קובץ Excel עם שתי עמודות: מק״ט וסיבת החרגה. כל מק״ט שבו יוצא מכל החישוב בשני הכלים —
+   בדיוק כמו נטרול: מחוץ לכל הנושאים, לתורים, למונים, לקובץ העדכון ל-SAP ולהמלצת הפרופיל
+   (ענף Q.marked ב-classify, isNeutral, profMarkWhy). הפריט נשאר ב«כל הפריטים» עם התג «מוחרג» והסיבה.
+   הרשימה נשמרת ב-localStorage ושורדת העלאת ZMRP חדש. קובץ חדש מחליף אותה (אחרי תצוגה של
+   כמה נוספו וכמה ירדו), וכל פריט אפשר להחזיר לחישוב מתוך הכלי («בטל החרגה»).
+   ההחרגה גוברת על סימון ידני של אותו פריט; הסימון עצמו נשמר וחוזר כשההחרגה מבוטלת.
+   בלי קובץ — אין שום שינוי. הצירוף לפי מק״ט בלבד (אותו ניקוי כמו דוח ה-ETA). */
+const EXCL_KEY='planner_excl_v1';
+let EXCL=null;
+function exclLoad(){EXCL=null;try{const o=JSON.parse(localStorage.getItem(EXCL_KEY)||'null');
+ if(o&&o.byPn&&typeof o.byPn==='object')EXCL=o}catch(_){EXCL=null}}
+exclLoad();
+function exclKey(s){return CLEAN(s).replace(/[\u2066-\u2069\u00a0 ]/g,'').toUpperCase()}
+function exclMark(it){if(!EXCL||!it)return null;return EXCL.byPn[exclKey(it.pn)]||null}
+function isExcl(r){return !!exclMark(r)}
+/* הסימון האפקטיבי של פריט: ההחרגה מהקובץ, ואחריה הסימון הידני (לפי מפתח מלא, ואז לפי מק״ט) */
+function mkOf(it){return exclMark(it)||MARKS[markKey(it)]||MARKS[it.pn]}
 /* ימים מתוך TTL — כדי שמספר הימים בממשק ייגזר מההגדרה ולא יקובע שוב */
 function DAYS(ms){return Math.round(ms/864e5)}
 function markExpired(mk){return !!mk&&!!mk.ts&&(Date.now()-mk.ts)>markTTL(mk.t)}
@@ -6510,7 +6541,7 @@ function markWorse(it,mk){if(!it||!mk||mk.t!=='handled'||!mk.snap)return null;
  if(s.free>0&&f<=0)w.push(`המלאי הפנוי נגמר (היה ${s.free}, עכשיו 0)`);
  if(g>s.gap)w.push(`החוסר מול הזמנות לקוח גדל מ-${s.gap} ל-${g}`);
  return w.length?w:null}
-function odMark(it){const mk=MARKS[markKey(it)]||MARKS[it.pn];
+function odMark(it){const mk=mkOf(it);
  return (mk&&mk.t==='ondemand')?mk:null}
 function odExpired(mk){return markExpired(mk)}
 /* onDemand פעיל = לא מנהלים מלאי. סימון שפג אינו פעיל, והפריט חוזר. */
@@ -6655,7 +6686,7 @@ const HOLD_MONTHS=12;
 function classify(items){const Q={waiting:[],immediate:[],follow:[],prevent:[],excess:[],quality:[],marked:[],passive:[],ok:[],over3y:[],tier:[]};
  for(const it of items)if(it.holdRaw){const h=it.holdRaw;it.sugROP=h.rop;it.sugSS=h.ss;it.sugROPT=h.ropT;it.sugROPU=h.ropU;delete it.holdRaw}
  for(const it of items){it.why=[];it.act=[];it.sev=0;it.risk=0;it.expCap=0;it.paramFix=false;it.burn=false;it.wip=null;it.custGap=false;it.capUnpriced=false;it.orderQty=null;it.excessQty=null;it.miss=0;it.cat='תקין';it.mark=null;
-  const A=it.A;const sc=stCode(it.st);const mk=MARKS[markKey(it)]||MARKS[it.pn];
+  const A=it.A;const sc=stCode(it.st);const mk=mkOf(it);
   /* "לפי דרישה" אינו מעלים את הפריט — הוא ממשיך בשרשרת הסיווג הרגילה
      ומגיע ל"לקוח ממתין" כשיש הזמנה. רק ההמלצה להחזיק מלאי יורדת. */
   /* classify רץ שוב ושוב על אותם אובייקטים, ולכן כל דגל נגזר חייב
@@ -6670,6 +6701,12 @@ function classify(items){const Q={waiting:[],immediate:[],follow:[],prevent:[],e
        בעמודה שלו לצורכי תיעוד. ראה ODMARK_FIELDS. */
     else{it.mark=mk;it.odMarked=true;it.isOD=true;it.sugSS=0;it.sugROP=0;
       it.ssMinEff=0;it.lowFloor=0;it.ssSrc='od'}}
+  /* EXCL_FILE: מוחרג מהקובץ — אותו ענף כמו נטרול (Q.marked), עם הסבר משלו */
+  else if(mk&&mk.t==='excluded'){it.cat=MARK_LABEL.excluded;it.mark=mk;it.sev=0;it.risk=0;it.miss=0;it.expCap=0;
+    it.why=[['idea',`מוחרג מקובץ המוחרגים${mk.note?' — '+mk.note:''}`],
+      ['info','מחוץ לכל החישוב בשני הכלים — הנושאים, התורים, המונים וקובץ העדכון ל-SAP — עד ביטול ההחרגה']];
+    it.act=['לא נדרשת פעולת מלאי — הפריט מוחרג','להחזרה לחישוב: «בטל החרגה» בכרטיס או ברשימת המוחרגים'];
+    Q.marked.push(it);continue}
   else if(mk&&mk.t&&markExpired(mk)){it.markStale=mk}
   else if(mk&&mk.t==='handled'&&markWorse(it,mk)){it.markWorse=mk}
   /* מצב טיפול: נרשם על הפריט וממשיך בשרשרת הסיווג הרגילה. אין
@@ -13004,6 +13041,10 @@ function wipPanel(r){
   <p class="legend">המצב הזה <b>אינו מוציא את הפריט מתור העבודה</b> — «ממתין לספק» אינו פתרון לחוסר. הוא גם אינו משנה את הסיווג, את החומרה או את ההמלצה; הוא אומר מה כבר עשית.${
    t?` · סומן ${new Date(r.wip.ts).toLocaleDateString('he-IL')}, פג אחרי ${DAYS(markTTL(t))} ימים.`:''}</p></div>`}
 function marksPanel(r){const t=r.mark?r.mark.t:'';const note=r.mark?r.mark.note:'';
+ /* EXCL_FILE: מוחרג מהקובץ — ההחרגה גוברת על סימון ידני, ולכן במקום כפתורי הסימון: הסיבה וביטול */
+ if(t==='excluded')return `<details class="dsec" open><summary>סימון והחרגה · מוחרג</summary>
+  <div class="legend"><b>מוחרג מקובץ המוחרגים</b>${note?` — ${esc(note)}`:''}. מחוץ לכל החישוב בשני הכלים — הנושאים, התורים, המונים וקובץ העדכון ל-SAP — עד ביטול. נטען ${esc(new Date(r.mark.ts).toLocaleDateString('he-IL'))}.</div>
+  <div class="marks"><button type="button" data-exoff="${esc(exclKey(r.pn))}">↺ בטל החרגה</button><button type="button" data-exopen="1">רשימת המוחרגים</button></div></details>`;
  /* הסייג חייב להיות ליד הפעולה, לא בתוך מגירה סגורה: מי שלוחץ
     «טופל» בפעם הראשונה צריך לדעת *לפני* הלחיצה שזה לא נוגע ב-SAP. */
  return `<details class="dsec"${r.mark?' open':''}><summary>סימון והחרגה<span class="sumnote"> · נשמר בכלי בלבד ואינו מעדכן את SAP</span>${r.mark?` · ${esc(r.cat)}`:''}</summary>
@@ -13261,7 +13302,7 @@ function detail(r){CURRENT_DETAIL=r;openDetail();const A=r.A;const ic={err:'✖'
        תווית הסימון ולא הסיווג). בפריט שאינו מסומן — כלומר ברוב —
        הכרעת המנוע לא נאמרה בשום מקום בראש הכרטיס, ושבב גיל המלאי
        נקרא במקומה. ראה AGE_AXIS. -->
-  ${r.mark?`<span class="markbadge${isDone?' done':''}">${esc(r.cat)}</span>`
+  ${r.mark?`<span class="markbadge${isDone?' done':''}"${r.mark.t==='excluded'&&r.mark.note?` title="${esc(r.mark.note)}"`:''}>${esc(r.cat)}</span>`
     :`<span class="tag b" title="הסיווג שהמנוע נתן לפריט">${esc(r.cat||'—')}</span>`}</div></div>
  ${decisionBlock(r)}
  <div class="dtabs" id="dtabs">
@@ -14646,6 +14687,84 @@ document.getElementById('fe').onchange=e=>{const file=e.target.files[0];if(!file
   e.target.value=''};
  rd.readAsArrayBuffer(file)};
 etaChip();
+/* ============ EXCL_FILE — קריאת קובץ המוחרגים, תצוגה מקדימה והרשימה (שני הכלים) ============
+   הקובץ: גיליון ראשון, שתי עמודות — מק״ט וסיבת החרגה. שורת הכותרות מזוהה לפי «מק״ט» ו«סיבה»;
+   בלי כותרות — העמודה הראשונה היא מק״ט והשנייה סיבה. מק״ט כפול: הסיבה האחרונה.
+   לפני שהרשימה מתחלפת — חלון עם כמה נוספו, כמה ירדו וכמה נשארו, והמשתמש מאשר. */
+let EXCL_PEND=null;
+function exclN(){return EXCL?Object.keys(EXCL.byPn).length:0}
+function exclSave(){if(DEMO)return true;
+ try{if(EXCL)localStorage.setItem(EXCL_KEY,JSON.stringify(EXCL));else localStorage.removeItem(EXCL_KEY);return true}
+ catch(_){toast('⚠ לא ניתן לשמור את רשימת המוחרגים בדפדפן — היא תחול רק עד רענון');return false}}
+STATE_SYNC[EXCL_KEY]=()=>{if(DEMO)return;exclLoad();exclRefresh()};
+function exclParse(wb){const ws=wb&&wb.Sheets[wb.SheetNames[0]];if(!ws)return {err:'בקובץ אין גיליון'};
+ const a=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
+ const isPn=v=>/^(מק["״'׳]?ט( מוביל)?|מספר (פריט|חומר)|חומר|material|part( ?(number|no\.?))?|pn|p\/n)$/i.test(CLEAN(v))   /* כותרת מדויקת — מק״ט שמתחיל ב-PN אינו כותרת */,isRs=v=>/סיב|reason/i.test(CLEAN(v));
+ let h=-1,pc=0,rc=1;
+ for(let i=0;i<Math.min(10,a.length);i++){const row=(a[i]||[]).map(CLEAN),p=row.findIndex(isPn);if(p<0)continue;
+  const q=row.findIndex((v,j)=>j!==p&&isRs(v));h=i;pc=p;rc=q>=0?q:(p===0?1:0);break}
+ const byPn={},ts=Date.now();let dup=0,noRs=0;
+ for(let i=h+1;i<a.length;i++){const row=a[i]||[],pn=CLEAN(row[pc]),k=exclKey(pn);if(!k)continue;
+  if(byPn[k])dup++;const note=CLEAN(row[rc]).slice(0,200);byPn[k]={t:'excluded',pn,note,ts}}
+ for(const k in byPn)if(!byPn[k].note)noRs++;
+ const n=Object.keys(byPn).length;
+ if(!n)return {err:h<0?'לא נמצאו מק״טים. הקובץ צריך שתי עמודות: מק״ט וסיבת החרגה':'לא נמצאו מק״טים מתחת לכותרת «מק״ט»'};
+ return {byPn,ts,n,dup,noRs,head:h>=0}}
+function exclDiff(nw){const old=EXCL?EXCL.byPn:{},add=[],del=[],chg=[];
+ for(const k in nw.byPn){if(!old[k])add.push(nw.byPn[k]);else if((old[k].note||'')!==(nw.byPn[k].note||''))chg.push(nw.byPn[k])}
+ for(const k in old)if(!nw.byPn[k])del.push(old[k]);
+ return {add,del,chg,keep:nw.n-add.length}}
+/* אחרי כל שינוי: חישוב מחדש (apply מצייר מחדש את שני הכלים), המונה בתפריט, והחלון אם פתוח */
+function exclRefresh(){if(ALL&&ALL.length)apply();else if(LITE)tpRender();exclChip();
+ const mw=document.getElementById('modalwrap'),mb=document.getElementById('mbody');
+ if(mw&&mw.classList.contains('open')&&mb&&mb.querySelector('.excl'))exclPanel()}
+function exclChip(){const n=exclN(),el=document.getElementById('exN');if(el)el.textContent=n?`(${n.toLocaleString('he-IL')})`:''}
+function exclSet(res,file){EXCL={v:1,ts:res.ts,file:file||'',byPn:res.byPn};EXCL_PEND=null;exclSave();exclRefresh()}
+function exclRemove(k){if(!DEMO)exclLoad();if(!EXCL||!EXCL.byPn[k])return;const e=EXCL.byPn[k];
+ delete EXCL.byPn[k];if(!exclN())EXCL=null;exclSave();exclRefresh();toast(`${e.pn} חזר לחישוב — בשני הכלים`)}
+function exclClear(){const n=exclN();if(!n)return;
+ if(!confirm(`לבטל את כל ${n.toLocaleString('he-IL')} ההחרגות? כל הפריטים יחזרו לחישוב בשני הכלים.`))return;
+ EXCL=null;EXCL_PEND=null;exclSave();exclRefresh();toast('כל ההחרגות בוטלו')}
+function exclOpen(){EXCL_PEND=null;exclPanel()}
+function exclPanel(){const mt=document.getElementById('mtitle'),mb=document.getElementById('mbody');if(!mt||!mb)return;
+ mt.textContent='קובץ מוחרגים';
+ const hasR=!!(ALL&&ALL.length),by=new Map((ALL||[]).map(r=>[exclKey(r.pn),r])),N=v=>v.toLocaleString('he-IL');
+ const tr=(e,btn)=>{const r=by.get(exclKey(e.pn));
+  return `<tr><td><bdi>${esc(e.pn)}</bdi></td><td class="d">${r?esc(r.desc||''):(hasR?'<i>לא בדוח הנוכחי</i>':'—')}</td><td class="d">${e.note?esc(e.note):'—'}</td>${btn?`<td><button type="button" class="btn" data-exoff="${esc(exclKey(e.pn))}">↺ בטל החרגה</button></td>`:''}</tr>`};
+ const tbl=(L,btn)=>`<table class="extbl"><thead><tr><th>מק״ט</th><th>תיאור</th><th>סיבת החרגה</th>${btn?'<th></th>':''}</tr></thead><tbody>${L.map(e=>tr(e,btn)).join('')}</tbody></table>`;
+ const P=EXCL_PEND;
+ if(P){const d=P.diff,lst=(t,L)=>L.length?`<details${L.length<=30?' open':''}><summary>${t} (${N(L.length)})</summary>${tbl(L,false)}</details>`:'';
+  mb.innerHTML=`<div class="excl"><p><b><bdi>${esc(P.file)}</bdi></b> — ${N(P.res.n)} מק״טים.${EXCL?` הקובץ מחליף את הרשימה השמורה (${N(exclN())} מק״טים).`:''}</p>
+   <ul class="exsum"><li><b>${N(d.add.length)}</b> נוספו</li><li><b>${N(d.del.length)}</b> ירדו — יחזרו לחישוב</li><li><b>${N(d.keep)}</b> נשארו${d.chg.length?` · ל-${N(d.chg.length)} מהם השתנתה הסיבה`:''}</li></ul>
+   ${P.res.head?'':'<p class="mini">⚠ לא נמצאה שורת כותרות — העמודה הראשונה נקראה כמק״ט והשנייה כסיבת החרגה.</p>'}
+   ${P.res.dup?`<p class="mini">${N(P.res.dup)} שורות כפולות — נלקחה הסיבה האחרונה.</p>`:''}${P.res.noRs?`<p class="mini">${N(P.res.noRs)} מק״טים בלי סיבה.</p>`:''}
+   ${lst('נוספו',d.add)}${lst('ירדו — יחזרו לחישוב',d.del)}${lst('הסיבה השתנתה',d.chg)}
+   <div class="exrow"><button type="button" class="btn pri" id="exApply">${EXCL?'החלף את הרשימה':'החל את הרשימה'}</button><button type="button" class="btn" id="exCancel">ביטול — ${EXCL?'הרשימה הקיימת נשארת':'בלי שינוי'}</button></div></div>`;
+  document.getElementById('exApply').onclick=()=>{const p=EXCL_PEND;if(!p)return;exclSet(p.res,p.file);
+   toast(`✓ רשימת המוחרגים עודכנה — ${N(exclN())} מק״טים`)};
+  document.getElementById('exCancel').onclick=()=>exclOpen()}
+ else{const L=EXCL?Object.values(EXCL.byPn).sort((a,b)=>String(a.pn).localeCompare(String(b.pn))):[];
+  const inR=hasR?L.filter(e=>by.has(exclKey(e.pn))).length:0;
+  mb.innerHTML=`<div class="excl"><p class="mini">קובץ Excel עם שתי עמודות: <b>מק״ט</b> ו<b>סיבת החרגה</b>. כל מק״ט בקובץ יוצא מכל החישוב בשני הכלים — הנושאים, התורים, המונים וקובץ העדכון ל-SAP — ונשאר ב«כל הפריטים» עם התג «מוחרג». הרשימה נשמרת בדפדפן הזה ושורדת העלאת ZMRP חדש. קובץ חדש מחליף אותה.</p>
+   ${EXCL?`<p><b>${N(L.length)}</b> מק״טים מוחרגים · נטען ${esc(new Date(EXCL.ts).toLocaleDateString('he-IL'))}${EXCL.file?` מ-«<bdi>${esc(EXCL.file)}</bdi>»`:''}${hasR?` · ${N(inR)} מהם בדוח הנוכחי`:''}</p>`:'<p>אין רשימת מוחרגים.</p>'}
+   <div class="exrow"><label class="btn pri" for="fx">⭱ ${EXCL?'טען קובץ חדש — מחליף את הרשימה':'טען קובץ מוחרגים'}</label>${EXCL?'<button type="button" class="btn" id="exClear">בטל את כל ההחרגות</button>':''}</div>
+   ${L.length?tbl(L,true):''}</div>`;
+  const c=document.getElementById('exClear');if(c)c.onclick=()=>exclClear()}
+ document.getElementById('modalwrap').classList.add('open')}
+document.getElementById('fx').onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;
+ const rd=new FileReader();
+ rd.onload=ev=>{let res;
+  try{res=exclParse(XLSX.read(ev.target.result,{type:'array'}))}
+  catch(err){res={err:'לא ניתן לקרוא את הקובץ: '+err.message}}
+  e.target.value='';
+  if(res.err){toast('⛔ '+res.err);return}
+  EXCL_PEND={res,file:file.name,diff:exclDiff(res)};exclPanel()};
+ rd.readAsArrayBuffer(file)};
+document.getElementById('exBtn').onclick=()=>exclOpen();
+/* ביטול החרגה ופתיחת הרשימה — מהכרטיס (שני הכלים) ומהחלון */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-exoff],[data-exopen]');if(!b)return;
+ if(b.dataset.exoff)exclRemove(b.dataset.exoff);else exclOpen()});
+exclChip();
 {const g=document.getElementById('shortlinkGo');
  if(g)g.onclick=()=>shortOpen()}
 /* ============ L1 · קריאה חסכונית ============
@@ -16463,7 +16582,9 @@ const TOPICS={
    {k:'po',l:'רכש פתוח',n:1,v:r=>r.po||0},
    {k:'cov',l:'כיסוי (ח׳)',n:1,v:r=>r.covA==null?null:+r.covA.toFixed(1)},
    {k:'risk',l:'שווי עודף',n:1,v:r=>r.risk||0,h:r=>r.risk?money(r.risk,r.currency):'—',x:[['שווי עודף',r=>r.risk||0],['מטבע',r=>r.currency||'']]},
-   {k:'topic',l:'נושא',v:r=>tpTopicsOf(r).map(k=>TP_SHORT[k]).join(', ')||null,h:r=>{const L=tpTopicsOf(r);return L.length?L.map(k=>`<span class="p gry">${esc(TP_SHORT[k])}</span>`).join(' '):'—'}}]}};
+   {k:'topic',l:'נושא',v:r=>isExcl(r)?'מוחרג':(tpTopicsOf(r).map(k=>TP_SHORT[k]).join(', ')||null),h:r=>{const L=tpTopicsOf(r);
+     if(isExcl(r)){const n=exclMark(r).note;return `<span class="p gry" title="מוחרג מקובץ המוחרגים${n?': '+esc(n):''}">מוחרג${n?' · '+esc(n):''}</span>`}   /* EXCL_FILE */
+     return L.length?L.map(k=>`<span class="p gry">${esc(TP_SHORT[k])}</span>`).join(' '):'—'}}]}};
 /* ארבעת הנושאים עצמם — בלי «כל הפריטים» */
 const TP_REAL=['cust','trend','short','fix'];
 const tpTopicsOf=r=>TP_REAL.filter(k=>TP.inSets&&TP.inSets[k]&&TP.inSets[k].has(r));
@@ -16798,7 +16919,8 @@ const tpPrev=r=>{const m=r&&(r.markWorse||r.markStale);if(m&&m.t==='handled')ret
 const tpWorseTxt=r=>{let w=r&&r.markWorse?markWorse(r,r.markWorse):null;
  if(!w&&r&&!r.markStale){const b=tpMkBack(r,TP.tab);w=b&&b.w}
  return w?`החמיר מאז הסימון: ${w.join('; ')}`:''};
-function tpPrevNote(r){const nm=r&&isNeutral(r)?(r.mark||MARKS[markKey(r)]):null;
+function tpPrevNote(r){const nm=r&&isNeutral(r)?(r.mark||exclMark(r)||MARKS[markKey(r)]):null;
+ if(nm&&nm.t==='excluded')return `<div class="tpprev neu" role="note"><span class="nt${nm.note?'':' none'}">📝 ${nm.note?esc(nm.note):'(בלי סיבה)'}</span><span class="mt">מוחרג מקובץ המוחרגים (נטען ${esc(tpFmtTs(nm.ts))}) — מחוץ לכל הנושאים ולקובץ SAP, עד ביטול.</span></div>`;   /* EXCL_FILE */
  if(nm)return `<div class="tpprev neu" role="note"><span class="nt${nm.note?'':' none'}">📝 ${nm.note?esc(nm.note):'(בלי הערה)'}</span><span class="mt">נוטרל («${esc(MARK_LABEL[nm.t]||nm.t)}») ב-${esc(tpFmtTs(nm.ts))} — מחוץ לכל הנושאים ולקובץ SAP, עד ביטול.</span></div>`;
  const m=tpPrev(r);if(!m)return '';const w=tpWorseTxt(r);
  return `<div class="tpprev${w?' worse':''}" role="note"><span class="nt${m.note?'':' none'}">📝 ${m.note?esc(m.note):'(בלי הערה)'}</span>`+
@@ -16845,9 +16967,11 @@ function tpdShow(r,keepFocus){const el=document.getElementById('tpd');if(!el)ret
   <h2>${esc(r.desc)}${(r.desc2&&r.desc2!==r.desc)?` · <bdi>${esc(r.desc2)}</bdi>`:''}</h2>
   <div class="chips">${tpP(tpKind(r)[2],tpKind(r)[1])}<span class="chip">${esc(r.mrp||'—')}</span><span class="chip">${esc(r.planner||'—')}</span>
    <span class="chip">${esc(r.supplier||'—')}</span><span class="chip" title="הסיווג שהמנוע נתן לפריט">${esc(r.cat||'—')}</span></div>
-  <div class="dneu" role="group" aria-label="נטרול מחישוב — הפריט יוצא מהנושאים ומקובץ SAP עד ביטול"><span title="הפריט יוצא מהנושאים ומקובץ SAP עד ביטול">נטרול:</span>${NEUTRAL_OPTS.map(([k,l])=>
+  ${isExcl(r)?`<div class="dneu dexcl" role="group" aria-label="מוחרג מקובץ המוחרגים"><span><b>מוחרג</b>${exclMark(r).note?` — ${esc(exclMark(r).note)}`:''}</span>
+   <button type="button" data-exoff="${esc(exclKey(r.pn))}" title="הפריט חוזר לחישוב בשני הכלים">↺ בטל החרגה</button><button type="button" data-exopen="1">רשימת המוחרגים</button></div></div>`   /* EXCL_FILE */
+  :`<div class="dneu" role="group" aria-label="נטרול מחישוב — הפריט יוצא מהנושאים ומקובץ SAP עד ביטול"><span title="הפריט יוצא מהנושאים ומקובץ SAP עד ביטול">נטרול:</span>${NEUTRAL_OPTS.map(([k,l])=>
    `<button type="button" data-tpd="neu" data-t="${k}" title="הפריט יוצא מכל הנושאים ומקובץ העדכון ל-SAP, בשני הכלים, עד שתבטל">${l}</button>`).join('')}
-   </div></div>
+   </div></div>`}
   <div class="db">${tpdBody(t,r)}</div>`;
  el.hidden=false;
  el.querySelectorAll('canvas[data-ch]').forEach(cv=>(cv.dataset.ch==='bar'?barChart:projChart)(cv,r));
@@ -16922,7 +17046,7 @@ function tpBurn(sm){const L=tpBurnRows();
   <span><b>${tpN(L.length)}</b> הזמנות ללא כיסוי${none?` · <b>${tpN(none)}</b> בלי רכש`:''}${vtxt?` · ${vtxt}`:''}</span>
   ${top}<button type="button" class="btn bx" data-tp="burnall">לכל ההזמנות ←</button></div>`}
 /* NEUTRAL — הרשימה: מק״ט, תיאור, סיבה, מתי סומן, וביטול. נמשכת מכל הפריטים (גם מחוץ לנושאים) */
-function tpNeuRows(){return ((QF&&QF.all)||[]).filter(isNeutral)}
+function tpNeuRows(){return ((QF&&QF.all)||[]).filter(r=>isNeutral(r)&&!isExcl(r))}   /* EXCL_FILE: למוחרגים מהקובץ רשימה משלהם */
 function tpNeuPanel(){const L=tpNeuRows().slice().sort((a,b)=>((b.mark||{}).ts||0)-((a.mark||{}).ts||0));
  return `<section class="neul" aria-label="מנוטרלים"><h2>מנוטרלים <span class="mini">${tpN(L.length)} פריטים · מחוץ לכל הנושאים ולקובץ העדכון ל-SAP, בשני הכלים, עד ביטול</span></h2>
   ${L.length?`<table><thead><tr><th>מק״ט</th><th>תיאור</th><th>סיבה</th><th>הערה</th><th>סומן</th><th class="n">ימים</th><th></th></tr></thead><tbody>${L.map(r=>{const mk=r.mark||MARKS[markKey(r)]||{};
@@ -16951,7 +17075,7 @@ function tpSugShow(inp){const Qy=TP.q?parseQ(TP.q):null;if(!Qy||!inp){tpSugClose
  const tn=r=>{const ts=tpTopicsOf(r);return ts.length?ts.map(k=>TOPICS[k].t).join(' · '):'לא בנושא'};
  p.innerHTML=R.n?`<div class="sgh" style="padding:6px 12px;font-size:12px">${R.n.toLocaleString('he-IL')} פריטים מתאימים בדוח${R.n>R.rows.length?` · ${R.rows.length} הראשונים`:''}</div>`+
   R.rows.map((r,i)=>`<div class="sgi s${r.sev||0}" role="option" data-i="${i}"><div class="r1"><span class="p">${hlMark(r.pn,Qy)}</span><span class="m">${tpN(r.free)} פנוי</span></div>`+
-   `<div class="d">${hlMark(r.desc||'',Qy)}</div><div class="c"><i>${esc(tn(r))}</i>${tpDone(r)?'<i>✓ טופל</i>':TP_REAL.filter(k=>tpMkOn(r,k)).map(k=>`<i>✓ טופל ב${esc(TP_SHORT[k])}</i>`).join('')}${isNeutral(r)?'<i>מנוטרל</i>':''}</div></div>`).join('')+
+   `<div class="d">${hlMark(r.desc||'',Qy)}</div><div class="c"><i>${esc(tn(r))}</i>${tpDone(r)?'<i>✓ טופל</i>':TP_REAL.filter(k=>tpMkOn(r,k)).map(k=>`<i>✓ טופל ב${esc(TP_SHORT[k])}</i>`).join('')}${isNeutral(r)?(isExcl(r)?'<i>מוחרג</i>':'<i>מנוטרל</i>'):''}</div></div>`).join('')+
   `<div class="sgf">Enter — פתיחה · ↑↓ — מעבר · Esc — סגירה</div>`
   :`<div class="sgn">אין פריט מתאים בדוח</div>`;
  const rc=inp.getBoundingClientRect();p.style.top=(rc.bottom+4)+'px';
@@ -16982,6 +17106,7 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
   ${tpEtaState()}
   ${QF?`<button class="btn ${TP.view==='arr'?'on':''}" type="button" data-tp="arr" aria-pressed="${TP.view==='arr'}">לוח הגעות</button>`:''}
   ${QF?`<button class="btn ${TP.neuOpen?'on':''}" type="button" data-tp="neulist" aria-expanded="${!!TP.neuOpen}">מנוטרלים (${tpNeuRows().length.toLocaleString('he-IL')})</button>`:''}
+  <button class="btn" type="button" data-exopen="1" title="קובץ מוחרגים — מק״ט וסיבת החרגה. הרשימה, ביטול החרגה לפריט, וטעינת קובץ חדש">מוחרגים${EXCL?` (${exclN().toLocaleString('he-IL')})`:''}</button>
   ${QF?'':'<button class="btn" type="button" data-tp="demo">נתוני הדגמה</button>'}
   <button class="btn" type="button" data-tp="dark">מצב כהה / בהיר</button>
   <a class="btn" href="${esc(location.pathname)}">לכלי המלא</a></header>`;
@@ -17026,7 +17151,7 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
    <table class="tpboard"><caption>מה מחכה בכל נושא — המספר הוא אורך הרשימה בלשונית</caption>
     <thead><tr><th scope="col">נושא</th><th scope="col" class="n">פריטים</th><th scope="col">לפי תת-קטגוריה</th></tr></thead><tbody>${rowsH}</tbody></table>
    <p class="hfoot"><button type="button" class="lnk" data-tp-go="all">כל הפריטים בדוח: ${nAll.toLocaleString('he-IL')}</button>
-    <span class="mini">· ${nDone.toLocaleString('he-IL')} סומנו «טופל» בכל הנושאים${nTp?` · ${nTp.toLocaleString('he-IL')} סומנו «טופל» בנושא מסוים בלבד`:''} · ${nNeu.toLocaleString('he-IL')} מנוטרלים</span></p>
+    <span class="mini">· ${nDone.toLocaleString('he-IL')} סומנו «טופל» בכל הנושאים${nTp?` · ${nTp.toLocaleString('he-IL')} סומנו «טופל» בנושא מסוים בלבד`:''} · ${nNeu.toLocaleString('he-IL')} מנוטרלים${EXCL?` · <button type="button" class="lnk" data-exopen="1">${((QF&&QF.all)||[]).filter(isExcl).length.toLocaleString('he-IL')} מוחרגים מהקובץ</button>`:''}</span></p>
    ${TP.neuOpen?tpNeuPanel():''}</main>`;return}
  /* ARRIVALS: לוח ההגעות במקום הטבלה — עם אותו מתכנן ואותו חיפוש */
  if(TP.view==='arr'){if(TP.open)tpdClose();
