@@ -1914,3 +1914,26 @@ BZ is the single financial source of truth.
     When a sub-category is selected, every row in it shows that sub-category's
     status (before: the first matching one, so peak rows showed «demand
     declining»); the peak sub-category sorts by excess in units.
+
+- **2026-12-07 · Exclusions file (EXCL_FILE, the planner's request 7.12).** The
+  planner loads an Excel file with two columns: part number and exclusion
+  reason. Every listed part number is excluded from all of the tool's
+  calculations and the tool remembers it. The planner's answers:
+  - **Behaves like neutralization:** out of all work queues, the four topics,
+    «בוער עכשיו», the counters, the SAP update file and the profile
+    recommendation, in both tools. It stays visible in «כל הפריטים» with the
+    tag «מוחרג» and the reason.
+  - **A new file replaces the list.** Before replacing, a window shows how
+    many were added, how many dropped (they return to the calculation), how
+    many stayed and how many changed reason; the planner confirms or cancels.
+  - **Both tools,** the same list.
+  - **Undo from inside the tool too:** a «מוחרגים» list with «בטל החרגה» per
+    item and «בטל את כל ההחרגות», and «בטל החרגה» in the item card.
+  - **Details:** matched by part number only (same cleaning as the ETA
+    report). The exclusion wins over a manual mark on the same item; the mark
+    is kept and comes back when the exclusion is undone. A duplicate part
+    number takes the last reason. Without a header row, the first column is
+    read as the part number (with a warning). Stored in the browser
+    (`planner_excl_v1`), not in the work-state backup file.
+  - **No file — no change:** business-guard on the real report shows 0
+    differences.
