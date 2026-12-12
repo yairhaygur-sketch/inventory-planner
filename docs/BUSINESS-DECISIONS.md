@@ -1989,9 +1989,10 @@ BZ is the single financial source of truth.
   Demo: 343 → 193. The tab's CSV without a sub-category exports the same 238
   rows. No change to rate, recommendation, classification or the SAP file.
 
-- **2026-12-12 · Display only: topics view look (PCT_SIGN, ALSO_TAG, ETA_ONE,
-  TOP_MORE, NEU_MENU).** Signed percents keep their sign in RTL; «גם ב…» is a
-  «+N» tag after the description; the ETA state is shown only in the header
+- **2026-12-12 · Display only: topics view look (ETA_ONE, TOP_MORE,
+  NEU_MENU).** The order-value label in «בוער עכשיו»; the percent in the card
+  sentence and the model are direction-isolated (SIGNFIX, #251, already fixed
+  the column sign and put the description first); the ETA state is shown only in the header
   button; neutralized, excluded and dark mode are under «עוד ▾»; the seven
   neutralize buttons in the card are under «נטרול ▾». The «בוער עכשיו» strip
   stays compact in «חריגת צריכה» and «טיוב נתונים» (FIX4 §4 kept, decided

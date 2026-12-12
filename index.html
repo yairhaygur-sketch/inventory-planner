@@ -3652,13 +3652,14 @@ html.lite #lite{display:block;color:var(--ink);font-size:var(--f-base);line-heig
 #lite td.d{min-width:120px;max-width:280px;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:1500px){#lite td.d{max-width:165px}}
 #lite td.w{white-space:normal;min-width:84px}
+/* SIGNFIX (12.12) — «פעולה»: הנוסח הקצר נכנס בשורה אחת כמעט תמיד; כשלא (גופן אחר, רוחב 1366) — שורה שנייה
+   במקום «…». עד שתי שורות; המשפט המלא בבועית */
+#lite td.a2{white-space:normal}#lite td.a2>span:first-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 /* TOPICS_UX ב (15.11): בינוני ונמוך */
 /* .vh — טקסט לקורא מסך בלבד. התא relative: בלעדיו האלמנט ממוקם מול המסמך, ו-Chromium מחזיר html בבדיקת פגיעה על כל השורה (נמדד) */
 #tbl .ocat.same .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 #lite td.n{position:relative} #lite .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-#lite .also{flex:none;position:relative;font-variant-numeric:tabular-nums;cursor:help;color:var(--ink-2);font-size:12px;margin-inline-start:6px;border:1px solid var(--line);border-radius:999px;padding:0 6px;background:var(--surface-2)}
-#lite td.d .tdl{display:flex;align-items:center;min-width:0;max-width:260px} #lite td.d .tdt{overflow:hidden;text-overflow:ellipsis;min-width:0}
-@media (max-width:1500px){#lite td.d .tdl{max-width:145px}}
+#lite .also{color:var(--ink-2);font-size:12px;margin-inline-start:6px}
 #lite .tdot{color:var(--accent-ink);font-weight:700;margin-inline-start:3px;cursor:help}
 #lite nav .n,#lite nav .u{unicode-bidi:isolate;display:inline-block} #lite nav .u{margin-inline-start:4px;background:var(--critical);color:var(--on-fill);border-radius:10px;padding:0 8px;font-size:var(--f-sm);font-weight:700}
 /* FIX4 §4: אדום רק ללקוח שממתין בלי כיסוי («בלי רכש»). «ב-0» (סיכון) ו«שבורים» (נתון חסר) — כתום */
@@ -16347,11 +16348,12 @@ const tpDoneMsg=(r,oth,sc)=>{const q=k=>`«${TOPICS[k].t}»`;
  return sc==='topic'
   ?`${r.pn} סומן «טופל» ב${q(TP.tab)} בלבד${oth.length?` — נשאר ב${oth.map(q).join(' וב')}`:''} · ביטול ב«טופלו»`
   :`${r.pn} סומן «טופל» בכל הנושאים ובכלי המלא${oth.length?` — ירד גם מ${oth.map(q).join(' ומ')}`:''} · ביטול ב«טופלו»`};
-/* PCT_SIGN (12.12): «+84%» בתוך טקסט עברי — הסימנים ניטרליים וה-RTL הפך אותם ל«84%+». bdi ב-ltr מבודד */
-const tpPct=p=>`<bdi dir="ltr">${p>0?'+':''}${tpN(p)}%</bdi>`;
 function tpOthers(r){const S=TP.inSets||{};return Object.keys(S).filter(k=>k!==TP.tab&&S[k].has(r))}
-/* ALSO_TAG (12.12): התיאור קודם; «גם ב…» — תג «+N» בסוף השורה, ושמות הנושאים בבועית ולקורא מסך. התיאור נחתך, לא התג */
-function tpAlso(r){if(TP.tab==='all')return '';/* TP_ALL: שם יש עמודת «נושא» */const o=tpOthers(r);return o.length?`<span class="also" title="הפריט מופיע גם ב: ${esc(o.map(k=>TOPICS[k].t).join(' · '))}"><bdi dir="ltr">+${o.length}</bdi><span class="vh"> · גם ב${esc(o.map(k=>TP_SHORT[k]).join(', '))}</span></span>`:''}
+function tpAlso(r){if(TP.tab==='all')return '';/* TP_ALL: שם יש עמודת «נושא» */const o=tpOthers(r);return o.length?`<span class="also" title="הפריט מופיע גם ב: ${esc(o.map(k=>TOPICS[k].t).join(' · '))}">· גם ב${esc(o.map(k=>TP_SHORT[k]).join(', '))}</span>`:''}
+/* SIGNFIX (12.12) — אחוז עם סימן. בעמוד RTL «+84%» הוצג «84%+» והמינוס נדבק לסוף המספר.
+   <bdi dir="ltr"> מבודד את הכיוון של המחרוזת בלבד; מינוס אמיתי (−) כמו בשאר הכרטיס. תצוגה בלבד:
+   ה-CSV ממשיך לקבל את המספר עצמו (v). */
+function tpPct(p){return `<bdi dir="ltr">${p>0?'+':p<0?'−':''}${tpN(Math.abs(p))}%</bdi>`}
 /* עמודות משותפות לכל הנושאים — מק״ט, תיאור, מתכנן */
 /* ליד כל מק״ט (החלטת המעתד 11.11): העתקה, ו«טופל». TP_TOPIC_DONE (4.12): «טופל» שואל היקף —
    «בנושא הזה» (ברירת המחדל: יורד רק מהנושא) או «בכל הנושאים» (אותו סימון handled של הכלי המלא,
@@ -16360,7 +16362,7 @@ function tpAlso(r){if(TP.tab==='all')return '';/* TP_ALL: שם יש עמודת �
 const TP_HEAD=[
  {k:'pn',l:'מק״ט',v:r=>r.pn,h:r=>`<b>${esc(r.pn)}</b><span class="tpa"><button type="button" class="tpi" data-tp="copy" data-pn="${esc(r.pn)}" title="העתק מק״ט" aria-label="העתק מק״ט ${esc(r.pn)}">⧉</button><button type="button" class="tpi" data-tp="done" data-key="${esc(markKey(r))}" title="סמן «טופל» — בנושא הזה (ברירת המחדל) או בכל הנושאים. חוזר אחרי 7 ימים אם הבעיה לא תוקנה" aria-label="סמן ${esc(r.pn)} כטופל">✓ טופל</button></span>`},
  /* הדגם אחרי התיאור, באותו תא (בעמודה נפרדת הטבלה של «טיוב נתונים» חרגה מ-1366px); ב-CSV — עמודה משלו */
- {k:'desc',l:'תיאור · דגם',v:r=>r.desc,c:'d',h:r=>`<div class="tdl">${tpPrevIcon(r)}<span class="tdt">${esc(r.desc||'')}${r.model?`<span class="tpm">${esc(r.model)}</span>`:''}</span>${tpAlso(r)}</div>`,x:[['תיאור',r=>r.desc],['דגם',r=>r.model]]},
+ {k:'desc',l:'תיאור · דגם',v:r=>r.desc,c:'d',h:r=>`<span title="${esc([r.desc,r.model].filter(Boolean).join(' · '))}">${tpPrevIcon(r)}${esc(r.desc||'')}</span>${r.model?`<div class="tpm">${esc(r.model)}</div>`:''}${tpAlso(r)}`,x:[['תיאור',r=>r.desc],['דגם',r=>r.model]]},
  {k:'planner',l:'מתכנן',v:r=>r.planner}];
 /* ============ ארבעת הנושאים — הסדר ותתי-הקטגוריות שהמעתד קבע (1.11) ============
    כל תת-קטגוריה היא בורר של המנוע המשותף, בלי חישוב חדש ובלי סף חדש:
@@ -16467,7 +16469,7 @@ const tpFobCols=hide=>[
  {k:'fob',l:'מחיר FOB',n:1,v:r=>r.priceMissing?null:r.price,
   h:r=>r.priceMissing?'—':tpFobCell(r),
   x:[['מחיר FOB',r=>r.priceMissing?'':r.price],['מטבע',r=>r.currency||'']],...(hide?{hide:1}:{})}];
-const tpActCol=t=>({k:'act',l:'פעולה',v:r=>tpTopicAct(t,r,1),c:'d',h:r=>{const a=tpTopicAct(t,r);return `<span title="${esc(a)}">${esc(tpTopicAct(t,r,1))}</span>${t==='fix'&&tpShelfLow(r)?` <span class="p amb" title="${esc(tpShelfLowTxt(r))}">מדף ריק</span>`:''}`},
+const tpActCol=t=>({k:'act',l:'פעולה',v:r=>tpTopicAct(t,r,1),c:'d a2',h:r=>{const a=tpTopicAct(t,r);return `<span title="${esc(a)}">${esc(tpTopicAct(t,r,1))}</span>${t==='fix'&&tpShelfLow(r)?` <span class="p amb" title="${esc(tpShelfLowTxt(r))}">מדף ריק</span>`:''}`},
  x:[['פעולה בנושא',r=>tpTopicAct(t,r)],['פעולה',tpAct]]});
 /* מיון ברירת מחדל — הדחוף למעלה. כסף: בלוקים לפי מטבע (curPos), כמו בכלי המלא */
 const tpByMoney=(a,b,f)=>{const x=f(a),y=f(b);if(x==null||y==null)return (x==null)-(y==null);return (curPos(a)-curPos(b))||(y-x)};
