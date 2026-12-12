@@ -1977,3 +1977,14 @@ BZ is the single financial source of truth.
   consumption; the floor is a deliberate minimum for cheap items. Measured
   on the real report: 2 items in «להעלות ROP/SS», +1–2 units of SS each,
   one of them with a waiting customer. No change to code, counts or exports.
+
+- **2026-12-12 · «חריגת צריכה» defaults to rise and fall (TREND_MAIN,
+  approved 12.12, counter change).** The topic's default view, its tab count
+  and its overview count include only items with a rise or fall gap
+  (`riseGap>0 || trendGap>0`). «צריכה ראשונה» and «פיק החודש» are check-only
+  items with no number; they remain sub-categories reached by a click, with
+  their own counts, and the «גם ב…» tag in other topics is unchanged. The
+  first tile is renamed «עולה ויורד» (was «הכול»). Measured on the real
+  report: 494 → 238 (121 rise, 117 fall); 256 items are only first or peak.
+  Demo: 343 → 193. The tab's CSV without a sub-category exports the same 238
+  rows. No change to rate, recommendation, classification or the SAP file.

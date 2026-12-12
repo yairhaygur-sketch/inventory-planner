@@ -31,7 +31,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  const T=await p.evaluate(()=>({ink3:__tok('--ink-3'),org:__tok('--high'),red:__tok('--critical')}));
  /* המונה בכל לשונית, ואם הוא שווה לאורך הרשימה שלה */
  const navs=()=>p.evaluate(()=>TP_REAL.map(k=>{const n=+String((document.querySelector(`#lite nav [data-tp-tab="${k}"] .n`)||{}).textContent||'').replace(/[^\d]/g,'');
-  return k+':'+n+(n===TOPICS[k].rows().filter(r=>!tpDone(r)&&!isNeutral(r)).length?'':'≠')}).join(' '));
+  return k+':'+n+(n===TOPICS[k].rows().filter(r=>!tpDone(r)&&!isNeutral(r)).filter(TOPICS[k].main||(()=>true)).length?'':'≠')}).join(' '));   /* TREND_MAIN (12.12): מונה הנושא — main בלבד */
 
  /* 1 · בלי דוח ETA — הסקירה */
  const A=await p.evaluate(()=>({eta:!!ETA,board:__board()}));
