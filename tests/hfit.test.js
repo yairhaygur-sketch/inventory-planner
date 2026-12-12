@@ -9,7 +9,11 @@
        קובע, והכפתורים לא נחתכים גם אחרי ציור מחדש.
    4 · שלב 2. משפטי ההדגמה קצרים, ולכן מזריקים לזיכרון הדף ב-1366 תיאור ו«למה דחוף» ארוכים
        (ב-main זה גולש 100px). רק עמודות הטקסט מתקצרות, עם «…» והטקסט המלא בבועית, ולא מתחת
-       ל-120px. ושינוי רוחב החלון: ב-1920 הכול חוזר לטבעי, וב-1366 הטבלה שוב נכנסת. */
+       ל-120px. ושינוי רוחב החלון: ב-1920 הכול חוזר לטבעי, וב-1366 הטבלה שוב נכנסת.
+   DUPCOL (12.12): «למה דחוף» אוחדה לתא «הפעולה הבאה», ובפריסת ברירת המחדל «חריגים לטיפול» כבר
+   נכנס ב-1280 וב-1366 גם עם הטקסט הארוך — בלי hfit. נבדק כאן במפורש. כדי שהמנגנון עצמו ימשיך
+   להיבדק באותו תרחיש, סעיפים 2–4 מחזירים את «למה דחוף» כעמודה נפרדת דרך הבורר (LEGACY) —
+   פריסה שהמשתמש עדיין יכול לבחור, והיא הפריסה שהבדיקות האלה נכתבו עליה. */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const SD=__dirname;
 const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf8');
@@ -17,6 +21,8 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
 const DESC='Demo מודול בקרה ראשי לדגם תעשייתי מתקדם';
 const WHY='הזמנת לקוח פתוחה מול מלאי אפס, בלי הזמנת רכש ובלי תאריך הגעה, והלקוח ממתין כבר שלושה שבועות';
 const HF=['desc','cDesc','why','profWhy','act','fix','sup'];
+/* «למה דחוף» כעמודה נפרדת לפני «הפעולה הבאה» — הפריסה שלפני DUPCOL, דרך הבורר */
+const LEGACY=p=>p.evaluate(()=>{const d=SCOL_DEF.agenda.slice();d.splice(d.indexOf('act'),0,'why');colSaveSet('agenda',d);setMode('home')});
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});const errs=[];
  const open=async W=>{const ctx=await b.newContext({viewport:{width:W,height:900}});
   await ctx.route('**/cdn.sheetjs.com/**',r=>r.fulfill({contentType:'application/javascript',body:sheetjs}));
@@ -66,6 +72,11 @@ const HF=['desc','cDesc','why','profWhy','act','fix','sup'];
   /* ======================= 4 · שלב 2: טקסט ארוך ב-1366 ======================= */
   if(W===1366){
    await p.evaluate(({D,Y})=>{setMode('home');for(const r of navSt().view){r.desc=D;r.why=[['x',Y]]}render()},{D:DESC,Y:WHY});await p.waitForTimeout(500);
+   const J0=await state(p);
+   ok('1366 · DUPCOL: אותו טקסט ארוך בפריסת ברירת המחדל (הסיבה בתוך תא הפעולה) — הטבלה נכנסת בלי hfit, השורות 28px, ולכל תא שנחתך יש בועית',
+    J0.n>0&&J0.hov<=1&&!J0.hfit&&J0.out.length===0&&J0.hs.join()==='28'&&J0.noTitle===0,brief(J0));
+   await LEGACY(p);
+   await p.evaluate(({D,Y})=>{setMode('home');for(const r of navSt().view){r.desc=D;r.why=[['x',Y]]}render()},{D:DESC,Y:WHY});await p.waitForTimeout(500);
    const J=await state(p);
    ok('1366 · תיאור ו«למה דחוף» ארוכים (מוזרקים; ב-main זה גולש 100px): הטבלה נכנסת',J.n>0&&J.hov<=1&&J.hfit,brief(J));
    ok('1366 · …רק עמודות הטקסט מתקצרות, ואף אחת לא מתחת ל-120px',
@@ -80,7 +91,9 @@ const HF=['desc','cDesc','why','profWhy','act','fix','sup'];
 
  /* ======================= 2 · ב-1280: הטבלה נכנסת בלי לקצר כלום ======================= */
  {const W=1280,{ctx,p}=await open(W);
-  await p.evaluate(()=>setMode('home'));await p.waitForTimeout(500);const B=await state(p);
+  await p.evaluate(()=>setMode('home'));await p.waitForTimeout(500);const B0=await state(p);
+  ok(W+' · DUPCOL: «חריגים לטיפול» בפריסת ברירת המחדל נכנס בלי hfit, וכל העמודות גלויות',B0.n>0&&B0.hov<=1&&!B0.hfit&&B0.out.length===0&&B0.hs.join()==='28',brief(B0));
+  await LEGACY(p);await p.waitForTimeout(500);const B=await state(p);
   ok(W+' · «חריגים לטיפול» (ב-main גולש 74px): הטבלה נכנסת, וכל העמודות גלויות — גם «שווי» ו«ותק»',B.n>0&&B.hov<=1&&B.hfit&&B.out.length===0,brief(B));
   ok(W+' · …בלי לקצר כלום: המק״ט והמספרים שלמים, והשורות 28px',B.pnCut===0&&B.numCut===0&&B.hs.join()==='28',brief(B));
   ok(W+' · …תג הדגמים ⧉ חוזר לשורה: אחרי המק״ט, בתוך התא שלו, ולא עליו',B.xdN>0&&B.xdBad===0,brief(B));
