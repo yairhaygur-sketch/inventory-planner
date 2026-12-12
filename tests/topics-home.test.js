@@ -29,7 +29,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  /* 2 · «סקירה» */
  const H=await p.evaluate(()=>{const rows=[...document.querySelectorAll('#lite .tpboard tbody tr')];
   const navN=k=>{const b=document.querySelector(`#lite nav [data-tp-tab="${k}"] .n`);return b?+b.textContent.replace(/[^\d]/g,''):null};
-  const data=rows.map((tr,i)=>{const k=TP_REAL[i];return {k,cnt:+tr.querySelector('.hcnt button').textContent.replace(/[^\d]/g,''),rows:TOPICS[k].rows().filter(r=>!tpDone(r)&&!isNeutral(r)).length,nav:navN(k),
+  const data=rows.map((tr,i)=>{const k=TP_REAL[i];return {k,cnt:+tr.querySelector('.hcnt button').textContent.replace(/[^\d]/g,''),rows:TOPICS[k].rows().filter(r=>!tpDone(r)&&!isNeutral(r)).filter(TOPICS[k].main||(()=>true)).length,   /* TREND_MAIN (12.12) */nav:navN(k),
    cats:[...tr.querySelectorAll('.hc')].map(c=>({k:c.dataset.tpGocat,n:+c.querySelector('b').textContent.replace(/[^\d]/g,'')}))}});
   return {view:TP.view,pressed:document.querySelector('#lite nav [data-tp="home"]').getAttribute('aria-pressed'),n:rows.length,data}});
  ok('אחרי טעינה בלי נושא בכתובת — נוחתים ב«סקירה»',H.view==='home'&&H.pressed==='true'&&H.n===4,H.view);

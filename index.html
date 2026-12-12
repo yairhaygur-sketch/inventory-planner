@@ -16501,7 +16501,11 @@ const TOPICS={
     const t=etaRefsTxt(etaRefsByDate(r,d=>d===r.etaFirst));return t?`<span title="${esc(t)}">${tpdDate(r.etaFirst)}</span>`:tpdDate(r.etaFirst)}},
    ...tpFobCols(),
    tpActCol('cust')]},
- trend:{t:'חריגת צריכה',short:'3 החודשים המלאים האחרונים מול 3 שלפניהם — רק כשהמגמה משנה את נקודת ההזמנה. «פיק החודש»: החודש הנוכחי כבר מעל הממוצע שלהם.',
+ /* TREND_MAIN (אושר 12.12, שינוי מונה): ברירת המחדל של הנושא — «עולה ויורד» בלבד. «צריכה ראשונה» ו«פיק החודש»
+    הם «לבדוק» בלי מספר, ובדוח האמיתי היו 256 מתוך 494 — הם הטביעו את שינויי נקודת ההזמנה. הם נשארים
+    תת-קטגוריות, בלחיצה, עם המונה שלהן; המונה של הנושא (לשונית, סקירה) — main בלבד */
+ trend:{t:'חריגת צריכה',main:r=>riseGap(r)>0||trendGap(r)>0,mainL:'עולה ויורד',
+  short:'3 החודשים המלאים האחרונים מול 3 שלפניהם — רק כשהמגמה משנה את נקודת ההזמנה. «צריכה ראשונה» ו«פיק החודש» (החודש הנוכחי כבר מעל הממוצע) — בלחיצה.',
   lead:'אותו חישוב מגמה ואותם ספים של הכלי המלא: 3 החודשים המלאים האחרונים (בלי החודש הנוכחי) מול 3 שלפניהם, ורק כשהמגמה משנה את נקודת ההזמנה המייעצת. הסכומים מחושבים על סדרה מנוקה: חודש שבו כנראה אזל המלאי מוחלף בחציון, קפיצה נחתכת לפעמיים החציון, והחזרות נספרות כ-0. כשהסכום בדוח שונה, הוא מוצג לידו («בדוח»), ובכרטיס הפריט — איזה חודש תוקן ולמה. «פיק החודש»: נמכרו בחודש הנוכחי, עוד לפני שנגמר, לפחות 3 יח׳, וזה יותר מהממוצע החודשי של 3 החודשים המלאים האחרונים — אותו כלל כמו בכלי המלא. מוצג בלבד: ההמלצה לא משתנה.',
   rows:()=>tpUniq([riseRows(),trendRows(),((QF&&QF.all)||[]).filter(tpFirst),peakRows()]),
   /* FIX4 §4 (4.12, אושר): כתום לסיכון עתידי; השאר ניטרלי — כחול שמור לבחירה */
@@ -16658,7 +16662,9 @@ function tpCopy(t){
 function tpRows(t,ignoreCat){const T=TOPICS[t],k=ignoreCat?'':TP.cat[t],Qy=TP.q?parseQ(TP.q):null,
   cat=k?T.cats.find(c=>c[0]===k):null;
  return T.rows().filter(r=>(t==='all'||(!tpDone(r)&&!isNeutral(r)&&!tpMkOn(r,t)))&&(!TP.pl||r.planner===TP.pl)&&tpFilt(r)
-  &&(!Qy||scoreRow(r,Qy)>0)&&(!cat||cat[3](r))&&tpCF(t,r))}
+  &&(!Qy||scoreRow(r,Qy)>0)&&(cat?cat[3](r):(ignoreCat||!T.main||T.main(r)))&&tpCF(t,r))}
+/* TREND_MAIN: המונה של נושא — השורות של ברירת המחדל שלו (main), מתוך tpRows(t,true) */
+const tpMainN=(k,L)=>TOPICS[k].main?L.filter(TOPICS[k].main).length:L.length;
 /* ============ TP_COLFILT — מיון וסינון בכותרות, כמו בכלי המלא (הערת משתמשים 23.11, אושר) ============
    לחיצה על כותרת ממיינת (כמו קודם); ▾ פותח חלונית: מיון עולה/יורד, חיפוש בעמודה, רשימת ערכים לסימון
    (עמודת טקסט) או מ-עד (עמודת מספר). סינון לכל נושא בנפרד (TP.cf), על הערך של העמודה (c.v) — אותו
@@ -17155,7 +17161,7 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
     כתום ל«ב-0» ול«שבורים» (סיכון עתידי / נתון חסר). לא אדום בגלל גודל המונה */
  const URG_TAB={cust:['none','בלי רכש'],short:['zero','ב-0'],fix:['data','שבורים']};
  const nav=Object.keys(TOPICS).map((k,i)=>{const u=URG_TAB[k],c=u&&TOPICS[k].cats.find(x=>x[0]===u[0]),un=c?rowsBy[k].filter(c[3]).length:0;
-  return `<button type="button" class="${k===t&&TP.view!=='arr'&&TP.view!=='home'?'on':''}" data-tp-tab="${k}">${i+1}. ${esc(TOPICS[k].t)}<span class="n">${rowsBy[k].length.toLocaleString('he-IL')}</span>${un?`<span class="u ${c[2]}">${un.toLocaleString('he-IL')} ${u[1]}</span>`:''}</button>`}).join('');
+  return `<button type="button" class="${k===t&&TP.view!=='arr'&&TP.view!=='home'?'on':''}" data-tp-tab="${k}">${i+1}. ${esc(TOPICS[k].t)}<span class="n">${tpMainN(k,rowsBy[k]).toLocaleString('he-IL')}</span>${un?`<span class="u ${c[2]}">${un.toLocaleString('he-IL')} ${u[1]}</span>`:''}</button>`}).join('');
  const navH=`<button type="button" class="home ${TP.view==='home'?'on':''}" data-tp="home" aria-pressed="${TP.view==='home'}">סקירה</button>`+nav;
  /* TP_HOME (29.11): «סקירה» — לכל נושא: כמה פריטים, ותתי-הקטגוריות עם המספר שלהן. אותם מספרים בדיוק
     כמו בלשונית ובאריחים (אותן פונקציות). לחיצה על נושא או על תת-קטגוריה נכנסת אליו. אין סכום כספי — כמו בשאר התצוגה */
@@ -17164,7 +17170,7 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
    const cats=T2.cats.map(([ck,cl,cc,cf])=>{const n=L.filter(cf).length,na=tpCatNA(ck);   /* ETA0 */
     return `<button type="button" class="hc ${na?'gry':cc}${u&&u[0]===ck&&n?' urg':''}" data-tp-go="${k}" data-tp-gocat="${ck}" ${n?'':'disabled'}${na?` title="${esc(TP_NA_ETA)}"`:''}><span>${esc(cl)}</span>${na?`<b class="na" aria-hidden="true">—</b><span class="vh">${esc(TP_NA_ETA)}</span>`:`<b>${n.toLocaleString('he-IL')}</b>`}</button>`}).join('');
    return `<tr><th scope="row"><button type="button" class="ht" data-tp-go="${k}"><span class="hn">${i+1}. ${esc(T2.t)}</span><span class="hs">${esc(T2.short||'')}</span></button></th>
-    <td class="hcnt"><button type="button" data-tp-go="${k}" aria-label="${esc(T2.t)}: ${L.length} פריטים">${L.length.toLocaleString('he-IL')}</button></td><td class="hcats">${cats}</td></tr>`}).join('');
+    <td class="hcnt"><button type="button" data-tp-go="${k}" aria-label="${esc(T2.t)}: ${tpMainN(k,L)} פריטים">${tpMainN(k,L).toLocaleString('he-IL')}</button></td><td class="hcats">${cats}</td></tr>`}).join('');
   const nAll=rowsBy.all?rowsBy.all.length:0,nDone=((QF&&QF.all)||[]).filter(tpDone).length,nNeu=tpNeuRows().length,
     nTp=Object.keys(TPMK).length?((QF&&QF.all)||[]).filter(r=>!tpDone(r)&&TP_REAL.some(k=>tpMkOn(r,k))).length:0;   /* TP_TOPIC_DONE */
   el.innerHTML=head+`<div class="tpstick">${tpBurn()}<nav aria-label="נושאים">${navH}</nav></div><main class="tphome">
@@ -17179,7 +17185,7 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
   el.innerHTML=head+`<div class="tpstick">${tpBurn()}<nav aria-label="נושאים">${navH}</nav></div><main>
    <div class="bar">${tpQBox()}${tpResetBtn()}</div>
    ${TP.neuOpen?tpNeuPanel():''}${tpArrivals()}</main>`;return}
- const tiles=[['','הכול','gry',()=>true]].concat(T.cats).map(([k,l,c,f])=>
+ const tiles=[['',T.mainL||'הכול','gry',T.main||(()=>true)]].concat(T.cats).map(([k,l,c,f])=>
   `<button type="button" class="tile ${tpCatNA(k)?'gry':c} ${(TP.cat[t]||'')===k?'on':''}" data-tp-cat="${k}" aria-pressed="${(TP.cat[t]||'')===k}"${tpCatNA(k)?` title="${esc(TP_NA_ETA)}"`:''}><span>${esc(l)}</span>${tpCatNA(k)
    ?`<span class="v na" aria-hidden="true">—</span><span class="vh">${esc(TP_NA_ETA)}</span>`   /* ETA0 */
    :`<span class="v">${all.filter(f).length.toLocaleString('he-IL')}</span>`}</button>`).join('');

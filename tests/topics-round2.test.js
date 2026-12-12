@@ -191,7 +191,8 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
    if(v==null){ok(`${k}: יש ערכים לבחירה`,false);continue}
    await P.selectOption(`#lite [data-tpf="${k}"]`,v);await P.waitForTimeout(150);
    const r=await P.evaluate(([k,v])=>Object.keys(TOPICS).filter(k=>k!=='all').every(t=>{const got=tpRows(t,true),exp=TOPICS[t].rows().filter(r=>!tpDone(r)&&String(r[k])===v);
-     return got.length===exp.length&&got.every(x=>String(x[k])===v)&&+String(document.querySelector(`[data-tp-tab="${t}"] .n`).textContent).replace(/[^\d]/g,'')===got.length}),[k,v]);
+     /* TREND_MAIN (12.12): המונה בלשונית — main בלבד (בחריגת צריכה: עולה ויורד) */
+     return got.length===exp.length&&got.every(x=>String(x[k])===v)&&+String(document.querySelector(`[data-tp-tab="${t}"] .n`).textContent).replace(/[^\d]/g,'')===got.filter(TOPICS[t].main||(()=>true)).length}),[k,v]);
    ok(`סינון ${k}="${v}": בכל ארבעת הנושאים — רק פריטים עם הערך, והמונים תואמים`,r);
    await P.selectOption(`#lite [data-tpf="${k}"]`,'');await P.waitForTimeout(100)}
   const b=await P.evaluate(()=>document.querySelector('#lite [data-tpf="brand"]').options[1].value);
