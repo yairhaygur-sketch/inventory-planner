@@ -361,6 +361,9 @@ button.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* WHY1: «למה דחוף» — משפט המנוע בשורה אחת, המלא ב-title; צבע הטקסט רגיל (הצבע בכותרת הקבוצה) */
 /* ב-1366 אין יותר מקום: 300px ל«למה» על חשבון 50px מ«הפעולה הבאה» (min 180 → 130 כאן בלבד), כך שהטבלה לא גולשת */
 #tbl[data-track=agenda] td.act1{min-width:130px}
+/* DUPCOL: הסיבה בתוך תא הפעולה — באפור, אחרי הפעולה, באותה שורה; הרוחב שהתפנה מ«למה דחוף» עובר לתא */
+#tbl[data-track=agenda] td.act1{max-width:440px}
+#tbl td.act1 .why2{color:var(--ink-2);font-weight:400}
 #tbl td.why1{max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 /* «חוסר חזוי» בתור החריגים: נתון רקע ליד ההמלצה, לא מספר אדום שמתחרה בה */
 #tbl[data-track=agenda] td[data-ck="miss"] .stake.qty{color:var(--ink-2);font-weight:400}
@@ -11287,9 +11290,13 @@ const SCOL={
   val:r=>whyTop(r),
   cell:r=>{const t=whyTop(r);return t?`<td class="why1" title="${esc(t)}">${esc(t)}</td>`:'<td class="why1"><span class="mut">—</span></td>'}},
  act:{t:'הפעולה הבאה',val:r=>SHORTLIKE()?tpShortAct(r):String((r.act||[])[0]||''),xval:r=>String((r.act||[])[0]||''),
-  ttl:()=>SHORTLIKE()?'פעולת אספקה אחת, בלי כמות — את הכמות קובעים מול הספק והמלאי (בכרטיס הפריט). באקסל — המשפט המלא של המנוע':'הצעד הבא לפריט הזה, נגזר מהסיווג ומהנתונים',
-  cell:r=>{if(SHORTLIKE()){const a=tpShortAct(r);return `<td class="act1" title="${esc(a)}"><span class="a1">${esc(a)}</span></td>`}
-   return `<td class="act1" title="${esc((r.act||[])[0]||'')}"><span class="a1">${esc(actShort(r)||'—')}</span></td>`}},
+  ttl:()=>SHORTLIKE()?'פעולת אספקה אחת, בלי כמות — את הכמות קובעים מול הספק והמלאי (בכרטיס הפריט). באקסל — המשפט המלא של המנוע':(colViewKey()==='agenda'&&!visCols().includes('why')?'הצעד הבא לפריט הזה, ואחריו באפור — למה הוא דחוף (המשפט הראשון שהמנוע רשם לפריט)':'הצעד הבא לפריט הזה, נגזר מהסיווג ומהנתונים'),
+  cell:(r,x)=>{if(SHORTLIKE()){const a=tpShortAct(r);return `<td class="act1" title="${esc(a)}"><span class="a1">${esc(a)}</span></td>`}
+   /* DUPCOL (12.12, בקשת המעתד): ב«חריגים לטיפול» «למה דחוף» אוחדה לתוך התא הזה — הפעולה, ואחריה
+      באפור באותה שורה הסיבה (whyTop, אותו משפט של המנוע). רק כשעמודת «למה דחוף» אינה גלויה (x.why2),
+      כדי שלא יופיע פעמיים למי שהחזיר אותה מהבורר. תצוגה בלבד: val/xval לא השתנו. */
+   const w=x&&x.why2?whyTop(r):'',a0=(r.act||[])[0]||'';
+   return `<td class="act1" title="${esc(w?a0+'\nלמה: '+w:a0)}"><span class="a1">${esc(actShort(r)||'—')}${w?`<span class="why2"> · ${esc(w)}</span>`:''}</span></td>`}},
  /* D2 — כשהסיווג זהה לסיווג השולט בקבוצה (x.maj), כותרת הקבוצה כבר אומרת
     אותו: הוא נשאר בשורה כטקסט שקט, באותן מילים, וגלולה צבעונית נשארת רק
     לשורה שהסיווג שלה *שונה* מהקבוצה — שם היא אומרת משהו. מפתח נפרד מ-x.maj
@@ -11669,7 +11676,9 @@ const SCOL_DEF={
  /* WHY1 (3.12, אושר): «למה דחוף» אחרי התיאור ו«הפעולה הבאה» צמודה אליה — מק״ט ← למה ← מה לעשות.
     «סיווג» ירד מברירת המחדל כאן: כותרת הקבוצה אומרת אותו, והוא היה ריק לעין ברוב השורות.
     הוא נשאר בבורר העמודות, בכרטיס ובגיליונות «נתונים עיקריים» ו«פירוט מלא». */
- agenda:['pn','model','desc','why','act','free','cust','poPlain','miss','val','age'],
+ /* DUPCOL (12.12, בקשת המעתד): «למה דחוף» ו«הפעולה הבאה» חזרו על אותו מידע בשתי עמודות — אוחדו
+    לעמודה אחת (הפעולה, ואחריה באפור הסיבה). «למה דחוף» נשארת בבורר העמודות. */
+ agenda:['pn','model','desc','act','free','cust','poPlain','miss','val','age'],
  /* מה שבור בנתון, ומה מציעים במקומו */
  qual:['pnPlain','model','desc','cat','rop','ss','need','lt','fix'],
  /* מה צריך כדי לבדוק מול SAP: מי, כמה, ממתי, ולפי איזה מסמך */
@@ -11699,7 +11708,8 @@ const SCOL_POOL=['model','sup','covbar','spark','free','cust','po','tr','eta','c
    המכירות יכול להוסיף את תאריך הכניסה ולהפך. */
 const MCOL_POOL=['sdate','edate','mage','mdelta','mlast','abc','mrp'];
 /* עמודות שאינן בברירת המחדל של תצוגה אבל מוצעות בבורר שלה (בלי להיכנס לכל התצוגות) */
-const SCOL_OPT={sup:['buy']};
+/* DUPCOL: «למה דחוף» ירדה מברירת המחדל של «חריגים לטיפול» (אוחדה לתא הפעולה) — ונשארת בבורר */
+const SCOL_OPT={sup:['buy'],agenda:['why']};
 function colChoices(v){const d=SCOL_DEF[v]||[];
  const pool=String(v).slice(0,3)==='mv_'?MCOL_POOL.concat(SCOL_POOL):SCOL_POOL;
  return SCOL_ORDER.filter(k=>d.includes(k)||pool.includes(k)||(SCOL_OPT[v]||[]).includes(k))}
@@ -12202,10 +12212,10 @@ function renderAgenda(rows){
       ?`${aUnits(g,list).toLocaleString('he-IL')} יח׳ · ${moneyMix(list,aVal(g))}${noPriceTxt(list)}`
       :'אין פריטים'}</span></td></tr>`});
   if(coll||!list.length)continue;
-  const maj=majorCat(list);
+  const maj=majorCat(list),why2=!visCols().includes('why');
   for(const r of list){const i=idx++;
    ents.push({k:'i',i,h:()=>`<tr data-row data-i="${i}" class="sev${r.sev}"><td class="rnk"><span class="rank">${i+1}</span></td>`
-    +colRowHTML(r,{dlen:30,gmaj:maj})+'</tr>'})}}
+    +colRowHTML(r,{dlen:30,gmaj:maj,why2})+'</tr>'})}}
  /* התצוגה שעל המסך היא מה שהייצוא מייצג, והסדר כאן אינו
     הסדר של `agendaRows()` — הקיבוץ והקיפול מסדרים אותו מחדש. */
  const view=AGROUP.flatMap(([g])=>GCOLL.has(g)?[]:G[g]);
