@@ -28,8 +28,9 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  const A=await p.evaluate(()=>{const R={};
   for(const t of ['cust','trend','short','fix']){TP.tab=t;TP.cat={};tpRender();
    const list=TP.list,tds=[...document.querySelectorAll('#lite tbody tr')].map(tr=>tr.lastElementChild),cells=tds.map(td=>td.textContent.trim()),tips=tds.map(td=>(td.querySelector('span[title]')||{}).title);
-   /* FIX4 §4: בתא — הנוסח הקצר; ב-title — המשפט המלא. הנוסח הקצר שונה מהמלא רק בטיוב נתונים */
-   R[t]={n:list.length,cellsMatch:cells.length>0&&list.slice(0,cells.length).every((r,i)=>cells[i]===tpTopicAct(t,r,1)&&tips[i]===tpTopicAct(t,r)&&(t==='fix'||tpTopicAct(t,r,1)===tpTopicAct(t,r))),
+   /* FIX4 §4: בתא — הנוסח הקצר; ב-title — המשפט המלא. הנוסח הקצר שונה מהמלא רק בטיוב נתונים.
+      SIGNFIX (12.12): בתא גם בלי הסוגריים שבסוף (המספר שבהם כבר בעמודת נקודת ההזמנה) */
+   R[t]={n:list.length,cellsMatch:cells.length>0&&list.slice(0,cells.length).every((r,i)=>cells[i]===tpTopicAct(t,r,1).replace(/\s*\([^()]*\)\s*$/,'')&&tips[i]===tpTopicAct(t,r)&&(t==='fix'||tpTopicAct(t,r,1)===tpTopicAct(t,r))),
     /* 17.11: פריט שאינו בקובץ העדכון ל-SAP — «לבחון נק׳ הזמנה N אם … תימשך (… לא בקובץ העדכון)» */
     /* 18.11: פריט «צריכה ראשונה» בלבד — «לבדוק אם להגדיר תכנון לפריט», בלי מספר */
     /* 6.12: פריט «פיק החודש» בלבד — «לבדוק אם המלאי והרכש יחזיקו אם הקצב ימשיך», בלי מספר */

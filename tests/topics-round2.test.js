@@ -139,7 +139,8 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
    return {pn:r.pn,model:r.model,key:markKey(r),n0:tpRows('cust',true).length,hasBtns:!!tr.querySelector('[data-tp="copy"]')&&!!tr.querySelector('[data-tp="done"]'),
     descCell:tr.children[1].textContent,heads:[...document.querySelectorAll('#lite th')].map(t=>t.textContent.trim())}});
   ok('בכל שורה, ליד המק״ט: כפתור העתקה וכפתור «טופל»',row.hasBtns&&await P.evaluate(()=>[...document.querySelectorAll('#lite tr.r')].every(tr=>tr.querySelector('[data-tp="copy"]')&&tr.querySelector('[data-tp="done"]'))));
-  ok('הדגם מופיע אחרי התיאור',row.descCell.endsWith(row.model)&&row.heads.includes('תיאור · דגם'),row.descCell);
+  /* SIGNFIX (12.12): «· גם ב…» עבר לסוף התא (הוא דחק את התיאור). הדגם עדיין מיד אחרי התיאור, לפני «גם ב…» */
+  ok('הדגם מופיע אחרי התיאור',row.descCell.replace(/·\s*גם ב[^·]*$/,'').trim().endsWith(row.model)&&row.heads.includes('תיאור · דגם'),row.descCell);
   await P.click('#lite tr.r [data-tp="copy"]');await P.waitForTimeout(250);
   const cp=await P.evaluate(async()=>({drawer:!document.getElementById('tpd').hidden,clip:await navigator.clipboard.readText().catch(()=>null)}));
   ok('העתקה: המק״ט בלוח, והכרטיס לא נפתח',!cp.drawer&&(cp.clip===null||cp.clip===row.pn),JSON.stringify(cp));
