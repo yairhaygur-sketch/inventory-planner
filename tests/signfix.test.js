@@ -4,8 +4,8 @@
        ו«-60%» הוצג «60%-». עכשיו הסימן לפני המספר (<bdi dir="ltr">), ומינוס אמיתי (−).
    2 · «תיאור · דגם»: הקידומת «גם ב…» עמדה לפני התיאור ודחקה אותו מהתא. עכשיו התיאור ראשון,
        אחריו הדגם, ו«· גם ב…» בסוף.
-   3 · «פעולה»: נחתכה באמצע המשפט בכל שורה. עכשיו עד שתי שורות, בלי הסוגריים שבסוף (אותו מספר
-       כבר בעמודת נקודת ההזמנה), והמשפט המלא בבועית.
+   3 · «פעולה»: נחתכה באמצע המשפט בכל שורה. תוקן ב-main (TREND_SHORT, #249): בתא הנוסח הקצר,
+       והמשפט המלא בבועית. כאן רק מוודאים שאף תא לא נחתך, בשלושה רוחבים.
    ה-CSV לא משתנה: «שינוי» נשאר מספר, ו«פעולה» נשארת המשפט המלא. */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const SD=__dirname,XL=path.join(SD,'zmrp-demo.xlsx');
@@ -58,12 +58,12 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
   for(const t of ['cust','trend','short','fix']){TP.tab=t;TP.cat={};tpRender();
    const th=[...document.querySelectorAll('#lite thead th')].map(x=>x.textContent.trim());const i=th.findIndex(h=>h.startsWith('פעולה'));
    const rows=[...document.querySelectorAll('#lite tbody tr.r')];let cut=0,ttl=0,lines=0;
-   rows.forEach((tr,k)=>{const s=tr.children[i].querySelector('span');if(s.scrollHeight>s.clientHeight+1)cut++;
-    if(s.title===tpTopicAct(t,TP.shown[k]))ttl++;const lh=parseFloat(getComputedStyle(s).lineHeight)||17;lines=Math.max(lines,Math.round(s.clientHeight/lh))});
+   rows.forEach((tr,k)=>{const td=tr.children[i],s=td.querySelector('span');if(td.scrollWidth>td.clientWidth+1||s.scrollHeight>s.clientHeight+1)cut++;
+    if(s.title===tpTopicAct(t,TP.shown[k]))ttl++;const lh=parseFloat(getComputedStyle(s).lineHeight)||17;lines=Math.max(lines,Math.round(s.getBoundingClientRect().height/lh))});
    const w=document.querySelector('#lite table').parentElement;
    R[t]={n:rows.length,cut,ttl,lines,h:w.scrollWidth-w.clientWidth,doc:document.documentElement.scrollWidth-innerWidth}}return R});
- ok(W+' · «פעולה»: אף תא לא נחתך, עד שתי שורות, המשפט המלא בבועית, ואין גלילה הצידה',
-  Object.values(A).every(v=>v.n>0&&v.cut===0&&v.ttl===v.n&&v.lines<=2&&v.h<=0&&v.doc<=0),JSON.stringify(A));
+ ok(W+' · «פעולה»: אף תא לא נחתך (לרוחב ולגובה), שורה אחת, המשפט המלא בבועית, ואין גלילה הצידה',
+  Object.values(A).every(v=>v.n>0&&v.cut===0&&v.ttl===v.n&&v.lines<=1&&v.h<=0&&v.doc<=0),JSON.stringify(A));
 
  /* ה-CSV: «שינוי» מספר, «פעולה» המשפט המלא */
  if(W===1440){const C=await p.evaluate(()=>{TP.tab='trend';TP.cat={};tpRender();let txt='';

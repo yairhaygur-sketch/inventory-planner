@@ -28,15 +28,16 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  const A=await p.evaluate(()=>{const R={};
   for(const t of ['cust','trend','short','fix']){TP.tab=t;TP.cat={};tpRender();
    const list=TP.list,tds=[...document.querySelectorAll('#lite tbody tr')].map(tr=>tr.lastElementChild),cells=tds.map(td=>td.textContent.trim()),tips=tds.map(td=>(td.querySelector('span[title]')||{}).title);
-   /* FIX4 §4: בתא — הנוסח הקצר; ב-title — המשפט המלא. הנוסח הקצר שונה מהמלא רק בטיוב נתונים.
-      SIGNFIX (12.12): בתא גם בלי הסוגריים שבסוף (המספר שבהם כבר בעמודת נקודת ההזמנה) */
-   R[t]={n:list.length,cellsMatch:cells.length>0&&list.slice(0,cells.length).every((r,i)=>cells[i]===tpTopicAct(t,r,1).replace(/\s*\([^()]*\)\s*$/,'')&&tips[i]===tpTopicAct(t,r)&&(t==='fix'||tpTopicAct(t,r,1)===tpTopicAct(t,r))),
+   /* FIX4 §4: בתא — הנוסח הקצר; ב-title — המשפט המלא. הנוסח הקצר שונה מהמלא בטיוב נתונים,
+      ומ-12.12 (TREND_SHORT) גם בחריגת צריכה */
+   R[t]={n:list.length,cellsMatch:cells.length>0&&list.slice(0,cells.length).every((r,i)=>cells[i]===tpTopicAct(t,r,1)&&tips[i]===tpTopicAct(t,r)&&(t==='fix'||t==='trend'||tpTopicAct(t,r,1)===tpTopicAct(t,r))),
     /* 17.11: פריט שאינו בקובץ העדכון ל-SAP — «לבחון נק׳ הזמנה N אם … תימשך (… לא בקובץ העדכון)» */
     /* 18.11: פריט «צריכה ראשונה» בלבד — «לבדוק אם להגדיר תכנון לפריט», בלי מספר */
     /* 6.12: פריט «פיק החודש» בלבד — «לבדוק אם המלאי והרכש יחזיקו אם הקצב ימשיך», בלי מספר */
     trendBad:t==='trend'?list.filter(r=>tpFirst(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0)?tpTopicAct(t,r)!=='לבדוק אם להגדיר תכנון לפריט'
      :peakNow(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0)?tpTopicAct(t,r)!=='לבדוק אם המלאי והרכש יחזיקו אם הקצב ימשיך'
-     :!/^לבחון ((העלאת|הורדת) נק׳ הזמנה ל-|נק׳ הזמנה \d)/.test(tpTopicAct(t,r))).map(r=>r.pn):[],
+     /* TREND_SAP (12.12): הכיוון מול הערך ב-SAP; כשהמספר המייעץ שווה לו — «נק׳ הזמנה ב-SAP מתאימה» */
+     :!/^(לבחון (העלאת|הורדת) נק׳ הזמנה ל-|נק׳ הזמנה ב-SAP מתאימה)/.test(tpTopicAct(t,r))).map(r=>r.pn):[],
     trendNum:t==='trend'?list.filter(r=>riseGap(r)>0||trendGap(r)>0).filter(r=>{const a=tpTopicAct(t,r);return riseGap(r)>0?!a.includes(tpN(r.sugROPU)):!a.includes(tpN(r.sugROPT))}).map(r=>r.pn):[],
     fixBad:t==='fix'?list.filter(r=>/הזמנת רכש|רכש יזום|להשלים/.test(tpTopicAct(t,r))).map(r=>r.pn):[],
     fixCat:t==='fix'?{prof:list.filter(r=>profActive(r)&&!(tpLtMissing(r)||tpSrvMissing(r))&&!(tpInFix(r)&&!recNA(r))).every(r=>/פרופיל:/.test(tpTopicAct(t,r))),

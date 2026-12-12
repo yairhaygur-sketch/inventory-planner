@@ -219,8 +219,10 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
   const t=await P.evaluate(()=>{const rows=TOPICS.trend.rows().filter(r=>!tpRec(r).na&&(riseGap(r)>0||trendGap(r)>0)),act=r=>tpTopicAct('trend',r),adv=r=>riseGap(r)>0?r.sugROPU:r.sugROPT;
    const inF=rows.filter(tpInFix),out=rows.filter(r=>!tpInFix(r));
    return {ni:inF.length,no:out.length,
-    inOk:inF.every(r=>act(r).includes(`ל-${tpN(adv(r))} אם ה`)&&act(r).includes(`ההמלצה לקובץ SAP: ${tpN(tpRec(r).rop)}`)),
-    outOk:out.every(r=>act(r).includes(`נק׳ הזמנה ${tpN(adv(r))} אם ה`)&&act(r).includes(`ב-SAP היום: ${tpN(r.rop)}`)&&act(r).includes('לא בקובץ העדכון')&&!act(r).includes('ההמלצה לקובץ SAP')),
+    /* TREND_SAP (12.12): בשני המקרים «לבחון העלאת/הורדת נק׳ הזמנה ל-N» (הכיוון מול SAP) ו«ב-SAP היום»;
+       כשהמספר המייעץ שווה לערך ב-SAP — «נק׳ הזמנה ב-SAP מתאימה» */
+    inOk:inF.every(r=>(act(r).includes(`ל-${tpN(adv(r))} אם ה`)||adv(r)===r.rop)&&act(r).includes(`ב-SAP היום: ${tpN(r.rop)}`)&&act(r).includes(`ההמלצה לקובץ SAP: ${tpN(tpRec(r).rop)}`)),
+    outOk:out.every(r=>(act(r).includes(`ל-${tpN(adv(r))} אם ה`)||adv(r)===r.rop)&&act(r).includes(`ב-SAP היום: ${tpN(r.rop)}`)&&act(r).includes('לא בקובץ העדכון')&&!act(r).includes('ההמלצה לקובץ SAP')),
     pin:inF.find(r=>trendGap(r)>0),pout:out.find(r=>trendGap(r)>0)}});
   ok(`פעולה בחריגת צריכה: «ההמלצה לקובץ SAP» רק לפריט שבקובץ (${t.ni}); לשאר «ב-SAP היום» ו«לא בקובץ העדכון» (${t.no})`,t.ni>0&&t.no>0&&t.inOk&&t.outOk);
   const drawer=async r=>{await P.evaluate(pn=>{TP.tab='trend';TP.cat={};TP.q=pn;tpRender()},r.pn);await P.click('#lite tr.r td:nth-child(2)');

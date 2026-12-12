@@ -3643,8 +3643,6 @@ html.lite #lite{display:block;color:var(--ink);font-size:var(--f-base);line-heig
 #lite td.d{min-width:120px;max-width:280px;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:1500px){#lite td.d{max-width:165px}}
 #lite td.w{white-space:normal;min-width:84px}
-/* SIGNFIX (12.12) — «פעולה» נחתכה באמצע המשפט בכל שורה. עד שתי שורות, ואז «…»; המשפט המלא בבועית */
-#lite td.a2{white-space:normal;min-width:165px}#lite td.a2>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 /* TOPICS_UX ב (15.11): בינוני ונמוך */
 /* .vh — טקסט לקורא מסך בלבד. התא relative: בלעדיו האלמנט ממוקם מול המסמך, ו-Chromium מחזיר html בבדיקת פגיעה על כל השורה (נמדד) */
 #tbl .ocat.same .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
@@ -16275,6 +16273,12 @@ const tpRecX=(r,k)=>{const q=tpRec(r);return q.na?'':q[k]};
    נמדד 23.11: דוח א׳ 71 / 150 / 32 (מתוך 253; 0 בלי פער), דוח ב׳ 814 / 513 / 23 (מתוך 1,350; 0). */
 function tpParamDir(r){const q=tpRec(r);if(q.na)return null;const a=Math.sign(q.rop-r.rop),b=Math.sign(q.ss-r.ss);
  return a*b<0?'mix':(a>0||b>0)?'up':(a<0||b<0)?'down':'same'}
+/* SHELF_LOW (12.12): המלצה להוריד ROP או SS בזמן שהמדף ריק — שני מסכים נראים הפוכים («להוריד» כאן,
+   «מלאי 0» בנושא 3). תצוגה בלבד: תג «מדף ריק» בתא הפעולה ושורה בכרטיס. ההמלצה וה-CSV בלי שינוי.
+   בדוח האמיתי (11.12) 5 פריטים, כולם עם רכש פתוח */
+function tpShelfLow(r){if(!r||shelfQty(r)>0||!tpInFix(r)||recNA(r))return false;const q=tpRec(r);
+ return !q.na&&(q.rop<r.rop||q.ss<r.ss)}
+const tpShelfLowTxt=r=>`המדף ריק עכשיו (מלאי פנוי ${tpN(r.free)})${r.po>0?`, ויש רכש פתוח ${tpN(r.po)} יח׳`:', ואין רכש פתוח'}. ההורדה לא תמנע את הרכש הזה — לבדוק לפני שמעדכנים.`;
 /* FIX4 §4 (4.12, אושר): בכל תא כתוב «ב-SAP» ו«מוצע» ליד הערך — לא חץ שצריך לפענח את כיוונו. המוצע מודגש
    כשהוא שונה. «LT חסר» — נתון חסר, בכתום. הערך למיון, לסינון ול-CSV (v, x) בלי שינוי */
 const tpKV=(l,v)=>`<span class="tpkv"><i>${l}</i> <span>${v}</span></span>`;
@@ -16407,12 +16411,17 @@ function tpTopicAct(t,r,s){
     לקוח ממתין…). אצלם אין «המלצה לקובץ SAP» — רק הערך ב-SAP היום, והמספר המייעץ */
  if(t==='trend'&&tpFirst(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0))return 'לבדוק אם להגדיר תכנון לפריט';
  /* PEAKNOW — פיק בלבד: אין מספר מייעץ, רק בדיקה */
- if(t==='trend'&&peakNow(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0))return 'לבדוק אם המלאי והרכש יחזיקו אם הקצב ימשיך';
+ if(t==='trend'&&peakNow(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0))return s?'לבדוק מלאי ורכש':'לבדוק אם המלאי והרכש יחזיקו אם הקצב ימשיך';
  if(t==='trend'){const q=tpRec(r),inF=!q.na&&tpInFix(r),up=riseGap(r)>0,adv=up?r.sugROPU:trendGap(r)>0?r.sugROPT:null;
   if(adv==null)return tpAct(r);
-  const dir=up?'העלייה':'הירידה';
-  if(inF||q.na)return `לבחון ${up?'העלאת':'הורדת'} נק׳ הזמנה ל-${tpN(adv)} אם ${dir} תימשך (מייעץ${q.na?'':` · ההמלצה לקובץ SAP: ${tpN(q.rop)}`})`;
-  return `לבחון נק׳ הזמנה ${tpN(adv)} אם ${dir} תימשך (מייעץ · ב-SAP היום: ${tpN(r.rop)} · לא בקובץ העדכון)`}
+  /* TREND_SAP (אושר 12.12, גם ב-CSV): הכיוון נמדד מול הערך ב-SAP, לא מול ההמלצה. קודם «העלאת … ל-5»
+     הופיע כשב-SAP 12 — בפועל הורדה (בדוח האמיתי 13 פריטים). הערך ב-SAP תמיד במשפט */
+  const dir=up?'העלייה':'הירידה',vb=adv>r.rop?'העלאה':adv<r.rop?'הורדה':'';
+  /* TREND_SHORT (12.12): בתא — הכיוון בלבד; המספרים כבר בעמודת «נק׳ הזמנה», המשפט המלא בבועית */
+  if(s)return vb?`לבחון ${vb}`:'לבחון נק׳ הזמנה';
+  const tail=`(מייעץ · ב-SAP היום: ${tpN(r.rop)} · ${inF?`ההמלצה לקובץ SAP: ${tpN(q.rop)}`:q.na?'אין המלצה לקובץ SAP':'לא בקובץ העדכון'})`;
+  if(!vb)return `נק׳ הזמנה ב-SAP מתאימה גם אם ${dir} תימשך ${tail}`;
+  return `לבחון ${vb==='העלאה'?'העלאת':'הורדת'} נק׳ הזמנה ל-${tpN(adv)} אם ${dir} תימשך ${tail}`}
  /* TP_PARAM_SPLIT: שלוש תת-הקטגוריות של העדכון — אותה פעולה כמו «עדכון SS ו-ROP» */
  if(t==='fix'){const k0=TP.cat.fix||'',k=/^p(up|down|mix)$/.test(k0)?'param':k0,data=tpLtMissing(r)||tpSrvMissing(r),q=tpRec(r),param=tpInFix(r)&&!recNA(r)&&!q.na,prof=profActive(r);
   const one={data:()=>tpLtMissing(r)?(s?'להזין LT ב-SAP':'להזין זמן אספקה מתוכנן ב-SAP'):'להזין רמת שירות ב-SAP',
@@ -16448,10 +16457,7 @@ const tpFobCols=hide=>[
  {k:'fob',l:'מחיר FOB',n:1,v:r=>r.priceMissing?null:r.price,
   h:r=>r.priceMissing?'—':tpFobCell(r),
   x:[['מחיר FOB',r=>r.priceMissing?'':r.price],['מטבע',r=>r.currency||'']],...(hide?{hide:1}:{})}];
-const tpActCol=t=>({k:'act',l:'פעולה',v:r=>tpTopicAct(t,r,1),c:'d a2',h:r=>{const a=tpTopicAct(t,r);
-  /* SIGNFIX — בתא: המשפט בלי הסוגריים שבסופו («(מייעץ · ב-SAP היום: N …)»), כי אותו מספר כבר בעמודת
-     נקודת ההזמנה; המשפט המלא בבועית. ה-CSV לא משתנה (x) */
-  return `<span title="${esc(a)}">${esc(tpTopicAct(t,r,1).replace(/\s*\([^()]*\)\s*$/,''))}</span>`},
+const tpActCol=t=>({k:'act',l:'פעולה',v:r=>tpTopicAct(t,r,1),c:'d',h:r=>{const a=tpTopicAct(t,r);return `<span title="${esc(a)}">${esc(tpTopicAct(t,r,1))}</span>${t==='fix'&&tpShelfLow(r)?` <span class="p amb" title="${esc(tpShelfLowTxt(r))}">מדף ריק</span>`:''}`},
  x:[['פעולה בנושא',r=>tpTopicAct(t,r)],['פעולה',tpAct]]});
 /* מיון ברירת מחדל — הדחוף למעלה. כסף: בלוקים לפי מטבע (curPos), כמו בכלי המלא */
 const tpByMoney=(a,b,f)=>{const x=f(a),y=f(b);if(x==null||y==null)return (x==null)-(y==null);return (curPos(a)-curPos(b))||(y-x)};
@@ -16749,9 +16755,10 @@ function tpdProblem(t,r){const N=tpN;
   if(tpSrvMissing(r)&&!tpInFix(r))return 'רמת שירות חסרה או 0 ב-SAP — לא ניתן לאשר המלצת SS/ROP סטטיסטית.';
   /* הורדת פרופיל ZM (עד ZM-C) — אותו profInfo שמסך שינוי הפרופיל בכלי המלא מציג */
   if(profActive(r)&&!tpInFix(r)){const i=profInfo(r),x=profStatus(r);return `מומלץ לשנות פרופיל מ-${PROF_NAME[i.cur]||i.cur} ל-${PROF_NAME[i.tgt]} — ${x.t}. ${x.why||''}`}
-  if(r.sugROP>r.rop)return `נקודת ההזמנה ב-SAP (${N(r.rop)}) נמוכה מזו שהמנוע מחשב (${N(r.sugROP)}).`;
-  if(r.sugROP<r.rop)return `נקודת ההזמנה ב-SAP (${N(r.rop)}) גבוהה מזו שהמנוע מחשב (${N(r.sugROP)}).`;
-  return `מלאי הביטחון ב-SAP (${N(r.ss)}) שונה מזה שהמנוע מחשב (${N(r.sugSS)}).`}
+  const sl=tpShelfLow(r)?` <span class="p amb">${esc(tpShelfLowTxt(r))}</span>`:'';   /* SHELF_LOW */
+  if(r.sugROP>r.rop)return `נקודת ההזמנה ב-SAP (${N(r.rop)}) נמוכה מזו שהמנוע מחשב (${N(r.sugROP)}).`+sl;
+  if(r.sugROP<r.rop)return `נקודת ההזמנה ב-SAP (${N(r.rop)}) גבוהה מזו שהמנוע מחשב (${N(r.sugROP)}).`+sl;
+  return `מלאי הביטחון ב-SAP (${N(r.ss)}) שונה מזה שהמנוע מחשב (${N(r.sugSS)}).`+sl}
  /* PEAKNOW — כשהמתכנן בחר «פיק החודש», המשפט הראשון הוא הפיק, גם בפריט שנצרך לראשונה */
  if(t==='trend'&&peakNow(r)&&TP.cat&&TP.cat.trend==='peak')return peakTxt(r);
  if(t==='trend'&&tpFirst(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0)){const m0=Math.max(0,r.months[0]||0),cm=Math.max(0,r.curMonth||0);
@@ -16776,7 +16783,9 @@ function tpdImpact(t,r){const out=[],N=tpN,add=(v,l,s)=>out.push(`<div><b>${v}</
  if(r.cust>0)add(N(r.cust),'יח׳ בהזמנת לקוח','sap');
  const g=tpdGap(r);if(r.cust>0&&g>0)add(N(g),'חסר מול מלאי ורכש','calc');
  /* «לא יסופק החודש» הוא שאלה על מלאי — הכלי המלא אינו מציג אותה ל-PD, ל«לפי דרישה» ול-04/14 (inToday), וגם לא כאן */
- if((r.unsQty||0)>0&&!r.isPDItem&&!tpdNoRec(r)){add(N(Math.ceil(r.unsQty)),'יח׳ לא יסופקו החודש','calc');
+ /* CARD_ONEGAP (12.12): כשיש פער מול הזמנת לקוח — מספר חוסר אחד. «לא יסופקו החודש» הוא חוסר לפי קצב
+    הצריכה, והופיע לידו מספר אחר (40 מול 10, והשווי רק על 10). הוא נשאר ב-CSV וברשימות של הכלי המלא */
+ if((r.unsQty||0)>0&&!r.isPDItem&&!tpdNoRec(r)&&!(r.cust>0&&g>0)){add(N(Math.ceil(r.unsQty)),'יח׳ לא יסופקו החודש','calc');
   if(!r.priceMissing&&r.unsVal>0)add(money(r.unsVal,r.currency),'שווי החוסר החודש','calc')}
  const d=tpdDays(r);if(d!=null&&(t==='short'||t==='trend'||t==='fix'))add('כ-'+N(d),'ימים עד מלאי 0, לפי הקצב','calc');
  if((t==='short'||t==='cust'||d!=null)&&r.ltD>0)add(N(r.ltD),'ימי אספקה מתוכננים','sap');
