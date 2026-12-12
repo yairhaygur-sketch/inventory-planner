@@ -16244,7 +16244,7 @@ function tpColsReset(t){const all=tpColsSaved();delete all[t];try{localStorage.s
 function tpColsPanel(t,plOne){const st=tpColsState(t),seen=x=>x.on&&(ETA||!x.c.eta);
  return `<div class="tpcols" role="region" aria-label="עמודות"><b>עמודות — ${esc(TOPICS[t].t)}</b>
   <ol>${st.map((x,i)=>{const c=x.c,why=c.eta&&!ETA?' <span class="mini">(רק עם דוח ETA)</span>'
-    :c.k==='planner'&&plOne?' <span class="mini">(כשיש יותר ממתכנן אחד)</span>':c.kind&&TP.cat[t]?' <span class="mini">(רק ב«הכול»)</span>':c.xc?' <span class="mini">(מהכלי המלא)</span>':'';
+    :c.k==='planner'&&plOne?' <span class="mini">(כשיש יותר ממתכנן אחד)</span>':c.kind&&TP.cat[t]?' <span class="mini">(רק ב«הכול»)</span>':c.noCat&&c.noCat.includes(TP.cat[t])?' <span class="mini">(לא בתת-הקטגוריה הזו — אין בה ערכים)</span>':c.xc?' <span class="mini">(מהכלי המלא)</span>':'';
    return `<li class="${x.on?'':'off'}"><label><input type="checkbox" data-tpc-vis="${c.k}" ${x.on?'checked':''} ${c.k==='pn'?'disabled title="«מק״ט» נשאר תמיד"':''}>${esc(c.l)}${why}</label>
     <button type="button" class="mv" data-tp="colup" data-k="${c.k}" ${i<1||!st.slice(1,i).some(seen)?'disabled':''} aria-label="להזיז את ${esc(c.l)} מוקדם יותר">↑</button>
     <button type="button" class="mv" data-tp="coldn" data-k="${c.k}" ${i<1||!st.slice(i+1).some(seen)?'disabled':''} aria-label="להזיז את ${esc(c.l)} מאוחר יותר">↓</button></li>`}).join('')}</ol>
@@ -16562,7 +16562,10 @@ const TOPICS={
       SHORT_ONE (18.11): העמודה ירדה מהטבלה — מספר בטבלה מאומץ בלי בדיקה. נשארת ב-CSV בלבד. */
    {k:'buy',l:'להזמין',hide:1,n:1,v:r=>actQty(r),h:r=>{const q=actQty(r);return q>0?`<b>${tpN(q)}</b>`:'—'},
     x:[['להזמין',r=>actQty(r)],['לא יסופק החודש',r=>Math.ceil(r.unsQty||0)]]},
-   {k:'zd',l:'צפי סיום מלאי',v:r=>tpZeroDate(r),h:r=>{const d=tpZeroDate(r);return d?tpdDate(d):'—'}},
+   /* ZD_ZERO (12.12, בקשת המעתד, מסקירת Figma): ב«מלאי 0 עכשיו» אין מלאי פנוי, ולכן אין צפי סיום
+      (tpdDays דורש free>0) — העמודה הייתה «—» בכל השורות. היא לא מוצגת שם בטבלה (noCat). ב«הכול»,
+      בשאר תתי-הקטגוריות, בכרטיס וב-CSV — כמו קודם */
+   {k:'zd',l:'צפי סיום מלאי',noCat:['zero'],v:r=>tpZeroDate(r),h:r=>{const d=tpZeroDate(r);return d?tpdDate(d):'—'}},
    {k:'en',l:'אספקה הבאה (ETA)',eta:1,v:r=>r.etaHas?r.etaFirst:null,h:r=>r.etaHas&&r.etaFirst?(tpBeforeEta(r)?`<b>${tpdDate(r.etaFirst)}</b>`:tpdDate(r.etaFirst)):'—'},
    {k:'lt',l:'זמן אספקה (ימים)',hide:1,n:1,v:r=>r.ltD},
    {k:'cust',l:'הזמנת לקוח',n:1,v:r=>r.cust,h:r=>r.cust?tpN(r.cust):'—'},
@@ -17169,7 +17172,7 @@ function tpRender(){const el=document.getElementById('lite');if(!el)return;
  /* TOPICS_UX #10/#11: עמודה שערכה יחיד (מתכנן אחד, או מתכנן שנבחר) ועמודת «מצב» כשכבר סיננת
     לתת-קטגוריה — לא בטבלה. «hide»: בכרטיס וב-CSV, לא בטבלה. */
  const plOne=pls.length<=1||!!TP.pl;
- const cols=tpColsState(t).filter(x=>x.on).map(x=>x.c).filter(c=>(ETA||!c.eta)&&!(c.k==='planner'&&plOne)&&!(c.kind&&TP.cat[t]));
+ const cols=tpColsState(t).filter(x=>x.on).map(x=>x.c).filter(c=>(ETA||!c.eta)&&!(c.k==='planner'&&plOne)&&!(c.kind&&TP.cat[t])&&!(c.noCat&&c.noCat.includes(TP.cat[t])));
  const rowsBy={};for(const k of Object.keys(TOPICS))rowsBy[k]=tpRows(k,true);
  TP.inSets=Object.fromEntries(TP_REAL.map(k=>[k,new Set(rowsBy[k])]));
  /* TOPICS_UX #11: בלשונית — גם החלק הדחוף. FIX4 §4: בצבע תת-הקטגוריה — אדום רק ללקוח שממתין בלי רכש,
