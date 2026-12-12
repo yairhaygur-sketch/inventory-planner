@@ -109,12 +109,12 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  ok('#4 שבבי תת-הקטגוריה בתוך הסרגל, והמסננים מקופלים',L.tilesInBar&&L.fHidden);
  ok('#6 כל שורה בגובה שורה אחת (≤ 36px), עם כפתורי העתקה ו«טופל»',L.maxRow<=36&&L.btns,`${L.minRow}–${L.maxRow}px`);
 
- /* #7 — בלי דוח ETA: פס, ועמודות ETA מוסתרות. עם דוח: אין פס, והעמודות חוזרות */
- const E0=await p.evaluate(()=>({eta:!!ETA,banner:!!document.querySelector('#lite .etab'),cols:[...document.querySelectorAll('#lite thead th')].map(t=>t.textContent.trim()).filter(t=>/ETA/.test(t))}));
+ /* #7 — בלי דוח ETA: המצב בכותרת (ETA_ONE, 12.12 — מקום אחד, בלי פס נוסף בסרגל), ועמודות ETA מוסתרות. עם דוח: הכותרת מציגה אותו, והעמודות חוזרות */
+ const E0=await p.evaluate(()=>({eta:!!ETA,banner:/אין דוח ETA/.test((document.querySelector('#lite .tph label.src.eta.warn[for="fe"]')||{}).textContent||''),extra:document.querySelectorAll('#lite main .etab').length,cols:[...document.querySelectorAll('#lite thead th')].map(t=>t.textContent.trim()).filter(t=>/ETA/.test(t))}));
  await p.setInputFiles('#fe',ETAX);await p.waitForFunction(()=>!!ETA,null,{timeout:60000});await tab('short');
- const E1=await p.evaluate(()=>({banner:!!document.querySelector('#lite .etab'),cols:[...document.querySelectorAll('#lite thead th')].map(t=>t.textContent.trim()).filter(t=>/ETA/.test(t))}));
- ok('#7 בלי דוח ETA: פס אזהרה, ואין עמודות ETA בטבלה',!E0.eta&&E0.banner&&!E0.cols.length,JSON.stringify(E0));
- ok('#7 אחרי העלאת דוח ETA: הפס נעלם והעמודות חוזרות',!E1.banner&&E1.cols.length===2,JSON.stringify(E1));
+ const E1=await p.evaluate(()=>({banner:/אין דוח ETA/.test((document.querySelector('#lite .tph .src.eta')||{}).textContent||''),chip:/ETA · /.test((document.querySelector('#lite .tph label.src.eta[for="fe"]')||{}).textContent||''),cols:[...document.querySelectorAll('#lite thead th')].map(t=>t.textContent.trim()).filter(t=>/ETA/.test(t))}));
+ ok('#7 בלי דוח ETA: «אין דוח ETA» בכותרת (במקום אחד בלבד), ואין עמודות ETA בטבלה',!E0.eta&&E0.banner&&!E0.extra&&!E0.cols.length,JSON.stringify(E0));
+ ok('#7 אחרי העלאת דוח ETA: הכותרת מציגה את הדוח והעמודות חוזרות',!E1.banner&&E1.chip&&E1.cols.length===2,JSON.stringify(E1));
 
  /* #8 — C ו-D */
  await tab('cust');
