@@ -3643,6 +3643,9 @@ html.lite #lite{display:block;color:var(--ink);font-size:var(--f-base);line-heig
 #lite td.d{min-width:120px;max-width:280px;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:1500px){#lite td.d{max-width:165px}}
 #lite td.w{white-space:normal;min-width:84px}
+/* SIGNFIX (12.12) — «פעולה»: הנוסח הקצר נכנס בשורה אחת כמעט תמיד; כשלא (גופן אחר, רוחב 1366) — שורה שנייה
+   במקום «…». עד שתי שורות; המשפט המלא בבועית */
+#lite td.a2{white-space:normal}#lite td.a2>span:first-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 /* TOPICS_UX ב (15.11): בינוני ונמוך */
 /* .vh — טקסט לקורא מסך בלבד. התא relative: בלעדיו האלמנט ממוקם מול המסמך, ו-Chromium מחזיר html בבדיקת פגיעה על כל השורה (נמדד) */
 #tbl .ocat.same .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
@@ -16337,7 +16340,11 @@ const tpDoneMsg=(r,oth,sc)=>{const q=k=>`«${TOPICS[k].t}»`;
   ?`${r.pn} סומן «טופל» ב${q(TP.tab)} בלבד${oth.length?` — נשאר ב${oth.map(q).join(' וב')}`:''} · ביטול ב«טופלו»`
   :`${r.pn} סומן «טופל» בכל הנושאים ובכלי המלא${oth.length?` — ירד גם מ${oth.map(q).join(' ומ')}`:''} · ביטול ב«טופלו»`};
 function tpOthers(r){const S=TP.inSets||{};return Object.keys(S).filter(k=>k!==TP.tab&&S[k].has(r))}
-function tpAlso(r){if(TP.tab==='all')return '';/* TP_ALL: שם יש עמודת «נושא» */const o=tpOthers(r);return o.length?`<span class="also" title="הפריט מופיע גם ב: ${esc(o.map(k=>TOPICS[k].t).join(' · '))}">גם ב${esc(o.map(k=>TP_SHORT[k]).join(', '))} · </span>`:''}
+function tpAlso(r){if(TP.tab==='all')return '';/* TP_ALL: שם יש עמודת «נושא» */const o=tpOthers(r);return o.length?`<span class="also" title="הפריט מופיע גם ב: ${esc(o.map(k=>TOPICS[k].t).join(' · '))}">· גם ב${esc(o.map(k=>TP_SHORT[k]).join(', '))}</span>`:''}
+/* SIGNFIX (12.12) — אחוז עם סימן. בעמוד RTL «+84%» הוצג «84%+» והמינוס נדבק לסוף המספר.
+   <bdi dir="ltr"> מבודד את הכיוון של המחרוזת בלבד; מינוס אמיתי (−) כמו בשאר הכרטיס. תצוגה בלבד:
+   ה-CSV ממשיך לקבל את המספר עצמו (v). */
+function tpPct(p){return `<bdi dir="ltr">${p>0?'+':p<0?'−':''}${tpN(Math.abs(p))}%</bdi>`}
 /* עמודות משותפות לכל הנושאים — מק״ט, תיאור, מתכנן */
 /* ליד כל מק״ט (החלטת המעתד 11.11): העתקה, ו«טופל». TP_TOPIC_DONE (4.12): «טופל» שואל היקף —
    «בנושא הזה» (ברירת המחדל: יורד רק מהנושא) או «בכל הנושאים» (אותו סימון handled של הכלי המלא,
@@ -16346,7 +16353,7 @@ function tpAlso(r){if(TP.tab==='all')return '';/* TP_ALL: שם יש עמודת �
 const TP_HEAD=[
  {k:'pn',l:'מק״ט',v:r=>r.pn,h:r=>`<b>${esc(r.pn)}</b><span class="tpa"><button type="button" class="tpi" data-tp="copy" data-pn="${esc(r.pn)}" title="העתק מק״ט" aria-label="העתק מק״ט ${esc(r.pn)}">⧉</button><button type="button" class="tpi" data-tp="done" data-key="${esc(markKey(r))}" title="סמן «טופל» — בנושא הזה (ברירת המחדל) או בכל הנושאים. חוזר אחרי 7 ימים אם הבעיה לא תוקנה" aria-label="סמן ${esc(r.pn)} כטופל">✓ טופל</button></span>`},
  /* הדגם אחרי התיאור, באותו תא (בעמודה נפרדת הטבלה של «טיוב נתונים» חרגה מ-1366px); ב-CSV — עמודה משלו */
- {k:'desc',l:'תיאור · דגם',v:r=>r.desc,c:'d',h:r=>`${tpAlso(r)}${tpPrevIcon(r)}${esc(r.desc||'')}${r.model?`<div class="tpm">${esc(r.model)}</div>`:''}`,x:[['תיאור',r=>r.desc],['דגם',r=>r.model]]},
+ {k:'desc',l:'תיאור · דגם',v:r=>r.desc,c:'d',h:r=>`<span title="${esc([r.desc,r.model].filter(Boolean).join(' · '))}">${tpPrevIcon(r)}${esc(r.desc||'')}</span>${r.model?`<div class="tpm">${esc(r.model)}</div>`:''}${tpAlso(r)}`,x:[['תיאור',r=>r.desc],['דגם',r=>r.model]]},
  {k:'planner',l:'מתכנן',v:r=>r.planner}];
 /* ============ ארבעת הנושאים — הסדר ותתי-הקטגוריות שהמעתד קבע (1.11) ============
    כל תת-קטגוריה היא בורר של המנוע המשותף, בלי חישוב חדש ובלי סף חדש:
@@ -16453,7 +16460,7 @@ const tpFobCols=hide=>[
  {k:'fob',l:'מחיר FOB',n:1,v:r=>r.priceMissing?null:r.price,
   h:r=>r.priceMissing?'—':tpFobCell(r),
   x:[['מחיר FOB',r=>r.priceMissing?'':r.price],['מטבע',r=>r.currency||'']],...(hide?{hide:1}:{})}];
-const tpActCol=t=>({k:'act',l:'פעולה',v:r=>tpTopicAct(t,r,1),c:'d',h:r=>{const a=tpTopicAct(t,r);return `<span title="${esc(a)}">${esc(tpTopicAct(t,r,1))}</span>${t==='fix'&&tpShelfLow(r)?` <span class="p amb" title="${esc(tpShelfLowTxt(r))}">מדף ריק</span>`:''}`},
+const tpActCol=t=>({k:'act',l:'פעולה',v:r=>tpTopicAct(t,r,1),c:'d a2',h:r=>{const a=tpTopicAct(t,r);return `<span title="${esc(a)}">${esc(tpTopicAct(t,r,1))}</span>${t==='fix'&&tpShelfLow(r)?` <span class="p amb" title="${esc(tpShelfLowTxt(r))}">מדף ריק</span>`:''}`},
  x:[['פעולה בנושא',r=>tpTopicAct(t,r)],['פעולה',tpAct]]});
 /* מיון ברירת מחדל — הדחוף למעלה. כסף: בלוקים לפי מטבע (curPos), כמו בכלי המלא */
 const tpByMoney=(a,b,f)=>{const x=f(a),y=f(b);if(x==null||y==null)return (x==null)-(y==null);return (curPos(a)-curPos(b))||(y-x)};
@@ -16521,7 +16528,7 @@ const TOPICS={
    {k:'tRec',l:'3 ח׳ אחרונים (מנוקה)',n:1,v:r=>r.tRec,h:r=>tpTrendCell(r,0),x:[['3 ח׳ אחרונים — מנוקה',r=>r.tRec],['3 ח׳ אחרונים — בדוח',r=>tpRawSum(r,0)]]},
    {k:'tPre',l:'3 ח׳ קודמים (מנוקה)',n:1,v:r=>r.tPre,h:r=>tpTrendCell(r,3),x:[['3 ח׳ קודמים — מנוקה',r=>r.tPre],['3 ח׳ קודמים — בדוח',r=>tpRawSum(r,3)]]},
    {k:'pct',l:'שינוי',n:1,v:r=>r.tRatio==null?null:Math.round((r.tRatio-1)*100),
-    h:r=>r.tRatio==null?'—':`${r.tRatio>1?'+':''}${Math.round((r.tRatio-1)*100)}%`},
+    h:r=>r.tRatio==null?'—':tpPct(Math.round((r.tRatio-1)*100))},
    /* PEAKNOW — החודש הנוכחי (חלקי); מודגש כשהוא פיק, והממוצע בבועית. x:[] — במסך בלבד: ה-CSV של הנושא
       לא משתנה (כמו noX בכלי המלא; fix4-topics נועל את כותרות ה-CSV) */
    {k:'cm',l:'החודש הנוכחי (חלקי)',n:1,x:[],v:r=>r.curMonth==null?null:pkCm(r),h:r=>r.curMonth==null?'—':peakNow(r)?`<b title="ממוצע 3 החודשים המלאים: ${fmt1(pkA3(r))} לחודש">${tpN(pkCm(r))}</b>`:tpN(pkCm(r))},
@@ -16798,7 +16805,7 @@ function tpdImpact(t,r){const out=[],N=tpN,add=(v,l,s)=>out.push(`<div><b>${v}</
  /* PEAKNOW — שני המספרים של הפיק */
  if(t==='trend'&&peakNow(r)){add(N(pkCm(r)),'יח׳ בחודש הנוכחי (חלקי)','calc');add(fmt1(pkA3(r)),'ממוצע לחודש ב-3 החודשים המלאים','calc')}
  if(t==='trend'){const p=r.tRatio==null?null:Math.round((r.tRatio-1)*100);
-  if(p!=null)add((p>0?'+':'')+N(p)+'%','3 ח׳ מול 3 קודמים','calc');
+  if(p!=null)add(tpPct(p),'3 ח׳ מול 3 קודמים','calc');
   const q=tpRec(r);if(!q.na&&(riseGap(r)>0||trendGap(r)>0)){
    if(tpInFix(r))add(N(q.rop),'נק׳ הזמנה — המלצה (נכנסת לקובץ SAP)','rec');
    else{add(N(q.rop),`נק׳ הזמנה — חישוב המנוע, לא בקובץ העדכון ל-SAP (${esc(r.cat)})`,'calc');add(N(r.rop),'נק׳ הזמנה ב-SAP היום','sap')}}
