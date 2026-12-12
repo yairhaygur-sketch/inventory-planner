@@ -3643,6 +3643,9 @@ html.lite #lite{display:block;color:var(--ink);font-size:var(--f-base);line-heig
 #lite td.d{min-width:120px;max-width:280px;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:1500px){#lite td.d{max-width:165px}}
 #lite td.w{white-space:normal;min-width:84px}
+/* SIGNFIX (12.12) — «פעולה»: הנוסח הקצר נכנס בשורה אחת כמעט תמיד; כשלא (גופן אחר, רוחב 1366) — שורה שנייה
+   במקום «…». עד שתי שורות; המשפט המלא בבועית */
+#lite td.a2{white-space:normal}#lite td.a2>span:first-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 /* TOPICS_UX ב (15.11): בינוני ונמוך */
 /* .vh — טקסט לקורא מסך בלבד. התא relative: בלעדיו האלמנט ממוקם מול המסמך, ו-Chromium מחזיר html בבדיקת פגיעה על כל השורה (נמדד) */
 #tbl .ocat.same .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
@@ -16457,7 +16460,7 @@ const tpFobCols=hide=>[
  {k:'fob',l:'מחיר FOB',n:1,v:r=>r.priceMissing?null:r.price,
   h:r=>r.priceMissing?'—':tpFobCell(r),
   x:[['מחיר FOB',r=>r.priceMissing?'':r.price],['מטבע',r=>r.currency||'']],...(hide?{hide:1}:{})}];
-const tpActCol=t=>({k:'act',l:'פעולה',v:r=>tpTopicAct(t,r,1),c:'d',h:r=>{const a=tpTopicAct(t,r);return `<span title="${esc(a)}">${esc(tpTopicAct(t,r,1))}</span>${t==='fix'&&tpShelfLow(r)?` <span class="p amb" title="${esc(tpShelfLowTxt(r))}">מדף ריק</span>`:''}`},
+const tpActCol=t=>({k:'act',l:'פעולה',v:r=>tpTopicAct(t,r,1),c:'d a2',h:r=>{const a=tpTopicAct(t,r);return `<span title="${esc(a)}">${esc(tpTopicAct(t,r,1))}</span>${t==='fix'&&tpShelfLow(r)?` <span class="p amb" title="${esc(tpShelfLowTxt(r))}">מדף ריק</span>`:''}`},
  x:[['פעולה בנושא',r=>tpTopicAct(t,r)],['פעולה',tpAct]]});
 /* מיון ברירת מחדל — הדחוף למעלה. כסף: בלוקים לפי מטבע (curPos), כמו בכלי המלא */
 const tpByMoney=(a,b,f)=>{const x=f(a),y=f(b);if(x==null||y==null)return (x==null)-(y==null);return (curPos(a)-curPos(b))||(y-x)};

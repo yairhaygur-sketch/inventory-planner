@@ -5,7 +5,8 @@
    2 · «תיאור · דגם»: הקידומת «גם ב…» עמדה לפני התיאור ודחקה אותו מהתא. עכשיו התיאור ראשון,
        אחריו הדגם, ו«· גם ב…» בסוף.
    3 · «פעולה»: נחתכה באמצע המשפט בכל שורה. תוקן ב-main (TREND_SHORT, #249): בתא הנוסח הקצר,
-       והמשפט המלא בבועית. כאן רק מוודאים שאף תא לא נחתך, בשלושה רוחבים.
+       והמשפט המלא בבועית. כשהנוסח הקצר לא נכנס (בגופני ה-CI: 7 תאים ב-1366/1440) — שורה שנייה
+       במקום «…». מוודאים שאף תא לא נחתך, בשלושה רוחבים.
    ה-CSV לא משתנה: «שינוי» נשאר מספר, ו«פעולה» נשארת המשפט המלא. */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const SD=__dirname,XL=path.join(SD,'zmrp-demo.xlsx');
@@ -62,8 +63,8 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
     if(s.title===tpTopicAct(t,TP.shown[k]))ttl++;const lh=parseFloat(getComputedStyle(s).lineHeight)||17;lines=Math.max(lines,Math.round(s.getBoundingClientRect().height/lh))});
    const w=document.querySelector('#lite table').parentElement;
    R[t]={n:rows.length,cut,ttl,lines,h:w.scrollWidth-w.clientWidth,doc:document.documentElement.scrollWidth-innerWidth}}return R});
- ok(W+' · «פעולה»: אף תא לא נחתך (לרוחב ולגובה), שורה אחת, המשפט המלא בבועית, ואין גלילה הצידה',
-  Object.values(A).every(v=>v.n>0&&v.cut===0&&v.ttl===v.n&&v.lines<=1&&v.h<=0&&v.doc<=0),JSON.stringify(A));
+ ok(W+' · «פעולה»: אף תא לא נחתך (לרוחב ולגובה), עד שתי שורות, המשפט המלא בבועית, ואין גלילה הצידה',
+  Object.values(A).every(v=>v.n>0&&v.cut===0&&v.ttl===v.n&&v.lines<=2&&v.h<=0&&v.doc<=0),JSON.stringify(A));
 
  /* ה-CSV: «שינוי» מספר, «פעולה» המשפט המלא */
  if(W===1440){const C=await p.evaluate(()=>{TP.tab='trend';TP.cat={};tpRender();let txt='';
