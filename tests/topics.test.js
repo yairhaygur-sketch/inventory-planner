@@ -326,9 +326,11 @@ const CONTRAST=sel=>{const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
   const after=await p.evaluate(()=>({mode:typeof mode!=='undefined'?mode:null,tab:TP.tab}));
   ok('קיצורי המקלדת של הכלי המלא אינם פועלים על המסך המוסתר',JSON.stringify(before)===JSON.stringify(after),JSON.stringify(after));
   const d0=await p.evaluate(()=>document.body.classList.contains('dark'));
-  await p.click('#lite [data-tp="dark"]');
+  /* TOP_MORE (12.12): «מצב כהה / בהיר» בתפריט «עוד» — פותחים אותו כמו משתמש */
+  const more=async()=>{if(!await p.evaluate(()=>{const d=document.querySelector('#lite .tpmore');return !!(d&&d.open)}))await p.click('#lite .tpmore>summary')};
+  await more();await p.click('#lite [data-tp="dark"]');
   const d1=await p.evaluate(()=>document.body.classList.contains('dark'));
-  await p.click('#lite [data-tp="dark"]');
+  await more();await p.click('#lite [data-tp="dark"]');
   ok('מצב כהה / בהיר מתחלף',d0!==d1)}
  await p.context().close();
 
@@ -347,7 +349,7 @@ const CONTRAST=sel=>{const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
     התצוגה מיועדת למחשב בלבד (החלטת המעתד, 27.10.2026) — אין כאן מדידות טלפון. */
  for(const [w,h] of [[1366,768],[1440,900],[1920,1080]])for(const dark of [false,true]){
   const q=await page(w,h,'?topics');await load(q);await q.waitForSelector('#lite table');await q.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
-  if(dark!==await q.evaluate(()=>document.body.classList.contains('dark')))await q.click('#lite [data-tp="dark"]');
+  if(dark!==await q.evaluate(()=>document.body.classList.contains('dark'))){await q.click('#lite .tpmore>summary');await q.click('#lite [data-tp="dark"]')}   /* TOP_MORE: בתפריט «עוד» */
   /* החלפת ערכת הצבעים מונפשת — מודדים אחרי שהמעבר הסתיים, לא באמצעו */
   await q.waitForTimeout(1500);
   const tag=`${w}px ${dark?'כהה':'בהיר'}`,low=[];
