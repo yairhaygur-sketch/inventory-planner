@@ -1937,3 +1937,19 @@ BZ is the single financial source of truth.
     (`planner_excl_v1`), not in the work-state backup file.
   - **No file — no change:** business-guard on the real report shows 0
     differences.
+
+- **2026-12-12 · Status 04/14 out of «first consumption» and «current-month
+  peak» (NOSTOCK_TREND, approved 12.12).** The standing rule is that an item
+  with material status 04 or 14 («לא פעיל» / «גמר המלאי», `noStock`) is fully
+  excluded. The two rules `tpFirst` («צריכה ראשונה») and `peakNow` («פיק
+  החודש») did not check it, so a closed item could get «לבדוק אם להגדיר תכנון
+  לפריט». Found in the tool review of 11.12.
+  - **The change:** both rules return false for `noStock`. The same two
+    functions feed topic 2 in the 4-topics view and the two doors and the card
+    line in the full tool, so both tools change together.
+  - **Measured on the real report (11.12):** «צריכה ראשונה» 162 → 157 (5
+    closed items out); «פיק החודש» 180 → 180 (0); topic 2
+    («חריגת צריכה») 499 → 494. Demo: 108 → 56 and
+    359 → 180.
+  - **Not changed:** rate, recommendation, classification, work queues and the
+    SAP file. «ביקוש עולה» and «ביקוש יורד» already had no closed items.

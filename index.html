@@ -10854,7 +10854,8 @@ function firstRows(){return (QF&&QF.all?QF.all:[]).filter(tpFirst)}
 const PEAK_MIN=3;
 const pkCm=r=>Math.max(0,+r.curMonth||0);
 const pkA3=r=>{const m=r.months||[];return (Math.max(0,+m[0]||0)+Math.max(0,+m[1]||0)+Math.max(0,+m[2]||0))/3};
-function peakNow(r){if(!r||r.curMonth==null||!Array.isArray(r.months)||r.months.length<3)return false;
+/* NOSTOCK_TREND (אושר 12.12): גם כאן סטטוס 04/14 מוחרג — אותו כלל. דוח אמיתי 0 פריטים, הדמו 179 */
+function peakNow(r){if(!r||r.noStock||r.curMonth==null||!Array.isArray(r.months)||r.months.length<3)return false;
  const cm=pkCm(r);return cm>=PEAK_MIN&&cm>pkA3(r)}
 function peakRows(){return (QF&&QF.all?QF.all:[]).filter(peakNow)}
 /* «פי X» — או «אין צריכה ב-3 ח׳» כשהממוצע 0 */
@@ -16449,8 +16450,10 @@ const tpByMoney=(a,b,f)=>{const x=f(a),y=f(b);if(x==null||y==null)return (x==nul
    פריט שלא נצרך מעולם (בכל ההיסטוריה שבדוח: 11 החודשים ו-3 השנים) ויש לו עכשיו
    צריכה ראשונה — בחודש המלא האחרון או בחודש הנוכחי. כולם, בלי סינון: המטרה
    היא המשכיות — לבדוק אם להגדיר לפריט תכנון. בלי עמודות 3 השנים אי אפשר לומר
-   «מעולם», ולכן הכלל אינו חל. אין כאן חישוב חדש, רק קריאה של אותם שדות. */
-function tpFirst(r){if(!r||!r.has3y||!Array.isArray(r.months)||!r.months.length)return false;
+   «מעולם», ולכן הכלל אינו חל. אין כאן חישוב חדש, רק קריאה של אותם שדות.
+   NOSTOCK_TREND (אושר 12.12): פריט בסטטוס 04/14 (noStock — לא פעיל / גמר המלאי) מוחרג
+   לגמרי — «לבדוק אם להגדיר תכנון» לפריט סגור סותר את הכלל. נמדד: דוח אמיתי 5 פריטים, הדמו 52. */
+function tpFirst(r){if(!r||r.noStock||!r.has3y||!Array.isArray(r.months)||!r.months.length)return false;
  const m0=Math.max(0,+r.months[0]||0),cm=Math.max(0,+r.curMonth||0);
  if(!(m0+cm>0)||r.months.slice(1).some(v=>v>0))return false;
  return (r.cons3y||0)-m0-cm<=0}
