@@ -128,13 +128,15 @@ const CONTRAST=sel=>{const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
    nav:gn(document.querySelector(`[data-tp-tab="${t}"] .n`).textContent),
    label:gn(document.querySelector('#lite .bar .mini').textContent),
    trs:document.querySelectorAll('#lite tr.r').length,
+   /* TREND_MAIN (12.12): ברירת המחדל של הנושא — main בלבד (בחריגת צריכה: עולה ויורד) */
+   main:TOPICS[t].rows().filter(TOPICS[t].main||(()=>true)).length,
    tiles:[...document.querySelectorAll('#lite .tile')].map(x=>({k:x.dataset.tpCat,n:gn(x.querySelector('.v').textContent)}))}},t);
   const same=JSON.stringify(T[t].ids)===JSON.stringify(eng[t]);
   ok(`${t}: השורות הן בדיוק בחירת המנוע (${eng[t].length} מק״טים)`,same&&eng[t].length>0,
    same?'':`תצוגה ${T[t].ids.length} · מנוע ${eng[t].length}`);
-  ok(`${t}: המונה בלשונית = אורך הרשימה = «N שורות»`,T[t].nav===eng[t].length&&T[t].label===eng[t].length,
+  ok(`${t}: המונה בלשונית = אורך הרשימה = «N שורות»`,T[t].nav===T[t].main&&T[t].label===T[t].main&&(t==='trend'||T[t].main===eng[t].length),
    `${T[t].nav} · ${T[t].label} · ${eng[t].length}`);
-  ok(`${t}: מוצגות עד 200 שורות`,T[t].trs===Math.min(200,eng[t].length),String(T[t].trs));
+  ok(`${t}: מוצגות עד 200 שורות`,T[t].trs===Math.min(200,T[t].main),String(T[t].trs));
   /* כל אריח, כשלוחצים עליו, מציג בדיוק את המספר שעליו */
   const miss=[];
   for(const tl of T[t].tiles){await p.click(`#lite .tile[data-tp-cat="${tl.k}"]`);
