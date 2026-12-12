@@ -46,7 +46,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  /* ---- #1 סיווג ----
     WHY1 (3.12, אושר): «סיווג» ירד מברירת המחדל של «חריגים לטיפול» ונשאר בבורר העמודות.
     ההתנהגות שנבדקת כאן חלה כשמחזירים אותו — ולכן הבדיקה מחזירה אותו כמו משתמש בבורר, ומאפסת בסוף. */
- await p.evaluate(()=>{const d=SCOL_DEF.agenda.slice();d.splice(d.indexOf('why')+1,0,'cat');colSaveSet('agenda',d)});
+ await p.evaluate(()=>{const d=SCOL_DEF.agenda.slice();d.splice(d.indexOf('act')+1,0,'cat');colSaveSet('agenda',d)});
  const C=await p.evaluate(()=>{setMode('home');
   const same=[...document.querySelectorAll('#tbl .ocat.same')];
   const vis=same.map(e=>{const r=e.querySelector('.vh');return r?r.getBoundingClientRect().width:99});
