@@ -52,9 +52,9 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
 
  /* 3 · פחות גובה מעל הטבלה */
  const Y=await p.evaluate(()=>{TP.view='';TP.tab='cust';TP.cat={};tpRender();const row1=document.querySelector('#lite .tprow1');
-  return {y:Math.round(document.querySelector('#lite tbody tr.r').getBoundingClientRect().top),inRow:!!row1&&!!row1.querySelector('details.lead')&&!!row1.querySelector('.etab')&&!!row1.querySelector('details.keys .hint'),
+  return {y:Math.round(document.querySelector('#lite tbody tr.r').getBoundingClientRect().top),inRow:!!row1&&!!row1.querySelector('details.lead')&&!row1.querySelector('.etab')&&/אין דוח ETA/.test((document.querySelector('#lite .tph label.src.eta[for="fe"]')||{}).textContent||'')&&!!row1.querySelector('details.keys .hint'),   /* ETA_ONE (12.12): מצב ה-ETA בכותרת בלבד */
    loose:document.querySelectorAll('#lite main > p.hint').length}});
- ok('הסבר, ETA וקיצורי המקלדת בשורה אחת; הקיצורים בתוך «קיצורי מקלדת»',Y.inRow&&Y.loose===0);
+ ok('הסבר וקיצורי המקלדת בשורה אחת, מצב ה-ETA בכותרת; הקיצורים בתוך «קיצורי מקלדת»',Y.inRow&&Y.loose===0);
  ok('ב-1440×900 השורה הראשונה מתחילה עד 300px מלמעלה (היה כ-350)',Y.y<=300,Y.y+'px');
 
  /* עם נושא בכתובת — ישר לנושא */

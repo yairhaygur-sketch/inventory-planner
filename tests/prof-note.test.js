@@ -45,7 +45,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
 
  /* 2 · נטרול עם הערה */
  const N0=await T.evaluate(()=>{TP.tab='cust';TP.cat={};tpRender();tpdShow(TP.list[0]);return {k:markKey(TP.list[0])}});
- await T.click('#tpd [data-tpd="neu"][data-t="neutral"]');await T.waitForSelector('#nAskN');
+ await T.click('#tpd .dmenu>summary');await T.click('#tpd [data-tpd="neu"][data-t="neutral"]');await T.waitForSelector('#nAskN');   /* NEU_MENU (12.12): הכפתורים בתפריט «נטרול ▾» */
  const nl=await T.evaluate(()=>document.querySelector('#colpop label').textContent);
  ok('נטרול «כללי» פותח שדה «סיבת הנטרול» (לא חובה)',/סיבת הנטרול/.test(nl)&&/כללי/.test(nl),nl);
  await T.fill('#nAskN','פריט מוחלף ב-PN-02');await T.press('#nAskN','Enter');await T.waitForTimeout(300);

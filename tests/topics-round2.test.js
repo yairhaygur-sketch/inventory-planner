@@ -136,10 +136,11 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
  {await ctx.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});
   const P=await open('?topics');await P.waitForSelector('#lite table');await P.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */await P.click('[data-tp-tab="cust"]');
   const row=await P.evaluate(()=>{const tr=document.querySelector('#lite tr.r'),r=TP.shown[0];
-   return {pn:r.pn,model:r.model,key:markKey(r),n0:tpRows('cust',true).length,hasBtns:!!tr.querySelector('[data-tp="copy"]')&&!!tr.querySelector('[data-tp="done"]'),
+   return {pn:r.pn,model:r.model,desc:r.desc||'',key:markKey(r),n0:tpRows('cust',true).length,hasBtns:!!tr.querySelector('[data-tp="copy"]')&&!!tr.querySelector('[data-tp="done"]'),
     descCell:tr.children[1].textContent,heads:[...document.querySelectorAll('#lite th')].map(t=>t.textContent.trim())}});
   ok('בכל שורה, ליד המק״ט: כפתור העתקה וכפתור «טופל»',row.hasBtns&&await P.evaluate(()=>[...document.querySelectorAll('#lite tr.r')].every(tr=>tr.querySelector('[data-tp="copy"]')&&tr.querySelector('[data-tp="done"]'))));
-  ok('הדגם מופיע אחרי התיאור',row.descCell.endsWith(row.model)&&row.heads.includes('תיאור · דגם'),row.descCell);
+  /* ALSO_TAG (12.12): בסוף התא התג «+N» — הדגם עדיין אחרי התיאור */
+  ok('הדגם מופיע אחרי התיאור',row.descCell.indexOf(row.model)>0&&row.descCell.indexOf(row.model)>=row.descCell.indexOf(row.desc)+row.desc.length&&row.heads.includes('תיאור · דגם'),row.descCell);
   await P.click('#lite tr.r [data-tp="copy"]');await P.waitForTimeout(250);
   const cp=await P.evaluate(async()=>({drawer:!document.getElementById('tpd').hidden,clip:await navigator.clipboard.readText().catch(()=>null)}));
   ok('העתקה: המק״ט בלוח, והכרטיס לא נפתח',!cp.drawer&&(cp.clip===null||cp.clip===row.pn),JSON.stringify(cp));
