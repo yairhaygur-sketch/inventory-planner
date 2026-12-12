@@ -26,7 +26,8 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
   const kinds={};rows.forEach(x=>{const k=String(x.t).replace(/: .*$/,'');kinds[k]=(kinds[k]||0)+1});
   return {view:colViewKey(),short:SHORTLIKE(),i,n:rows.length,
    worded:rows.every(x=>x.r&&x.t===tpShortAct(x.r)&&x.ttl===x.t),
-   engine:rows.every(x=>x.r&&x.t===(actShort(x.r)||'—')),
+   /* DUPCOL (12.12): ב«מרכז עבודה» אחרי הפעולה באה באפור הסיבה (« · » + whyTop) — הפעולה עצמה כמו קודם */
+   engine:rows.every(x=>x.r&&x.t===(actShort(x.r)||'—')+(colViewKey()==='agenda'&&whyTop(x.r)?' · '+whyTop(x.r):'')),
    qty:rows.filter(x=>/\d+\s*יח׳/.test(x.t)).length,kinds,
    th:(document.querySelector('#tbl thead th[data-ck="act"] .thc')||{}).title||''}});
 
