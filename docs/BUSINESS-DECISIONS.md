@@ -1953,3 +1953,27 @@ BZ is the single financial source of truth.
     359 → 180.
   - **Not changed:** rate, recommendation, classification, work queues and the
     SAP file. «ביקוש עולה» and «ביקוש יורד» already had no closed items.
+
+- **2026-12-12 · Trend action wording measured against SAP (TREND_SAP, approved
+  12.12, including Excel/CSV).** In «חריגת צריכה» the action sentence says
+  «העלאה» or «הורדה» by comparing the advisory ROP with the ROP in SAP today,
+  not with the recommendation. Before, «לבחון העלאת נק׳ הזמנה ל-5» could
+  appear while SAP held 12 (real report: 13 items). The sentence always shows
+  the SAP value; when they are equal it reads «נק׳ הזמנה ב-SAP מתאימה גם אם …
+  תימשך». The CSV column «פעולה בנושא» carries the same full sentence. The
+  table cell shows only the direction (TREND_SHORT). No change to rate,
+  recommendation, classification, counts or the SAP file.
+- **2026-12-12 · Display only: empty-shelf tag and one shortage number
+  (SHELF_LOW, CARD_ONEGAP).** A «להוריד» recommendation while the shelf is
+  empty gets an amber «מדף ריק» tag and a card line (real report: 5 items).
+  When a customer order has a gap, the card shows one shortage number and
+  hides the rate-based «יח׳ לא יסופקו החודש» next to it. CSV and the full
+  tool unchanged.
+
+- **2026-12-12 · Low-demand SS floor stays as is (LOWDEM_KEEP, decided 12.12).**
+  The rule «עד 3 יח׳ בשנה אינן בסיס למלאי» does not block a parameter
+  raise produced by the low-demand floor (`lowDemFloor`, 1–3 units in 12
+  months, by price band). The rule means stock is not built from such
+  consumption; the floor is a deliberate minimum for cheap items. Measured
+  on the real report: 2 items in «להעלות ROP/SS», +1–2 units of SS each,
+  one of them with a waiting customer. No change to code, counts or exports.
