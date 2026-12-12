@@ -1,9 +1,9 @@
 /* ============ HOME_DOORS — מסך «ככה נראה היום» (אושר 2.12, «ארבע דלתות», בהדרגה) ============
    · TODAY1 (3.12, אושר): אחרי טעינה נפתחת הרשימה («חריגים לטיפול») עם טאבים דקים; מסך הלוחות
-     נפתח בלחיצה על «Inventory Planner», או בכל טעינה למי שסימן זאת בו. לא ב-?nobrief ולא בתצוגת 4 הנושאים.
+     נפתח בלחיצה על «תכנון מלאי», או בכל טעינה למי שסימן זאת בו. לא ב-?nobrief ולא בתצוגת 4 הנושאים.
    · ארבעה לוחות; המספר בכל לוח = navCount של אותו תחום (המונה במסילה).
    · לחיצה על לוח → אותה רשימה קיימת, והמסך נסגר. «ישר לרשימה» ו-Esc סוגרים.
-   · לחיצה על «Inventory Planner» פותחת אותו שוב; «לפתוח תמיד ישר לרשימה» נשמר.
+   · לחיצה על «תכנון מלאי» פותחת אותו שוב; «לפתוח תמיד ישר לרשימה» נשמר.
    · המסכים שמאחוריו לא השתנו. */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const SD=__dirname,XL=path.join(SD,'zmrp-demo.xlsx');
@@ -28,7 +28,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  const A=await p.evaluate(()=>{const el=document.getElementById('doorsHome');const ds=[...el.querySelectorAll('[data-door]')];
   return {vis:!el.hidden,keys:ds.map(d=>d.dataset.door),nums:ds.map(d=>[d.dataset.door,+d.querySelector('.dh-n').textContent.replace(/\D/g,''),navCount(d.dataset.door).n]),
    big:ds[0]&&ds[0].classList.contains('d1'),cover:(()=>{const r=el.getBoundingClientRect();return r.width>=innerWidth-2&&r.bottom>=innerHeight-2})()}});
- ok('בלחיצה על «Inventory Planner»: המסך פתוח ומכסה את אזור העבודה',A.vis&&A.cover,JSON.stringify(A));
+ ok('בלחיצה על «תכנון מלאי»: המסך פתוח ומכסה את אזור העבודה',A.vis&&A.cover,JSON.stringify(A));
  ok('ארבעה לוחות: חריגים · זירוז ספקים · פרמטרים · עודף — הראשון הגדול',JSON.stringify(A.keys)==='["home","follow","month","cap"]'&&A.big,A.keys.join(','));
  ok('המספר בכל לוח = המונה במסילה (navCount)',A.nums.every(([,a,c])=>a===c),JSON.stringify(A.nums));
  /* לחיצה על לוח */
@@ -39,7 +39,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  const C1=await p.evaluate(()=>!document.getElementById('doorsHome').hidden);
  await p.keyboard.press('Escape');
  const C2=await p.evaluate(()=>({hid:document.getElementById('doorsHome').hidden,mode}));
- ok('לחיצה על «Inventory Planner» פותחת שוב; Esc סוגר ולא מחליף מסך',C1&&C2.hid&&C2.mode==='month',JSON.stringify(C2));
+ ok('לחיצה על «תכנון מלאי» פותחת שוב; Esc סוגר ולא מחליף מסך',C1&&C2.hid&&C2.mode==='month',JSON.stringify(C2));
  /* «ישר לרשימה» */
  await p.click('.top .brand');await p.click('#dhSkip');
  ok('«ישר לרשימה» סוגר',await p.evaluate(()=>document.getElementById('doorsHome').hidden));
