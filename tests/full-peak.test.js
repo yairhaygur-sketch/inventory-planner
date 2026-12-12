@@ -19,7 +19,8 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  await wait(600);
 
  /* 1 · הכלל, מחושב כאן בנפרד מהקוד */
- const R=await p.evaluate(()=>{const mine=r=>{if(r.curMonth==null)return false;const cm=Math.max(0,+r.curMonth||0),m=r.months;
+ /* NOSTOCK_TREND (12.12): סטטוס 04/14 מוחרג */
+ const R=await p.evaluate(()=>{const mine=r=>{if(r.noStock||r.curMonth==null)return false;const cm=Math.max(0,+r.curMonth||0),m=r.months;
    const a=(Math.max(0,+m[0]||0)+Math.max(0,+m[1]||0)+Math.max(0,+m[2]||0))/3;return cm>=3&&cm>a};
   const L=peakRows(),want=QF.all.filter(mine);
   const cat=TOPICS.trend.cats.find(c=>c[0]==='peak');

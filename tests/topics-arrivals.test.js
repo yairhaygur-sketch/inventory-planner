@@ -15,7 +15,8 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
 
  /* 1 · FIRST_USE — הכלל מול מימוש עצמאי, ורשומות גבול */
  const F=await p.evaluate(()=>{
-  const ref=r=>r.has3y&&r.months.length&&(Math.max(0,r.months[0])+Math.max(0,r.curMonth||0))>0&&r.months.slice(1).every(v=>!(v>0))
+  /* NOSTOCK_TREND (12.12): סטטוס 04/14 מוחרג */
+  const ref=r=>!r.noStock&&r.has3y&&r.months.length&&(Math.max(0,r.months[0])+Math.max(0,r.curMonth||0))>0&&r.months.slice(1).every(v=>!(v>0))
    &&r.cons3y-Math.max(0,r.months[0])-Math.max(0,r.curMonth||0)<=0;
   const diff=QF.all.filter(r=>!!ref(r)!==tpFirst(r)).map(r=>r.pn);
   const base={has3y:true,months:Array(11).fill(0),curMonth:0,cons3y:0};
