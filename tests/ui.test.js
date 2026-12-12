@@ -281,7 +281,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
    const m=e&&e.closest('.menu');
    return {txt:e?e.textContent:'',inMenu:!!m,brand:(document.querySelector('.brand .nm')||{}).textContent||'',h:hd.height}});
  ok('חותמת גרסה קיימת, בתפריט «עזרה ועוד»',bld.inMenu&&/^\d{2}\.\d{2} \d{2}:\d{2}$/.test(bld.txt),bld.txt);
- ok('שורת המותג הוסרה — רק «Inventory Planner», והכותרת בשורה אחת',bld.brand.trim()==='Inventory Planner'&&bld.h<=60,`«${bld.brand}» · גובה ${bld.h}`);
+ ok('שורת המותג הוסרה — רק «תכנון מלאי» (HE_NAME 12.12), והכותרת בשורה אחת',bld.brand.trim()==='תכנון מלאי'&&bld.h<=60,`«${bld.brand}» · גובה ${bld.h}`);
  /* ============ ROW_AUDIT · המשוואה על המסך ============
     «הכלי לא יודע לקרוא יותר מ-7,594 פריטים» — מה שחסר אז לא
     היה הנתון אלא הדיווח: המשוואה הייתה ב-`title` בלבד. שתי
