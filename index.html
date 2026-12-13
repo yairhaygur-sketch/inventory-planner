@@ -588,6 +588,9 @@ canvas{display:block;width:100%;border-radius:12px}
 .cantknow .ck{font-size:12px;background:var(--blueL);border:1px solid #bfdbfe;color:#1e40af;padding:2px 8px;border-radius:20px}
 body.dark .cantknow .ck{border-color:#2b3a63;color:#93b4f5}
 .empty{color:var(--dim);padding:40px;text-align:center;font-size:13.5px}
+/* EMPTY_EXP: הודעת הריק בטבלה גדולה וברורה יותר; וכפתורי ייצוא שאינם זמינים — חיוורים, בלי ההדגשה הכתומה */
+#tbl td.empty{font-size:15px;color:var(--ink-2)}
+#phdExp .btn.na{opacity:.45;cursor:not-allowed}#phdExp #exportXls.na{box-shadow:none;transform:none}
 .explain{background:var(--accL);border:1px solid var(--accBorder);color:var(--accD);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:700}
 .explain:hover{background:var(--acc);color:var(--on-fill);border-color:var(--acc)}
 .modalwrap{display:none;position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.45);align-items:center;justify-content:center}
@@ -11638,7 +11641,9 @@ const SCOL_DEF={
     4 הנושאים); נשארת לבחירה בבורר (SCOL_OPT) ובגיליון «כל הנתונים» */
  sup:['pn','model','desc','free','otw','cust','missq','cova','age','cat'],
  /* DESIGN-C — כל הרכש הפתוח, לפי ספק: הכמות הפתוחה, ההגעה, המדף, הלקוח והסיווג */
- linepo:['pn','model','desc','po','eta','free','cust','miss','cat'],
+ /* CAT_FRONT (13.12, בקשת המעתד, מסקירת Figma): «סיווג» (אוזל החודש / ייתכן שאזל) קובע את סדר
+    הטיפול, וב-RTL הוא נקרא אחרון. עבר לפני המספרים, מיד אחרי התיאור. שאר העמודות באותו סדר */
+ linepo:['pn','model','desc','cat','po','eta','free','cust','miss'],
  /* ברירות המחדל כאן הן בדיוק העמודות שהמסלולים האלה הציגו לפני
     המעבר לרישום — אותן עמודות, אותו סדר. */
  fix:['sel','pn','model','desc','rop','ss','need','lt','fix'],
@@ -12628,7 +12633,7 @@ function renderDecisions(rows){
    לכמה שורות צוירו או אילו קבוצות פתוחות. המסך עצמו לא משתנה — כל
    מרנדר שומר את הרשימה המלאה לצד מה שהוא מצייר. האיפוס כאן מבטיח שמסך
    ששכח לשמור לא יירש את קודמו: viewExportRows נופל אז ל-currentRows(). */
-function render(){LAST_VIEW=null;catHideSync(null);sapBtnSync();capAllSync(null);if(!QF)return;
+function render(){LAST_VIEW=null;catHideSync(null);EXP_EMPTY=false;sapBtnSync();capAllSync(null);if(!QF)return;
  if(LITE){DL_CACHE={};tpRender();return}
  DL_CACHE={};XMAP=null;LINE_M=null;autoTrack();renderLine();arrSync();tiles();kpis();markTabsOverflow();
  if(typeof syncDoneBtn==='function')syncDoneBtn();
@@ -12653,6 +12658,7 @@ function render(){LAST_VIEW=null;catHideSync(null);sapBtnSync();capAllSync(null)
  showBody('queue');
  const rows=currentRows();
  updateQStat(rows.length);
+ EXP_EMPTY=!rows.length&&!(track==='prof'&&profExclRows().length);sapBtnSync();   /* EMPTY_EXP */
  /* ============ שם אחד לכל מסך ============
     הכותרת שאבה את שמה מ-MODES («לטיפול היום», «היום», «החודש») בזמן
     שהמסילה קוראת לאותו מסך «רכש ואספקות» או «חוסרים ולקוחות» —
@@ -13931,7 +13937,16 @@ function expSync(){const show=(id,on)=>{const b=document.getElementById(id);if(b
  show('arrBtn',EXPSET.arr.has(mode)&&cur!=='moves');
  const mb=document.getElementById('lmailBtn'),box=document.getElementById('lmail');
  if(mb)mb.setAttribute('aria-pressed',box&&!box.hidden?'true':'false')}
-function sapBtnSync(){expSync();const why=sapNoList()?SAP_NO_LIST:(sapNoBase()?SAP_NO_BASE:'');const off=!!why;
+/* EMPTY_EXP (13.12, בקשת המעתד, מסקירת Figma): במסך בלי אף פריט «ייצוא לאקסל» ו«עדכון ל-SAP» נשארו
+   פעילים והוציאו קובץ בלי פריטים. render() קובע את הדגל אחרי שהרשימה חושבה; הכפתורים מסומנים
+   כלא זמינים, עם ההסבר בבועית, ולחיצה אומרת למה במקום להוציא קובץ ריק. חריגים: «תנועות אחרונות»
+   (מייצא את טבלת התנועות) ו«שינוי פרופיל» כשיש מוחרגים (גיליון משלהם). הקבצים עצמם לא השתנו. */
+let EXP_EMPTY=false;
+const EXP_EMPTY_TXT='אין פריטים במסך הזה — אין מה לייצא';
+function expEmptyBtn(){const b=document.getElementById('exportXls');if(!b)return;
+ if(b.dataset.t0==null)b.dataset.t0=b.title;
+ b.classList.toggle('na',EXP_EMPTY);b.setAttribute('aria-disabled',EXP_EMPTY?'true':'false');b.title=EXP_EMPTY?EXP_EMPTY_TXT:b.dataset.t0}
+function sapBtnSync(){expSync();expEmptyBtn();const why=sapNoList()?SAP_NO_LIST:(sapNoBase()?SAP_NO_BASE:(EXP_EMPTY?EXP_EMPTY_TXT:''));const off=!!why;
  for(const id of ['sapXls','sapSlowXls']){const b=document.getElementById(id);if(!b)continue;
   if(b.dataset.t0==null)b.dataset.t0=b.title;
   b.classList.toggle('na',off);b.setAttribute('aria-disabled',off?'true':'false');
@@ -14009,6 +14024,7 @@ function sapPlan(kind,view,pool){
  return {rows:aoa.length-1,total:(pool||view||[]).length,out,why,chg,sample:inc.slice(0,3)}}
 function sapPreview(kind,sel){
  if(sapNoList()&&!sel){toast(SAP_NO_LIST);return}
+ if(EXP_EMPTY&&!sel){toast(EXP_EMPTY_TXT);return}
  if(sapNoBase()){toast(SAP_NO_BASE);return}
  if(!QF||!QF.all||!QF.all.length){toast('אין נתונים לייצוא');return}
  const view=sel?sapSelRows():currentRows();
@@ -14164,6 +14180,7 @@ function xSave(sheets,name,done){
   <div class="lbr"><button type="button" class="btn" id="lbClose">סגור</button></div>`);
  const c=document.getElementById('lbClose');if(c)c.onclick=()=>zBox(null)})();
 function doExport(){if(!QF||!QF.all||!QF.all.length){toast('אין נתונים לייצוא');return}
+ if(EXP_EMPTY){toast(EXP_EMPTY_TXT);return}
  if(XJOB){toast('ייצוא קודם עדיין בהכנה — אפשר לחכות לו או לבטל אותו');return}
  if(LOADJOB){toast('דוח עדיין נטען — הייצוא יהיה זמין כשהטעינה תסתיים');return}
  const movVisible=!LAYOUT.hidden.includes('moves');
