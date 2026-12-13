@@ -13939,8 +13939,9 @@ function expSync(){const show=(id,on)=>{const b=document.getElementById(id);if(b
  if(mb)mb.setAttribute('aria-pressed',box&&!box.hidden?'true':'false')}
 /* EMPTY_EXP (13.12, בקשת המעתד, מסקירת Figma): במסך בלי אף פריט «ייצוא לאקסל» ו«עדכון ל-SAP» נשארו
    פעילים והוציאו קובץ בלי פריטים. render() קובע את הדגל אחרי שהרשימה חושבה; הכפתורים מסומנים
-   כלא זמינים, עם ההסבר בבועית, ולחיצה אומרת למה במקום להוציא קובץ ריק. חריגים: «תנועות אחרונות»
-   (מייצא את טבלת התנועות) ו«שינוי פרופיל» כשיש מוחרגים (גיליון משלהם). הקבצים עצמם לא השתנו. */
+   כלא זמינים, עם ההסבר בבועית, ולחיצה על הכפתור אומרת למה במקום להוציא קובץ ריק (expGuard). חריגים:
+   «תנועות אחרונות» (מייצא את טבלת התנועות) ו«שינוי פרופיל» כשיש מוחרגים (גיליון משלהם).
+   doExport ו-sapPreview עצמן לא השתנו, וכך גם הקבצים. */
 let EXP_EMPTY=false;
 const EXP_EMPTY_TXT='אין פריטים במסך הזה — אין מה לייצא';
 function expEmptyBtn(){const b=document.getElementById('exportXls');if(!b)return;
@@ -14024,7 +14025,6 @@ function sapPlan(kind,view,pool){
  return {rows:aoa.length-1,total:(pool||view||[]).length,out,why,chg,sample:inc.slice(0,3)}}
 function sapPreview(kind,sel){
  if(sapNoList()&&!sel){toast(SAP_NO_LIST);return}
- if(EXP_EMPTY&&!sel){toast(EXP_EMPTY_TXT);return}
  if(sapNoBase()){toast(SAP_NO_BASE);return}
  if(!QF||!QF.all||!QF.all.length){toast('אין נתונים לייצוא');return}
  const view=sel?sapSelRows():currentRows();
@@ -14180,7 +14180,6 @@ function xSave(sheets,name,done){
   <div class="lbr"><button type="button" class="btn" id="lbClose">סגור</button></div>`);
  const c=document.getElementById('lbClose');if(c)c.onclick=()=>zBox(null)})();
 function doExport(){if(!QF||!QF.all||!QF.all.length){toast('אין נתונים לייצוא');return}
- if(EXP_EMPTY){toast(EXP_EMPTY_TXT);return}
  if(XJOB){toast('ייצוא קודם עדיין בהכנה — אפשר לחכות לו או לבטל אותו');return}
  if(LOADJOB){toast('דוח עדיין נטען — הייצוא יהיה זמין כשהטעינה תסתיים');return}
  const movVisible=!LAYOUT.hidden.includes('moves');
@@ -14566,9 +14565,11 @@ document.getElementById('expXls').onclick=()=>doExpedite();
 {const mb=document.getElementById('lmailBtn');if(mb)mb.onclick=lineMailToggle;}
 {const ab=document.getElementById('arrBtn');if(ab)ab.onclick=()=>{ARR_ON=!ARR_ON;render()};
  arrWire();}
-document.getElementById('exportXls').onclick=()=>doExport();
-{const sb=document.getElementById('sapXls');if(sb)sb.onclick=()=>sapPreview();}
-{const sb=document.getElementById('sapSlowXls');if(sb)sb.onclick=()=>sapPreview('slow');}
+/* EMPTY_EXP — החסימה בלחיצה על הכפתור בלבד: הפונקציות עצמן (doExport, sapPreview) ותוכן הקבצים לא השתנו */
+const expGuard=f=>()=>{if(EXP_EMPTY){toast(EXP_EMPTY_TXT);return}f()};
+document.getElementById('exportXls').onclick=expGuard(()=>doExport());
+{const sb=document.getElementById('sapXls');if(sb)sb.onclick=expGuard(()=>sapPreview());}
+{const sb=document.getElementById('sapSlowXls');if(sb)sb.onclick=expGuard(()=>sapPreview('slow'));}
 {const g=document.getElementById('sapbarGo');if(g)g.onclick=()=>sapPreview(undefined,true);
  const c=document.getElementById('sapbarClr');if(c)c.onclick=()=>{SAPSEL.clear();
   document.querySelectorAll('#tbl .sapsel,#tbl .sapall').forEach(b=>{b.checked=false;b.indeterminate=false});sapBarSync()};
