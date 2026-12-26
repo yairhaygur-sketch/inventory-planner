@@ -357,7 +357,8 @@ const load=async p=>{await p.setInputFiles('#f',SD+'/zmrp-demo.xlsx');await p.wa
   ok('כל פריט בתפריט «⋯» הוא כפתור עם role=menuitem',
     /* UX2: פעולות הקובץ (4) עברו לכותרת המסך — נשארו 5, וכולם כפתורים */
     /* RECRIT (2.12): 6 — נוסף «קיצורי מקלדת» תחת «עזרה», גם הוא כפתור */
-    kAll.length===6&&kAll.every(x=>x==='BUTTON'),kAll.join(' · '));
+    /* VEHICLE_UI (26.12, אושר): 7 — נוסף «עיצוב חדש, בבדיקה» תחת «תצוגות» */
+    kAll.length===7&&kAll.every(x=>x==='BUTTON'),kAll.join(' · '));
   await p.evaluate(()=>document.getElementById('helpBtn').focus());
   await p.keyboard.press('Enter');await p.waitForTimeout(200);
   const k1=await p.evaluate(()=>({open:document.getElementById('helpMenu').classList.contains('open'),
