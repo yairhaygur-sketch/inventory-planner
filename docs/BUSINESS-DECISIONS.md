@@ -2010,3 +2010,14 @@ BZ is the single financial source of truth.
   open purchase order already covers it; it is an extra list, no existing
   count changes. No change to calculations, classification, counts or exports
   (business-guard on the real report: 0 differences).
+
+- **2026-12-30 · New design: navigation of the 4 topics (NAV_TOPICS,
+  chosen by the planner, display only).** In `vehicle-ui.js` the bottom bar
+  of nine screens is replaced by a top tab bar like `?topics`: overview, the
+  four topics, all items. Names, sub-categories and counts are read from
+  `TOPICS` and equal `?topics`, with and without an ETA report. Open POs,
+  excess and applied are under «עוד». Lists that `?topics` does not have
+  stay as extra filters inside the topics. The SAP file is unchanged and is
+  in topic 4. Excel from topics 1–4 is the file of the list on screen. Also:
+  the browser Back button returns to the previous screen, and Tab no longer
+  enters the existing design behind the page. `index.html` is not changed.
