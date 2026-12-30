@@ -96,6 +96,49 @@ const TT={T1:'cust',T2:'trend',T3:'short',T4:'fix'},cl=s=>String(s).replace(/\s+
   await go('T1');await T('.pan .um').nth(30).scrollIntoViewIfNeeded();await W(100);const g0=await at();await go('T3');const g1=await at();await go('T1');await T('.pan .um').nth(30).scrollIntoViewIfNeeded();await W(100);await T('.stage .mb [data-md]').first().click();await W(400);const g2=await at();
   ok('מסך אחר או סינון לפי דגם: הרשימה מתחילה מלמעלה',g0.top>300&&g1.top===0&&g2.top===0&&g2.rows<g0.rows,[g0.top,g1.top,g2.top].join(' → '));await T('.stage .mb .ma').click();await W(300);
 
+  /* חיפוש: הפריט נפתח מעל הרשימה, והיא לא זזה. המספר בראש העמוד לא תלוי בנושא שבמקרה פתוח מאחור */
+  {const find1=async q=>{await p.keyboard.press('Control+k');await W(120);await p.keyboard.type(q);await W(200);await p.keyboard.press('Enter');await W(350)};
+   const head=()=>p.evaluate(()=>{const e=R0.querySelector('.pp'),g=q=>{const x=e.querySelector(q);return x?x.innerText.replace(/\s+/g,' ').trim():''};return[g('.cp'),g('.mut'),g('.N')||g('.clm .c3')].join(' · ')});
+   const pns=await p.evaluate(()=>{const A=ALL.filter(r=>r.supplier&&!r.mark),q=[A.find(r=>r.miss>0&&r.cust>0),A.find(r=>!(r.miss>0)&&r.free>5&&!(r.cust>0)),A.find(r=>/PD/.test(r.mrp||'')&&r.free>0)].filter(Boolean);return q.map(r=>r.pn)});
+   const H=[],d=[];for(const v of['home','T1','T2','T3','T4','catalog']){await go(v);const q0=await at();for(const pn of pns){await find1(pn);H.push([pn,await head()]);await p.keyboard.press('Escape');await W(250);const z=await at();if(z.item||z.rows!==q0.rows||z.on!==v||z.h||!z.foc||z.foc!==q0.foc)d.push(`${v}: ${z.rows}/${q0.rows} ${z.h} ${z.foc}`)}}
+   const D=pns.map(pn=>[...new Set(H.filter(x=>x[0]===pn).map(x=>x[1]))]);
+   ok('פריט מחיפוש נראה אותו דבר מכל מסך',pns.length===3&&D.every((x,i)=>x.length===1&&x[0].startsWith(pns[i])),D.map(x=>x.length).join());
+   ok('סגירת פריט שנפתח מחיפוש חוזרת לאותו מסך, והמיקוד למקום שממנו חיפשו',!d.length,d.slice(0,3).join(' · '));
+   await go('T3');await T('.stage .cb').nth(3).click();await W(350);const n0=await at();await find1('בלמים');const o=await head();await p.keyboard.press('ArrowDown');await W(200);const o2=await head();await p.keyboard.press('Escape');await W(300);const n1=await at();
+   ok('חיפוש מתוך רשימה מסוננת: חצים עוברים בין התוצאות, והסינון נשאר',!!n0.h&&n1.h===n0.h&&n1.rows===n0.rows&&/ 1 מתוך \d+/.test(o)&&/ 2 מתוך \d+/.test(o2)&&o!==o2,`${n0.h} ${n0.rows} → ${n1.h} ${n1.rows}`);
+   await go('T1');await T('.pan [data-more]').click();await W(200);await T('.pan .um').nth(60).scrollIntoViewIfNeeded();await W(100);const m0=await at();await find1('בלמים');await p.goBack();await W(400);const m1=await at();
+   ok('«אחורה» מפריט שנפתח מחיפוש: אותן שורות ואותו מקום',m0.rows===80&&m0.top>1000&&!m1.item&&m1.rows===80&&m1.top===m0.top&&m1.on==='T1',`${m0.rows}/${m0.top} → ${m1.rows}/${m1.top}`)}
+
+  /* מיקוד המקלדת: חיפוש נוסף כשפריט פתוח נשאר בעמוד הפריט, ו-Esc בחיפוש מחזיר לשורה שממנה נפתח */
+  {const row=()=>p.evaluate(()=>{const e=R0.activeElement;return e?(e.closest('.pp')?'פריט ':'')+(e.dataset.r||Object.keys(e.dataset)[0]||e.className):''});
+   const f1=async q=>{await p.keyboard.press('Control+k');await W(120);await p.keyboard.type(q);await W(200);await p.keyboard.press('Enter');await W(350)};
+   await go('T3');const r=T('.pan .um').nth(12);await r.scrollIntoViewIfNeeded();await r.focus();const a=await row();
+   await p.keyboard.press('Control+k');await W(120);await p.keyboard.press('Escape');await W(150);const b=await row();
+   await f1('בלמים');const c=await row();await f1('אלפא');const d=await row();await p.keyboard.press('Escape');await W(250);const e=await row();
+   ok('מיקוד: חיפוש שבוטל, חיפוש נוסף מתוך פריט וסגירה',!!a&&b===a&&c==='פריט x'&&d==='פריט x'&&e===a,JSON.stringify([a,b,c,d,e]))}
+
+  /* «נמצא גם ב» מתוך פריט שנפתח מחיפוש: החצים עוברים לרשימה של הנושא. «קדימה» בדפדפן חוזר לפריט ולתוצאות */
+  {await go('T1');const pn=await p.evaluate(()=>R0.querySelector('.pan .um').dataset.r);
+   const cnt=()=>p.evaluate(()=>[R0.querySelector('.pp .mut')?.innerText.match(/(\d+) מתוך (\d+)/)?.slice(1).join('/')||'',R0.querySelector('.pp .cp')?.innerText||'']);
+   await p.keyboard.press('Control+k');await W(120);await p.keyboard.type(pn);await W(200);await p.keyboard.press('Enter');await W(350);
+   const a=await cnt();await p.goBack();await W(350);const none=await p.evaluate(()=>!R0.querySelector('.pp'));await p.goForward();await W(350);const f=await cnt();
+   await T('.pp .alo button').first().click();await W(350);const b=await cnt(),z=await at(),tot=await p.evaluate(()=>R0.querySelector('.tnv .on em')?.innerText||'');
+   ok('«קדימה» חוזר לפריט שנפתח מחיפוש, עם אותן תוצאות',none&&a[1]===pn&&f[1]===pn&&a[0]===f[0]&&!!a[0],JSON.stringify([a,none,f]));
+   ok('«נמצא גם ב» מחיפוש: אותו פריט, ברשימה של הנושא',b[1]===pn&&b[0]!==a[0]&&/^T[1-4]$/.test(z.on||''),JSON.stringify([a[0],b[0],z.on,tot]));
+   await p.keyboard.press('Escape');await W(250)}
+
+  /* סינון לפי דגם, ובחיפוש פריט מדגם אחר: הסימון שנשמר מוצג, ולחיצה שנייה מכבה אותו */
+  {await go('T1');await T('.stage .mb [data-md]').first().click();await W(350);
+   const pn=await p.evaluate(()=>{const m=[...SEL.model][0];return ALL.find(r=>r.model!==m&&r.supplier&&!r.mark).pn});
+   const st=()=>p.evaluate(pn=>{const r=ALL.find(x=>x.pn===pn),m=MARKS[markKey(r)],b=R0.querySelector('.pp .sts .on');return[m?m.t:'',b?b.dataset.w:'',R0.querySelector('.pp [data-mk]').innerText]},pn);
+   await p.keyboard.press('Control+k');await W(120);await p.keyboard.type(pn);await W(200);await p.keyboard.press('Enter');await W(350);
+   const a=await st();await T('.pp .sts [data-w=supplier]').click();await W(200);const b=await st();await T('.pp .sts [data-w=supplier]').click();await W(200);const c=await st();
+   ok('פריט מחוץ לסינון: מצב הטיפול נדלק ונכבה',!a[0]&&!a[1]&&b[0]==='supplier'&&b[1]==='supplier'&&!c[0]&&!c[1],JSON.stringify([a,b,c]));
+   await T('.pp [data-mk]').click();await T('.ml [data-mt=accessory]').click();await W(300);await p.keyboard.press('Control+k');await W(120);await p.keyboard.type(pn);await W(200);await p.keyboard.press('Enter');await W(350);
+   const d=await st();await T('.pp [data-mk]').click();await W(120);const u=await p.evaluate(()=>[R0.querySelector('.ml .mks .p')?.dataset.mt,!!R0.querySelector('.ml [data-mt=""]')]);await T('.ml [data-mt=""]').click();await W(300);const e=await p.evaluate(pn=>!!MARKS[markKey(ALL.find(x=>x.pn===pn))],pn);
+   ok('פריט מחוץ לסינון: הסימון מוצג, ואפשר לבטל אותו',d[0]==='accessory'&&d[2]==='אביזרים'&&u[0]==='accessory'&&u[1]&&!e,JSON.stringify([d,u,e]));
+   await p.keyboard.press('Escape');await W(150);await p.evaluate(()=>{Object.values(SEL).forEach(v=>v.clear());apply()});await go('T1')}
+
   /* טבלה: אותו דבר */
   await go('T3');await T('.hdr [data-tb]').click();await W(300);await p.evaluate(()=>{R0.querySelector('.tbw').scrollTop=1200});await W(150);
   const ti=await p.evaluate(()=>[...R0.querySelectorAll('#TB [data-r]')].findIndex(e=>{const r=e.getBoundingClientRect();return r.top>400&&r.bottom<innerHeight-100}));await T('#TB [data-r]').nth(ti).click();await W(350);await p.keyboard.press('KeyD');await W(350);await p.keyboard.press('Escape');await W(400);

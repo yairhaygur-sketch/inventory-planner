@@ -2045,6 +2045,13 @@ BZ is the single financial source of truth.
     top. The browser Back button from an item keeps the rows, the place and
     the filter, and a filtered list (system, supplier, day) is a step of its
     own.
+  - An item opened from search opens over the list, and closing it returns to
+    the same rows, place and filter. Before, search cleared the filter, and the
+    amount at the top of the item page depended on the topic behind it. The
+    arrows and «טופל» move inside the search results.
+  - A mark saved on an item outside the current filter is now shown on the
+    item page, and a second press turns it off. Before, it was saved but not
+    seen.
   - In the table, «הגעה» is a default column only when the first rows have a
     date, and «שווי החוסר» is last. The Excel columns are a fixed list and do
     not change.
