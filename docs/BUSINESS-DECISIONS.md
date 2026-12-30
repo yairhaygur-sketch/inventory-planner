@@ -2030,3 +2030,23 @@ BZ is the single financial source of truth.
   missing quantity. The quantities, lists, order of urgency, classification,
   Excel and the SAP file did not change. In the existing design «שווי» stands
   next to «חוסר חזוי» and matches it, so `index.html` is not changed.
+
+- **2026-12-30 · New design: the list first, on every screen (VEH_LOOK,
+  display only; the planner asked to improve the look and the use of the new
+  design, availability before money, no new notes).** In `vehicle-ui.js`:
+  - Every screen opens on the item list, in the same place and width, with
+    the vehicle beside it. Before, the topics opened on the vehicle and a
+    calendar, and the list needed another click.
+  - Each row says what to do (the action text of the 4 topics, or the tool's
+    own action where there is no topic), the state, the arrival date when
+    there is one, and the supplier. In topic 2 the action names its subject:
+    «לבחון העלאת נק׳ הזמנה».
+  - Marking «טופל» keeps the place in the list; before, it jumped to the
+    top. The browser Back button from an item keeps the rows, the place and
+    the filter, and a filtered list (system, supplier, day) is a step of its
+    own.
+  - In the table, «הגעה» is a default column only when the first rows have a
+    date, and «שווי החוסר» is last. The Excel columns are a fixed list and do
+    not change.
+  - No change to calculations, counts, lists, their order, classification,
+    Excel or the SAP file. `index.html` is not changed.
