@@ -109,6 +109,12 @@ const TT={T1:'cust',T2:'trend',T3:'short',T4:'fix'},cl=s=>String(s).replace(/\s+
    await go('T1');await T('.pan [data-more]').click();await W(200);await T('.pan .um').nth(60).scrollIntoViewIfNeeded();await W(100);const m0=await at();await find1('בלמים');await p.goBack();await W(400);const m1=await at();
    ok('«אחורה» מפריט שנפתח מחיפוש: אותן שורות ואותו מקום',m0.rows===80&&m0.top>1000&&!m1.item&&m1.rows===80&&m1.top===m0.top&&m1.on==='T1',`${m0.rows}/${m0.top} → ${m1.rows}/${m1.top}`)}
 
+  /* תיאור ארוך בעברית נחתך בין מילים. חיתוך באמצע מספר משאיר את סופו, ו«דגם 298» היה נראה «דגם 8» */
+  {await go('T1');const cut=q=>p.evaluate(q=>{const L=[...R0.querySelectorAll(q)].slice(0,12),H=L.map(e=>e.offsetHeight);L.forEach(e=>{const d=e.querySelector('bdi')||e;d.textContent='מסנן שמן עם אטם לדגם 2024 מנוע 1298 כולל חיישן 298 ארוך במיוחד לרכב כבד 30578'});
+     return[L.length,L.every((e,i)=>e.offsetHeight===H[i]),L.every(e=>e.scrollWidth<=e.clientWidth+1),L.every(e=>e.scrollHeight>e.clientHeight+8)]},q);
+   const x=await cut('.pan .ut small');await T('[data-tb]').click();await W(400);const y=await cut('.tbw .nm span');await T('[data-tb]').click();await W(300);await p.evaluate(()=>apply());await go('home');await go('T1');
+   ok('תיאור ארוך נחתך בין מילים, באותו גובה שורה',x[0]>=10&&y[0]>=10&&x.concat(y).every(Boolean),JSON.stringify([x,y]))}
+
   /* מיקוד המקלדת: חיפוש נוסף כשפריט פתוח נשאר בעמוד הפריט, ו-Esc בחיפוש מחזיר לשורה שממנה נפתח */
   {const row=()=>p.evaluate(()=>{const e=R0.activeElement;return e?(e.closest('.pp')?'פריט ':'')+(e.dataset.r||Object.keys(e.dataset)[0]||e.className):''});
    const f1=async q=>{await p.keyboard.press('Control+k');await W(120);await p.keyboard.type(q);await W(200);await p.keyboard.press('Enter');await W(350)};

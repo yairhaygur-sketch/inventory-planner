@@ -2052,6 +2052,8 @@ BZ is the single financial source of truth.
   - A mark saved on an item outside the current filter is now shown on the
     item page, and a second press turns it off. Before, it was saved but not
     seen.
+  - A long Hebrew description is cut between words. Before, it could be cut
+    inside a number and show only its end («דגם 298» looked like «דגם 8»).
   - In the table, «הגעה» is a default column only when the first rows have a
     date, and «שווי החוסר» is last. The Excel columns are a fixed list and do
     not change.
