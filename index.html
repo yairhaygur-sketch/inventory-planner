@@ -51,21 +51,20 @@ body.dark .updated,body.dark .btn:not(.pri),body.dark .qsearch,body.dark .ddbtn,
 body.dark .menu,body.dark .ddpanel,body.dark .colpop,body.dark .modal,body.dark .kv .box,body.dark .fclear{background:#1b2029}
 body.dark .whead,body.dark .kpi,body.dark .tab,body.dark thead th,body.dark .fixbox,body.dark .acts li,body.dark .mvcard,body.dark .calc .ch,body.dark .calc tr.step td{background:var(--surface-2)}
 body.dark .kpi .ic{background:#2a303c}
-body.dark .kpi.urgent{background:linear-gradient(180deg,#2a1e22,#20252f)}
 body.dark tbody tr:hover{background:var(--surface-2)}
 body.dark tbody tr.sel{background:#20264a}
 *{box-sizing:border-box}
 html,body{height:100%;overflow:hidden;margin:0}
 body{font-family:"Heebo","Segoe UI",Arial,Helvetica,sans-serif;background:#f3f5f8;color:var(--ink);display:flex;flex-direction:column;font-size:13px;transition:background .2s,color .2s}
-.top{height:62px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 18px;flex:0 0 auto;z-index:40}
+.top{height:62px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 18px;flex:0 0 auto;z-index:40}
 .brand{display:flex;align-items:center;gap:10px}
 .brand .mk{width:34px;height:34px;border-radius:9px;background:#28354d;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px}
-.brand .nm{line-height:1.2}.brand .nm b{font-size:14px;font-weight:800}.brand .nm span{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.brand .nm{line-height:1.2}.brand .nm b{font-size:14px;font-weight:800}.brand .nm span{display:block;font-size:12px;color:var(--ink-2);margin-top:2px}
 .titleblock{display:flex;flex-direction:column;gap:2px;padding-inline-start:16px;border-inline-start:1px solid var(--line)}
-.top .ttl{font-size:15px;font-weight:800}.plannerGreeting{font-size:12px;color:var(--dim)}
+.top .ttl{font-size:15px;font-weight:800}.plannerGreeting{font-size:12px;color:var(--ink-2)}
 .top .lc{display:flex;align-items:center;gap:8px;margin-inline-start:10px}
 .top .sp{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
-.updated{font-size:12px;color:var(--dim);background:#f7f8fb;border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.updated{font-size:12px;color:var(--ink-2);background:#f7f8fb;border:1px solid var(--line);border-radius:8px;padding:5px 10px}
 /* שתי שורות זעירות במקום שני שבבים בשורה: אותו מידע, כמחצית
    הרוחב, ובגובה שהסרגל ממילא מחזיק. */
 .dstate{display:flex;flex-direction:column;justify-content:center;gap:0;
@@ -77,54 +76,53 @@ body{font-family:"Heebo","Segoe UI",Arial,Helvetica,sans-serif;background:#f3f5f
    ואפור; כשהן אינן, הוא משנה צבע — והפירוט המלא יורד ל-DIAG
    במקביל. הצבע אינו הסימן היחיד: המספרים עצמם שונים בטקסט,
    ונוסף ⚠. */
-.zchip.rgap{color:var(--org);font-weight:800}
+.zchip.rgap{color:var(--high);font-weight:800}
 /* BASE_MONTH: חודש בסיס לא מאומת — טקסט, לא רק צבע */
-.zchip.bmwarn{color:var(--org);font-weight:800}
+.zchip.bmwarn{color:var(--high);font-weight:800}
 .bmrow{flex-wrap:wrap;gap:6px;align-items:center}
-.bminfo{font-size:12px;color:var(--dim);max-inline-size:340px;white-space:normal;line-height:1.4}
-.bminfo.warn{color:var(--org);font-weight:700}
+.bminfo{font-size:12px;color:var(--ink-2);max-inline-size:340px;white-space:normal;line-height:1.4}
+.bminfo.warn{color:var(--high);font-weight:700}
 .dstate .updated{font-size:12px;color:var(--ink-3);white-space:nowrap}
-.etachip{font-size:12px;font-family:inherit;color:var(--accD);background:var(--accL);border:1px solid var(--accBorder);border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap}
-.etachip:hover{border-color:var(--acc)}
-.etachip.stale{color:var(--org);background:var(--orgL);border-color:var(--org)}
+.etachip{font-size:12px;font-family:inherit;color:var(--accent-ink);background:var(--accent-bg);border:1px solid var(--accent-line);border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.etachip:hover{border-color:var(--accent)}
+.etachip.stale{color:var(--high);background:var(--high-bg);border-color:var(--high)}
 .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font-size:12px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--ink);white-space:nowrap}
-.btn:hover{border-color:var(--accBorder);background:var(--accL);color:var(--accD)}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-fill)}.btn.pri:hover{background:var(--accD)}
+.btn:hover{border-color:var(--accent-line);background:var(--accent-bg);color:var(--accent-ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-fill)}.btn.pri:hover{background:var(--accent-ink)}
 .top input[type=file]{width:0;opacity:0;position:absolute;pointer-events:none}
 .top input[type=month]{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;font-family:inherit;background:#fff;color:var(--ink)}
-.top .rdlbl{font-size:12px;color:var(--dim)}
 .menuwrap{position:relative}
 .menu{display:none;position:absolute;top:38px;inset-inline-start:0;z-index:80;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadowH);padding:8px;width:210px}
 .menu.open{display:block}
 .menu .mi{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:7px 8px;border-radius:7px;cursor:pointer}
 /* BRAND — שורת הגרסה בתפריט העזרה: מידע, לא פעולה */
-.menu .mi.ver{cursor:default;color:var(--dim);font-size:12px}
+.menu .mi.ver{cursor:default;color:var(--ink-2);font-size:12px}
 /* DESIGN-B — קיפול «עוד פרטים» בבלוק ההחלטה */
 .dcfold{margin:6px 0 2px}
-.dcfold>summary{cursor:pointer;font-size:12.5px;color:var(--dim);font-weight:600;list-style:revert}
-.dcfold>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.dcfold>summary{cursor:pointer;font-size:12.5px;color:var(--ink-2);font-weight:600;list-style:revert}
+.dcfold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .dcfold[open]>summary{margin-bottom:4px}
 /* כפתור שנראה כפריט תפריט — אותו מראה, אבל מגיעים אליו במקלדת */
 .menu button.mi{width:100%;border:0;background:none;font-family:inherit;font-size:12.5px;
  text-align:start;color:inherit}
-.menu button.mi[aria-pressed="true"]{background:var(--accL);font-weight:700}
-.menu .mi:hover{background:var(--accL)}
+.menu button.mi[aria-pressed="true"]{background:var(--accent-bg);font-weight:700}
+.menu .mi:hover{background:var(--accent-bg)}
 .menu .mi .sw{width:34px;height:20px;border-radius:10px;background:#cdd3df;position:relative;transition:.15s;flex:0 0 auto}
 .menu .mi .sw::after{content:'';position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
-.menu .mi.on .sw{background:var(--acc)}.menu .mi.on .sw::after{inset-inline-start:16px}
+.menu .mi.on .sw{background:var(--accent)}.menu .mi.on .sw::after{inset-inline-start:16px}
 .diag{font-size:12px;padding:7px 20px;display:none;line-height:1.5}
 .diag.show{display:block}
 .diag.warn{background:#fffbeb;border-bottom:1px solid #fcd34d;color:#92620a}
-.diag.err{background:var(--redL);border-bottom:1px solid #fca5a5;color:#991b1b}
+.diag.err{background:var(--critical-bg);border-bottom:1px solid #fca5a5;color:#991b1b}
 /* L2 — מצב הטעינה: מעל מסך הפתיחה (420) ומתחת להסברים (500) */
 .loadbox{position:fixed;z-index:450;inset-block-start:64px;inset-inline-start:50%;transform:translateX(50%);
  width:min(440px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);
  border-radius:12px;box-shadow:0 8px 28px rgba(15,23,42,.18);padding:12px 14px;font-size:13px;line-height:1.5}
 .loadbox[hidden]{display:none}
 .loadbox .lbt{font-weight:700;display:flex;align-items:center;gap:8px}
-.loadbox .lbs{color:var(--dim);font-size:12px;margin-top:2px}
+.loadbox .lbs{color:var(--ink-2);font-size:12px;margin-top:2px}
 .loadbox .lbr{display:flex;justify-content:flex-end;margin-top:8px}
-.lbspin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:lbspin .8s linear infinite;flex:none}
+.lbspin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:lbspin .8s linear infinite;flex:none}
 @keyframes lbspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.lbspin{animation:none;border-top-color:var(--line)}}
 /* ============ BOLD — הקו העיצובי האחד של הכלי המורחב (אושר 5.12) ============
@@ -137,6 +135,9 @@ body{font-family:"Heebo","Segoe UI",Arial,Helvetica,sans-serif;background:#f3f5f
  --bl-glow:0 8px 24px rgba(255,106,61,.32);--bl-amtx:#a54f00;
  --bl-glass:rgba(255,255,255,.80);--bl-glass-line:rgba(20,16,30,.08);--bl-blur:blur(18px) saturate(1.3);
  --bl-shadow:0 30px 70px rgba(60,40,20,.18);
+ --bl-edge:rgba(255,106,61,.45);--bl-halo:rgba(255,106,61,.18);--bl-hover:rgba(255,106,61,.75);--bl-lift:0 10px 26px rgba(255,106,61,.4);
+ --bl-solid:#ff8f42;--bl-ink:#1d1b22;--bl-on:#fff;
+ --bl-ok-a:#3dd68c;--bl-ok-b:#1f9d63;--bl-ok-glow:0 8px 24px rgba(31,157,99,.32);--bl-ok-halo:rgba(31,157,99,.4);
  --bl-r-s:10px;--bl-r:16px;--bl-r-l:22px;
  --bl-ease:cubic-bezier(.2,.8,.2,1);--bl-spring:cubic-bezier(.34,1.56,.64,1);--bl-t:.35s}
 body.dark{--bl-amtx:#ffc46b;--bl-glass:rgba(24,22,32,.72);--bl-glass-line:rgba(255,255,255,.10);
@@ -151,55 +152,55 @@ body.dark{--bl-amtx:#ffc46b;--bl-glass:rgba(24,22,32,.72);--bl-glass-line:rgba(2
 .loadbox.lb2{animation:lbin .5s var(--bl-spring) both}
 @keyframes lbin{from{opacity:0;transform:translateX(50%) translateY(-10px) scale(.98)}to{opacity:1;transform:translateX(50%)}}
 .lbh{display:flex;align-items:center;gap:12px}
-.lbic{width:38px;height:38px;border-radius:var(--bl-r-s);display:grid;place-items:center;background:var(--bl-grad3);color:#fff;box-shadow:var(--bl-glow);flex:none}
-.lbic.ok{background:linear-gradient(135deg,#3dd68c,#1f9d63);box-shadow:0 8px 24px rgba(31,157,99,.32)}
-.lbic.ok circle{fill:none}.lbic.ok path{stroke:#fff}
+.lbic{width:38px;height:38px;border-radius:var(--bl-r-s);display:grid;place-items:center;background:var(--bl-grad3);color:var(--bl-on);box-shadow:var(--bl-glow);flex:none}
+.lbic.ok{background:linear-gradient(135deg,var(--bl-ok-a),var(--bl-ok-b));box-shadow:var(--bl-ok-glow)}
+.lbic.ok circle{fill:none}.lbic.ok path{stroke:var(--bl-on)}
 .lbtt{font-weight:700;font-size:15px}
-.lbf{color:var(--dim);font-size:12px}
+.lbf{color:var(--ink-2);font-size:12px}
 .lbpct{margin-inline-start:auto;font:700 28px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;direction:ltr;min-width:84px;text-align:left}
-.lbpct small{font-size:15px;color:var(--dim);margin-left:2px}
+.lbpct small{font-size:15px;color:var(--ink-2);margin-left:2px}
 .loadbox.lb2 .lbpn{color:var(--bl-amtx)}
 .lbtr{position:relative;height:8px;border-radius:8px;background:rgba(127,127,140,.18);margin-top:14px;overflow:hidden}
-.lbfill{position:absolute;inset-block:0;inset-inline-start:0;width:0;border-radius:8px;overflow:hidden;background:linear-gradient(270deg,var(--bl-a),var(--bl-b) 60%,var(--bl-c));box-shadow:0 0 16px rgba(255,106,61,.45);transition:width .25s linear}
+.lbfill{position:absolute;inset-block:0;inset-inline-start:0;width:0;border-radius:8px;overflow:hidden;background:linear-gradient(270deg,var(--bl-a),var(--bl-b) 60%,var(--bl-c));box-shadow:0 0 16px var(--bl-edge);transition:width .25s linear}
 .lbfill::after{content:"";position:absolute;inset-block:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:lbsheen 1.3s linear infinite}
-.lbfill.ok{background:linear-gradient(270deg,#1f9d63,#3dd68c);box-shadow:0 0 14px rgba(31,157,99,.4)}.lbfill.ok::after{animation:none;display:none}
+.lbfill.ok{background:linear-gradient(270deg,var(--bl-ok-b),var(--bl-ok-a));box-shadow:0 0 14px var(--bl-ok-halo)}.lbfill.ok::after{animation:none;display:none}
 @keyframes lbsheen{from{transform:translateX(260%)}to{transform:translateX(-130%)}}
 .lbsteps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:2px}
-.lbsteps li{display:flex;align-items:center;gap:10px;min-height:28px;color:var(--dim);transition:color .3s}
+.lbsteps li{display:flex;align-items:center;gap:10px;min-height:28px;color:var(--ink-2);transition:color .3s}
 .lbsteps li.now{color:var(--ink);font-weight:600}.lbsteps li.done{color:var(--ink)}
 .lbsteps .lbk{width:18px;height:18px;display:grid;place-items:center;flex:none}
 .lbsteps .lbdot{width:6px;height:6px;border-radius:50%;background:var(--line)}
-.lbsteps li.now .lbdot{background:var(--bl-b);box-shadow:0 0 0 4px rgba(255,106,61,.18)}
-.lbsteps .lbn{margin-inline-start:auto;color:var(--dim);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
+.lbsteps li.now .lbdot{background:var(--bl-b);box-shadow:0 0 0 4px var(--bl-halo)}
+.lbsteps .lbn{margin-inline-start:auto;color:var(--ink-2);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
 .lbsteps li.done .lbk path{stroke-dasharray:24;animation:lbchk .4s ease-out both}
 @keyframes lbchk{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
-.lbfoot{display:flex;align-items:center;gap:10px;margin-top:10px}.lbhint{flex:1;color:var(--dim);font-size:12px}
+.lbfoot{display:flex;align-items:center;gap:10px;margin-top:10px}.lbhint{flex:1;color:var(--ink-2);font-size:12px}
 .loaddone{position:fixed;z-index:450;inset-block-start:64px;inset-inline-start:50%;transform:translateX(50%);color:var(--ink);font-size:13px;line-height:1.5;transition:opacity .4s var(--bl-ease),transform .4s var(--bl-ease)}
 .loaddone[hidden]{display:none}.loaddone.out{opacity:0;transform:translateX(50%) translateY(-8px)}
 @media (prefers-reduced-motion:reduce){.loadbox.lb2,.lbfill,.lbfill::after,.lbsteps li,.lbsteps li.done .lbk path,.loaddone{animation:none!important;transition:none!important}}
 .dash{flex:1 1 auto;min-height:0;overflow:auto;padding:10px 14px 14px;display:grid;grid-template-columns:minmax(210px,1.1fr) minmax(500px,2.65fr) minmax(320px,1.55fr);grid-template-rows:auto minmax(520px,1fr) minmax(360px,.65fr);gap:10px;align-content:stretch}
-.widget{position:relative;background:var(--panel);border:1px solid #dfe4eb;border-radius:10px;box-shadow:none;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .12s,transform .12s;min-height:0}
-.widget.dragover{box-shadow:0 0 0 2px var(--acc),var(--shadowH)}
+.widget{position:relative;background:var(--surface);border:1px solid #dfe4eb;border-radius:10px;box-shadow:none;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .12s,transform .12s;min-height:0}
+.widget.dragover{box-shadow:0 0 0 2px var(--accent),var(--shadowH)}
 .widget.dragging{opacity:.5}
-.widget.resizing{transition:none;user-select:none;box-shadow:0 0 0 2px var(--acc),var(--shadowH)}
+.widget.resizing{transition:none;user-select:none;box-shadow:0 0 0 2px var(--accent),var(--shadowH)}
 .rz{position:absolute;bottom:3px;inset-inline-start:3px;width:16px;height:16px;cursor:nwse-resize;z-index:6;opacity:.5}
 .rz:hover{opacity:1}
 .rz::before{content:'';position:absolute;inset:0;background:
- linear-gradient(135deg,transparent 40%,var(--acc) 40%,var(--acc) 50%,transparent 50%,transparent 60%,var(--acc) 60%,var(--acc) 70%,transparent 70%)}
+ linear-gradient(135deg,transparent 40%,var(--accent) 40%,var(--accent) 50%,transparent 50%,transparent 60%,var(--accent) 60%,var(--accent) 70%,transparent 70%)}
 .widget.sized{flex-grow:0 !important;flex-shrink:0 !important}
 .wkpi{grid-column:1 / -1;grid-row:1}
 .wfilters{grid-column:1;grid-row:2;max-width:none;height:auto}
 .wqueue{grid-column:2;grid-row:2;height:auto}
 .wdetail{grid-column:3;grid-row:2;height:auto}
 .wmoves{grid-column:1 / -1;grid-row:3;height:auto}
-.whead{display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid var(--line2);background:var(--surface-2);flex:0 0 auto;cursor:grab}
+.whead{display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid var(--line-soft);background:var(--surface-2);flex:0 0 auto;cursor:grab}
 .whead:active{cursor:grabbing}
 .whead .hnd{color:var(--ink-3);font-size:14px;letter-spacing:-2px;cursor:grab}
 .whead .wt{font-weight:700;font-size:13px}
-.whead .wsub{font-size:12px;color:var(--dim)}
+.whead .wsub{font-size:12px;color:var(--ink-2)}
 .whead .wsp{margin-inline-start:auto;display:flex;gap:6px;align-items:center}
 .whead .wx{color:#b6bccb;cursor:pointer;font-size:13px;padding:2px 5px;border-radius:6px}
-.whead .wx:hover{background:var(--redL);color:var(--red)}
+.whead .wx:hover{background:var(--critical-bg);color:var(--critical)}
 .wbody{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .kpis{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:8px}
 /* ============ רצועת סדר היום ============
@@ -234,7 +235,7 @@ body.dark{--bl-amtx:#ffc46b;--bl-glass:rgba(24,22,32,.72);--bl-glass-line:rgba(2
    ה-DOM לא השתנה — .abchip, data-go ו-<b> המספר — הבדיקות קוראות אותם.
    הבורר נשאר ‎.abnext .abchip‎, מאותה סיבה שמתועדת למעלה (‎.seg button‎). */
 .aband{display:flex;flex-direction:column;gap:3px;padding:6px 14px 7px;
- border-block-end:1px solid var(--line2)}
+ border-block-end:1px solid var(--line-soft)}
 .abgap{display:flex;gap:7px;align-items:baseline;font-size:var(--f-xs);color:var(--ink-2)}
 .abgap .abi{flex:0 0 auto;color:var(--high);font-size:13px}
 .abgap b{color:var(--ink);font-weight:700}
@@ -247,7 +248,7 @@ body.dark{--bl-amtx:#ffc46b;--bl-glass:rgba(24,22,32,.72);--bl-glass-line:rgba(2
 .abnext .abchip .lb{font-weight:500}
 .abnext .abchip b{font-family:var(--num);font-variant-numeric:tabular-nums;
  font-weight:700;font-size:var(--f-md);color:var(--ink)}
-.abnext .abchip:hover .lb{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.abnext .abchip:hover .lb{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .abnext .abchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:9px;flex-direction:row-reverse;justify-content:flex-end;background:#fff}
 /* המדד הוא כפתור: לחיצה פותחת את הרשימה שהוא סופר. הוא נבנה כ-button
@@ -255,50 +256,47 @@ body.dark{--bl-amtx:#ffc46b;--bl-glass:rgba(24,22,32,.72);--bl-glass-line:rgba(2
 button.kpi{font-family:inherit;text-align:start;cursor:pointer;width:100%}
 button.kpi:hover{border-color:var(--accent);box-shadow:var(--shadowH)}
 button.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.kpi.urgent{border-color:#f6cccc;background:linear-gradient(180deg,#fffafa,#fff)}
 .kpi .txt{flex:1;min-width:0}
-.kpi .l{font-size:12px;color:var(--dim);font-weight:600}
+.kpi .l{font-size:12px;color:var(--ink-2);font-weight:600}
 .kpi .v{font-size:22px;font-weight:800;line-height:1.1;margin-top:1px;letter-spacing:-.5px;color:var(--ink)}
-.kpi.urgent .v{color:var(--red)}
 .kpi .ic{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:#f4f6fb;display:flex;align-items:center;justify-content:center;font-size:16px}
-.kpi.urgent .ic{background:var(--redL)}
 .fbody{padding:12px 13px;overflow:auto;flex:1}
 .fgroup{margin-bottom:12px}
-.fgroup label.tl{display:block;font-size:12px;color:var(--dim);font-weight:700;margin-bottom:5px}
+.fgroup label.tl{display:block;font-size:12px;color:var(--ink-2);font-weight:700;margin-bottom:5px}
 .qsearch{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:12.5px;font-family:inherit;outline:none;background:#fafbfd}
-.qsearch:focus{border-color:var(--accBorder);background:var(--panel)}
+.qsearch:focus{border-color:var(--accent-line);background:var(--surface)}
 .dd{position:relative}
 .ddbtn{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:12.5px;font-family:inherit;background:#fafbfd;cursor:pointer;display:flex;align-items:center;justify-content:space-between;color:var(--ink)}
-.ddbtn:hover{border-color:var(--accBorder)}
-.ddbtn.on{border-color:var(--acc);background:var(--accL);color:var(--accD);font-weight:600}
-.ddbtn .car{color:var(--dim);font-size:12px}
-.ddbtn .cnt{background:var(--acc);color:var(--on-fill);border-radius:9px;font-size:12px;font-weight:700;padding:1px 7px}
+.ddbtn:hover{border-color:var(--accent-line)}
+.ddbtn.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent-ink);font-weight:600}
+.ddbtn .car{color:var(--ink-2);font-size:12px}
+.ddbtn .cnt{background:var(--accent);color:var(--on-fill);border-radius:9px;font-size:12px;font-weight:700;padding:1px 7px}
 .ddpanel{display:none;position:absolute;top:38px;inset-inline-start:0;inset-inline-end:0;z-index:70;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;max-height:260px;overflow:auto;box-shadow:var(--shadowH)}
 .ddpanel.open{display:block}
 .ddpanel input.s{width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:12px;margin-bottom:6px;font-family:inherit;outline:none}
 .ddpanel label{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:5px 6px;border-radius:6px;cursor:pointer}
-.ddpanel label:hover{background:var(--accL)}
-.ddpanel label .c{color:var(--dim);margin-inline-start:auto;font-size:12px}
+.ddpanel label:hover{background:var(--accent-bg)}
+.ddpanel label .c{color:var(--ink-2);margin-inline-start:auto;font-size:12px}
 .toggle{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 0;user-select:none}
 .sw{width:38px;height:22px;border-radius:11px;background:#cdd3df;position:relative;transition:.15s;flex:0 0 auto}
 .sw::after{content:'';position:absolute;top:2px;inset-inline-start:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:.15s}
-.toggle.on .sw{background:var(--acc)}.toggle.on .sw::after{inset-inline-start:18px}
+.toggle.on .sw{background:var(--accent)}.toggle.on .sw::after{inset-inline-start:18px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{background:var(--accL);border:1px solid var(--accBorder);color:var(--accD);border-radius:20px;padding:3px 10px;font-size:12px;display:flex;gap:6px;align-items:center}
-.chip b{color:var(--dim);font-weight:600}.chip span{cursor:pointer;font-weight:800}
-.fclear{width:100%;margin-top:6px;border:1px dashed var(--line);background:#fff;color:var(--acc);border-radius:9px;padding:8px;font-size:12px;cursor:pointer;font-family:inherit}
-.fclear:hover{border-color:var(--acc);background:var(--accL)}
+.chip{background:var(--accent-bg);border:1px solid var(--accent-line);color:var(--accent-ink);border-radius:20px;padding:3px 10px;font-size:12px;display:flex;gap:6px;align-items:center}
+.chip b{color:var(--ink-2);font-weight:600}.chip span{cursor:pointer;font-weight:800}
+.fclear{width:100%;margin-top:6px;border:1px dashed var(--line);background:#fff;color:var(--accent);border-radius:9px;padding:8px;font-size:12px;cursor:pointer;font-family:inherit}
+.fclear:hover{border-color:var(--accent);background:var(--accent-bg)}
 .qbody{padding:10px 12px 0;flex:1;min-height:0;display:flex;flex-direction:column}
 .tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px;flex:0 0 auto}
 .tab{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer;min-width:88px;position:relative;transition:.12s}
 .tab:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
-.tab.sel{border-color:var(--c,var(--acc));box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--acc)) 22%,transparent)}
-.tab .t{font-size:12px;color:var(--dim);font-weight:600}
+.tab.sel{border-color:var(--c,var(--accent));box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--accent)) 22%,transparent)}
+.tab .t{font-size:12px;color:var(--ink-2);font-weight:600}
 .tab .n{font-size:19px;font-weight:800;color:var(--c,var(--ink));line-height:1.1;margin-top:1px}
-.tab .m{font-size:12px;color:var(--dim);margin-top:1px}
+.tab .m{font-size:12px;color:var(--ink-2);margin-top:1px}
 .tab::before{content:'';position:absolute;inset-inline-start:0;top:8px;bottom:8px;width:4px;border-radius:3px;background:var(--c,var(--neutral))}
-.qpanel{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--line2);margin:0 -12px;padding:0 0}
-.phd{padding:8px 12px;border-bottom:1px solid var(--line2);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.qpanel{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--line-soft);margin:0 -12px;padding:0 0}
+.phd{padding:8px 12px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:center;gap:10px}
 /* ============ הדלתות הן גוש אחד ============
    שש הדלתות ישבו כפריטי flex עצמאיים באותה שורה עם הכותרת, רמזי
    המקלדת, שבב ההשוואה וקיבוץ הקבוצות. כשנוספה השישית הן דרסו את
@@ -329,10 +327,10 @@ button.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
    הוא לא כחול: הוא המלצה, והמלצה מקבלת את צבע הדיו הרגיל על
    רקע מודגש. אדום וכתום שמורים לחוסר ולסיכון. */
 .oact{display:flex;align-items:baseline;gap:8px;margin:0 12px 10px;
-  padding:9px 12px;border-radius:9px;background:var(--accL);
-  border-inline-start:4px solid var(--acc);font-size:13.5px;line-height:1.45}
+  padding:9px 12px;border-radius:9px;background:var(--accent-bg);
+  border-inline-start:4px solid var(--accent);font-size:13.5px;line-height:1.45}
 .oact .oactk{font-size:12px;font-weight:700;letter-spacing:.04em;
-  color:var(--acc);white-space:nowrap}
+  color:var(--accent);white-space:nowrap}
 .oact b{font-weight:700;color:var(--ink)}
 .chips.inline{display:flex;gap:5px;flex-wrap:nowrap;overflow:hidden;align-items:center;min-width:0}
 .chips.inline .chip{font-size:var(--f-sm);padding:2px 7px;white-space:nowrap}
@@ -342,20 +340,19 @@ button.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* TERMS שלב 2 — כפתורי הסיבה ברשימת הפרמטרים */
 .mrrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 2px 8px}
 .mrrow[hidden]{display:none}
-.mrrow .mrlbl{font-size:var(--f-sm);color:var(--dim);font-weight:600}
-.mrrow .mrbtn{font:inherit;font-size:var(--f-sm);padding:3px 10px;border-radius:var(--r-pill,999px);border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+.mrrow .mrlbl{font-size:var(--f-sm);color:var(--ink-2);font-weight:600}
+.mrrow .mrbtn{font:inherit;font-size:var(--f-sm);padding:3px 10px;border-radius:var(--r-pill,999px);border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
 .mrrow .mrbtn b{font-variant-numeric:tabular-nums;margin-inline-start:4px}
-.mrrow .mrbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mrrow .mrbtn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .mrrow .mrbtn:disabled{opacity:.5;cursor:default}
-.mrrow .mrbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mrrow .mrbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .phd.tight .phdexp .lbl{display:none}
 .phd.tight .phdexp .lbs{display:inline}
 .phd.tight2 .phdexp #expXls .lbs,.phd.tight2 .phdexp #lmailBtn .lbs,.phd.tight2 .phdexp #arrBtn .lbs{display:none}
 .phd.wrap2{flex-wrap:wrap;row-gap:6px}
 .phd.wrap2 #phdSub{flex:1 1 0;min-width:0}
 #subChip .chip{min-width:0;overflow:hidden}
-#subChip .sct{overflow:hidden;text-overflow:ellipsis;min-width:0;cursor:default;font-weight:600}
-#subChip b,#subChip .subx{flex:0 0 auto}
+#subChip b{flex:0 0 auto}
 #w_queue .phd>span:first-child>.title{white-space:nowrap}
 .phd h1.title{display:inline;margin:0;line-height:inherit}
 /* WHY1: «למה דחוף» — משפט המנוע בשורה אחת, המלא ב-title; צבע הטקסט רגיל (הצבע בכותרת הקבוצה) */
@@ -384,11 +381,11 @@ button.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* נתון חסר הוא לא סכנה: «חסר» בזמן האספקה אפור, לא אדום */
 .stake.na{color:var(--ink-3);font-weight:600}
 /* קו ה-80% ב«מלאי עודף»: הדגשה של כסף, לא של לקוח ממתין (וגם .rank.hi למטה) */
-#tbl tbody tr.cutrow td{background:linear-gradient(90deg,var(--neutralL),transparent);border-top:2px dashed var(--ink-3);color:var(--ink-2)}
+#tbl tbody tr.cutrow td{background:linear-gradient(90deg,var(--calm-bg),transparent);border-top:2px dashed var(--ink-3);color:var(--ink-2)}
 /* בכרטיס: «פער» לפי ההכרעה על הפריט (coverStrip), ו«▲ להעלות» כתום. זה סיכון עתידי, לא לקוח ממתין */
 #detail .cstrip .cs.g.h{background:var(--high-bg);border-color:var(--high)}
 #detail .cstrip .cs.g.h b{color:var(--high)}
-#detail .cstrip .cs.g.n{background:transparent;border-color:var(--line2)}
+#detail .cstrip .cs.g.n{background:transparent;border-color:var(--line-soft)}
 #detail .cstrip .cs.g.n b{color:var(--ink)}
 .fixbox .dlt.up{color:var(--high)}
 /* TODAY1: ארבעה טאבים דקים מעל הרשימה. BOLD2 (5.12, «להפוך את הלשוניות לכרטיסים»): אותם ארבעה
@@ -405,37 +402,35 @@ button.kpi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .qtab .nw{position:relative;display:inline-block}
 .qtab .nr{position:absolute;inset:0;display:none;font:inherit;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:15px;font-weight:800;letter-spacing:-.3px;color:var(--ink);pointer-events:none;white-space:nowrap}
 .qtab .nw.rolling .n{visibility:hidden}.qtab .nw.rolling .nr{display:block}
-.qtab.on{color:var(--ink);border-color:rgba(255,106,61,.45);box-shadow:var(--bl-glow)}
+.qtab.on{color:var(--ink);border-color:var(--bl-edge);box-shadow:var(--bl-glow)}
 .qtab.on .n,.qtab.on .nr{color:var(--bl-amtx)}
 .qind{position:absolute;bottom:-1px;left:0;height:2px;width:0;border-radius:2px;background:var(--bl-grad3);pointer-events:none;
  transition:transform .45s var(--bl-spring),width .45s var(--bl-spring)}
-.qtab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.qtab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.qtab,.qind{transition:none!important}.qtab:hover{transform:none}}
 /* UX4 — עם תווית «מסונן», ההסבר הקבוע מתקצר ראשון, לפני התווית */
 #w_queue .phd:has(#subChip:not([hidden])) #phdSub{flex:1 1 0}
-#subChip .subx{background:none;border:0;padding:0 2px;color:inherit;font:inherit;cursor:pointer;line-height:1}
-#subChip .subx:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-radius:3px}
 .doors.compact .btn:not(.on) .dl{display:none}
 .doors.off{display:none}
 /* הדלתות ישבו באותה שורה עם הכותרת ורמזי המקלדת, ובלי flex-wrap הן
    דרסו זו את זו כשנוספה השישית — קליק על «מעל הדרישה» נחת על «לקוח
    ממתין». גלישה לשורה שנייה עולה כמה פיקסלים; דריסה עולה לחיצה. */
 .phd .title{font-size:13.5px;font-weight:700}
-.phd .sub{font-size:12px;color:var(--dim);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phd .sub{font-size:12px;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rows{flex:1;overflow:auto}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
-thead th{position:sticky;top:0;background:#f7f8fb;text-align:start;padding:0;font-weight:700;font-size:12px;color:var(--dim);border-bottom:1px solid var(--line);white-space:nowrap;z-index:2}
+thead th{position:sticky;top:0;background:#f7f8fb;text-align:start;padding:0;font-weight:700;font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--line);white-space:nowrap;z-index:2}
 th .thc{display:flex;align-items:center;gap:4px;padding:9px 9px;cursor:pointer;user-select:none}
-th.srt .thc:hover{color:var(--acc)}
-th.act{color:var(--acc);background:var(--accL)}
-th .fdot{width:6px;height:6px;border-radius:50%;background:var(--acc);display:none}
+th.srt .thc:hover{color:var(--accent)}
+th.act{color:var(--accent);background:var(--accent-bg)}
+th .fdot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:none}
 th.filt .fdot{display:inline-block}
-td{padding:8px 9px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:8px 9px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
 tbody tr{cursor:pointer}
 tbody tr:hover{background:var(--surface-2)}
-tbody tr.sel{background:var(--accL)}
+tbody tr.sel{background:var(--accent-bg)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%}
-.obj{color:var(--acc);font-weight:700}
+.obj{color:var(--accent);font-weight:700}
 /* ============ XDOOR ============
    הסימן יושב צמוד למק״ט ולא בעמודה משלו: תקציב הרוחב האופקי של
    טבלאות העבודה גמור (ראה TABLE_BUDGET), ועמודה נוספת הייתה דוחקת
@@ -460,59 +455,59 @@ tbody tr.sel{background:var(--accL)}
  font-variant-numeric:tabular-nums;font-size:var(--f-xs);line-height:1.5;
  padding:0 5px;border-radius:var(--r-pill);cursor:help;
  transition:opacity .1s ease;
- background:color-mix(in srgb,var(--trend) 14%,var(--panel));
- color:var(--trend);border:1px solid color-mix(in srgb,var(--trend) 32%,var(--panel))}
+ background:color-mix(in srgb,var(--trend) 14%,var(--surface));
+ color:var(--trend);border:1px solid color-mix(in srgb,var(--trend) 32%,var(--surface))}
 tbody tr:hover .xd,tbody tr.sel .xd,tbody tr:focus-within .xd{opacity:0;pointer-events:none}
 .dcx{margin-top:10px}
 .dcxl{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .xgo{font-family:inherit;font-size:var(--f-sm);cursor:pointer;
  padding:4px 10px;border-radius:var(--r-lg);
- background:color-mix(in srgb,var(--trend) 12%,var(--panel));
- color:var(--trend);border:1px solid color-mix(in srgb,var(--trend) 34%,var(--panel));
+ background:color-mix(in srgb,var(--trend) 12%,var(--surface));
+ color:var(--trend);border:1px solid color-mix(in srgb,var(--trend) 34%,var(--surface));
  box-shadow:var(--e-1);transition:box-shadow .15s,transform .15s}
 .xgo:hover{box-shadow:var(--e-2);transform:translateY(-1px);
- background:color-mix(in srgb,var(--trend) 20%,var(--panel))}
-.dcxn{margin-top:5px;font-size:var(--f-xs);color:var(--dim);line-height:1.5}
-.neg{color:var(--red);font-weight:700}.pos{color:var(--grn);font-weight:700}
+ background:color-mix(in srgb,var(--trend) 20%,var(--surface))}
+.dcxn{margin-top:5px;font-size:var(--f-xs);color:var(--ink-2);line-height:1.5}
+.neg{color:var(--critical);font-weight:700}.pos{color:var(--capital);font-weight:700}
 .badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;font-weight:700;white-space:nowrap}
-.markbadge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;background:var(--neutralL);border:1px solid var(--line);color:var(--gray);font-weight:700;margin-inline-start:6px}
-.markbadge.done{background:var(--grnL);border-color:#86efac;color:var(--grn)}
+.markbadge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;background:var(--calm-bg);border:1px solid var(--line);color:var(--calm);font-weight:700;margin-inline-start:6px}
+.markbadge.done{background:var(--capital-bg);border-color:#86efac;color:var(--capital)}
 .agebadge{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:20px;border:1px solid transparent}
-.age-g{background:var(--grnL);color:var(--grn);border-color:#bbf7d0}
+.age-g{background:var(--capital-bg);color:var(--capital);border-color:#bbf7d0}
 .age-y{background:#fff7ed;color:#c2740c;border-color:#fed7aa}
-.age-r{background:var(--redL);color:var(--red);border-color:#fecaca}
-.age-x{background:var(--neutralL);color:var(--dim);border-color:var(--line)}
-.cp{background:#fff;border:1px solid var(--line);color:var(--dim);border-radius:6px;font-size:12px;padding:2px 7px;cursor:pointer;margin-inline-start:6px;font-family:inherit;vertical-align:1px}
-.cp:hover{color:var(--acc);border-color:var(--accBorder);background:var(--accL)}
-.cp.done{color:var(--grn);border-color:#86efac;background:var(--grnL)}
-.dn{background:#fff;border:1px solid #86efac;color:var(--grn);border-radius:6px;font-size:12px;font-weight:700;padding:2px 8px;cursor:pointer;margin-inline-start:4px;font-family:inherit;vertical-align:1px}
-.dn:hover{background:var(--grn);color:var(--on-fill);border-color:var(--grn)}
-.pager{padding:8px 12px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim);flex:0 0 auto}
+.age-r{background:var(--critical-bg);color:var(--critical);border-color:#fecaca}
+.age-x{background:var(--calm-bg);color:var(--ink-2);border-color:var(--line)}
+.cp{background:#fff;border:1px solid var(--line);color:var(--ink-2);border-radius:6px;font-size:12px;padding:2px 7px;cursor:pointer;margin-inline-start:6px;font-family:inherit;vertical-align:1px}
+.cp:hover{color:var(--accent);border-color:var(--accent-line);background:var(--accent-bg)}
+.cp.done{color:var(--capital);border-color:#86efac;background:var(--capital-bg)}
+.dn{background:#fff;border:1px solid #86efac;color:var(--capital);border-radius:6px;font-size:12px;font-weight:700;padding:2px 8px;cursor:pointer;margin-inline-start:4px;font-family:inherit;vertical-align:1px}
+.dn:hover{background:var(--capital);color:var(--on-fill);border-color:var(--capital)}
+.pager{padding:8px 12px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-2);flex:0 0 auto}
 .colpop{display:none;position:fixed;z-index:120;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadowH);width:240px;padding:9px}
 .colpop.open{display:block}
 .colpop .srtrow{display:flex;gap:6px;margin-bottom:8px}
 .colpop .srtrow button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px;font-size:12px;cursor:pointer;font-family:inherit}
-.colpop .srtrow button:hover,.colpop .srtrow button.on{border-color:var(--acc);background:var(--accL);color:var(--accD);font-weight:700}
+.colpop .srtrow button:hover,.colpop .srtrow button.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent-ink);font-weight:700}
 .colpop input.cs{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;font-family:inherit;outline:none;margin-bottom:7px}
 .colpop .rng{display:flex;gap:6px;margin-bottom:7px}
 .colpop .rng input{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;font-family:inherit;outline:none}
-.colpop .vals{max-height:180px;overflow:auto;border-top:1px solid var(--line2);padding-top:6px}
+.colpop .vals{max-height:180px;overflow:auto;border-top:1px solid var(--line-soft);padding-top:6px}
 .colpop .vals label{display:flex;gap:8px;align-items:center;font-size:12px;padding:4px 5px;border-radius:6px;cursor:pointer}
-.colpop .vals label:hover{background:var(--accL)}
-.colpop .vals label .c{color:var(--dim);margin-inline-start:auto;font-size:12px}
+.colpop .vals label:hover{background:var(--accent-bg)}
+.colpop .vals label .c{color:var(--ink-2);margin-inline-start:auto;font-size:12px}
 .colpop .vals label span:not(.c){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.colpop .vmeta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:12px;color:var(--dim);margin:-2px 0 4px}
+.colpop .vmeta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:12px;color:var(--ink-2);margin:-2px 0 4px}
 .colpop .vmeta #cpVn{margin-inline-end:auto}
-.colpop .vmeta button{border:none;background:none;color:var(--acc);font:inherit;cursor:pointer;padding:0}
+.colpop .vmeta button{border:none;background:none;color:var(--accent);font:inherit;cursor:pointer;padding:0}
 .colpop .act{display:flex;justify-content:space-between;margin-top:8px}
-.colpop .act button{border:none;background:none;color:var(--acc);font-size:12px;cursor:pointer;font-family:inherit;padding:4px}
-.colpop .act button.ok{background:var(--acc);color:var(--on-fill);border-radius:8px;padding:5px 12px;font-weight:700}
+.colpop .act button{border:none;background:none;color:var(--accent);font-size:12px;cursor:pointer;font-family:inherit;padding:4px}
+.colpop .act button.ok{background:var(--accent);color:var(--on-fill);border-radius:8px;padding:5px 12px;font-weight:700}
 /* TP_TOPIC_DONE (4.12): «טופל» בתצוגת 4 הנושאים — שני כפתורי היקף זה מתחת לזה, וכל אחד אומר מה יקרה לפריט */
 .colpop .act.tpdn{flex-direction:column;align-items:stretch;gap:6px;margin-top:2px}
 .colpop .act.tpdn button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:start;border-radius:8px;padding:6px 10px;font-weight:400;line-height:1.35}
 .colpop .act.tpdn button b{font-weight:700}
-.colpop .act.tpdn button.alt{border:1px solid var(--acc)}
-.colpop .act.tpdn button.alt:hover{background:var(--accL)}
+.colpop .act.tpdn button.alt{border:1px solid var(--accent)}
+.colpop .act.tpdn button.alt:hover{background:var(--accent-bg)}
 .colpop .act .mini{align-self:center}
 /* ============ הכרטיס אינו חותך ============
    היה overflow:hidden עם flex:1 — כלומר #detail בלע את כל הגובה
@@ -523,15 +518,15 @@ tbody tr:hover .xd,tbody tr.sel .xd,tbody tr:focus-within .xd{opacity:0;pointer-
    היה אפשר לגלול אליהם. קיים כך גם ב-origin/main.
    flex:0 0 auto + overflow:visible משאירים את הגלילה ל-.wbody. */
 .detail{flex:0 0 auto;overflow:visible;display:flex;flex-direction:column}
-.ohead{padding:11px 15px;border-bottom:1px solid var(--line2);flex:0 0 auto}
+.ohead{padding:11px 15px;border-bottom:1px solid var(--line-soft);flex:0 0 auto}
 .ohead h2{font-size:15px;margin:0 0 2px;font-weight:700}
-.opn{font-family:"Courier New",monospace;font-size:13px;color:var(--acc);font-weight:700}
+.opn{font-family:"Courier New",monospace;font-size:13px;color:var(--accent);font-weight:700}
 .tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
-.tag{font-size:12px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);padding:2px 9px;border-radius:20px}
-.tag.b{background:var(--accL);border-color:var(--accBorder);color:var(--accD)}
-.tag.d{background:var(--redL);border-color:#fecaca;color:var(--red);font-weight:700}
-.tag.w{background:var(--orgL);border-color:#fed7aa;color:#c2740c;font-weight:700}
-.tag.p{background:var(--neutralL);border-color:var(--line);color:var(--gray);font-weight:700}
+.tag{font-size:12px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2);padding:2px 9px;border-radius:20px}
+.tag.b{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent-ink)}
+.tag.d{background:var(--critical-bg);border-color:#fecaca;color:var(--critical);font-weight:700}
+.tag.w{background:var(--high-bg);border-color:#fed7aa;color:#c2740c;font-weight:700}
+.tag.p{background:var(--calm-bg);border-color:var(--line);color:var(--calm);font-weight:700}
 /* ============ אזור גלילה אחד בכרטיס ============
    היו שניים מקוננים: .wbody גלל, ובתוכו .opad גלל שוב. התוצאה —
    בלוק ההחלטה (שגובהו משתנה עם מספר שורות ההצדקה) חנק את מה
@@ -545,58 +540,58 @@ tbody tr:hover .xd,tbody tr.sel .xd,tbody tr:focus-within .xd{opacity:0;pointer-
 .dtabs{position:sticky;top:0;z-index:4}
 .col{min-height:0;display:flex;flex-direction:column;gap:8px}
 .sec{margin:0}
-.sec h3{font-size:12px;margin:0 0 5px;font-weight:700;padding-bottom:4px;border-bottom:1px solid var(--line2);color:var(--dim)}
+.sec h3{font-size:12px;margin:0 0 5px;font-weight:700;padding-bottom:4px;border-bottom:1px solid var(--line-soft);color:var(--ink-2)}
 .msg{border-radius:9px;padding:6px 10px;margin-bottom:5px;font-size:12px;display:flex;gap:7px;align-items:flex-start;line-height:1.4}
-.msg.warn{background:var(--orgL);border-inline-start:3px solid var(--org)}
-.msg.err{background:var(--redL);border-inline-start:3px solid var(--red)}
-.msg.ok{background:var(--grnL);border-inline-start:3px solid var(--grn)}
-.msg.info{background:var(--blueL);border-inline-start:3px solid var(--blue)}
-.msg.idea{background:var(--purpleL);border-inline-start:3px solid var(--purple)}
+.msg.warn{background:var(--high-bg);border-inline-start:3px solid var(--high)}
+.msg.err{background:var(--critical-bg);border-inline-start:3px solid var(--critical)}
+.msg.ok{background:var(--capital-bg);border-inline-start:3px solid var(--capital)}
+.msg.info{background:var(--blueL);border-inline-start:3px solid var(--steady)}
+.msg.idea{background:var(--trend-bg);border-inline-start:3px solid var(--trend)}
 .msg .ic{font-weight:700;flex:0 0 auto}
 .marks{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
 .marks button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit}
-.marks button:hover{border-color:var(--acc);color:var(--accD);background:var(--accL)}
-.marks button.on{background:var(--acc);color:var(--on-fill);border-color:var(--acc);font-weight:700}
-.marks button.dn2{border-color:#86efac;color:var(--grn)}
-.marks button.dn2:hover{background:var(--grn);color:var(--on-fill);border-color:var(--grn)}
-.marks button.dn2.on{background:var(--grn);border-color:var(--grn);color:var(--on-fill)}
+.marks button:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-bg)}
+.marks button.on{background:var(--accent);color:var(--on-fill);border-color:var(--accent);font-weight:700}
+.marks button.dn2{border-color:#86efac;color:var(--capital)}
+.marks button.dn2:hover{background:var(--capital);color:var(--on-fill);border-color:var(--capital)}
+.marks button.dn2.on{background:var(--capital);border-color:var(--capital);color:var(--on-fill)}
 /* CRIT-1 (2.12): במצב כהה הכפתורים קיבלו רקע כהה בלי צבע טקסט — שחור על כהה, 1.38:1 */
 body.dark .marks button:not(.on):not(.dn2){color:var(--ink)}
-.marks button.clr:hover{border-color:var(--red);color:var(--red);background:var(--redL)}
+.marks button.clr:hover{border-color:var(--critical);color:var(--critical);background:var(--critical-bg)}
 .marknote{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;font-family:inherit;outline:none}
 .acts{list-style:none;padding:0;margin:0;counter-reset:a}
-.acts li{background:#f7f8fb;border:1px solid var(--line2);border-radius:9px;padding:6px 10px;margin-bottom:5px;font-size:12px;display:flex;gap:8px;align-items:center;line-height:1.35}
-.acts li::before{counter-increment:a;content:counter(a);background:var(--acc);color:var(--on-fill);width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:0 0 auto}
+.acts li{background:#f7f8fb;border:1px solid var(--line-soft);border-radius:9px;padding:6px 10px;margin-bottom:5px;font-size:12px;display:flex;gap:8px;align-items:center;line-height:1.35}
+.acts li::before{counter-increment:a;content:counter(a);background:var(--accent);color:var(--on-fill);width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:0 0 auto}
 .fix{display:flex;gap:7px}
-.fixbox{flex:1;background:#f7f8fb;border:1px solid var(--line2);border-radius:9px;padding:8px;text-align:center}
-.fixbox .cur{font-size:12px;color:var(--dim)}.fixbox .new{font-size:23px;font-weight:800;margin:1px 0;color:var(--acc)}
+.fixbox{flex:1;background:#f7f8fb;border:1px solid var(--line-soft);border-radius:9px;padding:8px;text-align:center}
+.fixbox .cur{font-size:12px;color:var(--ink-2)}.fixbox .new{font-size:23px;font-weight:800;margin:1px 0;color:var(--accent)}
 .fixbox .dlt{font-size:12px;font-weight:700}
-.up{color:var(--red)}.down{color:var(--grn)}.same{color:var(--gray)}
+.up{color:var(--critical)}.down{color:var(--capital)}.same{color:var(--calm)}
 .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .kv .box{background:#fff;padding:6px 9px}
-.kv .box b{display:block;font-size:14px;font-weight:700}.kv .box span{font-size:12px;color:var(--dim)}
+.kv .box b{display:block;font-size:14px;font-weight:700}.kv .box span{font-size:12px;color:var(--ink-2)}
 .mvrow{display:flex;gap:7px;margin-top:5px}
-.mvcard{flex:1;border:1px solid var(--line2);border-radius:9px;padding:7px 10px;background:#f7f8fb}
-.mvcard .lbl{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:5px}
+.mvcard{flex:1;border:1px solid var(--line-soft);border-radius:9px;padding:7px 10px;background:#f7f8fb}
+.mvcard .lbl{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:5px}
 .mvcard .dt{font-size:15px;font-weight:800;margin-top:1px}
-.mvcard.sale .dt{color:var(--grn)}.mvcard.ent .dt{color:var(--blue)}
-.mvcard .qt{font-size:12px;color:var(--dim)}
+.mvcard.sale .dt{color:var(--capital)}.mvcard.ent .dt{color:var(--steady)}
+.mvcard .qt{font-size:12px;color:var(--ink-2)}
 .sdbadge{display:inline-block;font-size:12px;font-weight:700;background:#fef9c3;border:1px solid #fde047;color:#854d0e;border-radius:20px;padding:1px 8px;margin-inline-start:6px}
 canvas{display:block;width:100%;border-radius:12px}
-.legend{font-size:12px;color:var(--dim);margin-top:4px;line-height:1.45}
+.legend{font-size:12px;color:var(--ink-2);margin-top:4px;line-height:1.45}
 .cantknow{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 .cantknow .ck{font-size:12px;background:var(--blueL);border:1px solid #bfdbfe;color:#1e40af;padding:2px 8px;border-radius:20px}
 body.dark .cantknow .ck{border-color:#2b3a63;color:#93b4f5}
-.empty{color:var(--dim);padding:40px;text-align:center;font-size:13.5px}
+.empty{color:var(--ink-2);padding:40px;text-align:center;font-size:13.5px}
 /* EMPTY_EXP: הודעת הריק בטבלה גדולה וברורה יותר; וכפתורי ייצוא שאינם זמינים — חיוורים, בלי ההדגשה הכתומה */
 #tbl td.empty{font-size:15px;color:var(--ink-2)}
 #phdExp .btn.na{opacity:.45;cursor:not-allowed}#phdExp #exportXls.na{box-shadow:none;transform:none}
-.explain{background:var(--accL);border:1px solid var(--accBorder);color:var(--accD);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:700}
-.explain:hover{background:var(--acc);color:var(--on-fill);border-color:var(--acc)}
+.explain{background:var(--accent-bg);border:1px solid var(--accent-line);color:var(--accent-ink);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:700}
+.explain:hover{background:var(--accent);color:var(--on-fill);border-color:var(--accent)}
 .modalwrap{display:none;position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.45);align-items:center;justify-content:center}
 .modalwrap.open{display:flex}
 .modal{background:#fff;border-radius:14px;width:min(720px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
-.modal .mhd{position:sticky;top:0;background:var(--acc);color:var(--on-fill);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.modal .mhd{position:sticky;top:0;background:var(--accent);color:var(--on-fill);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
 .modal .mhd b{font-size:14px}.modal .mhd .x{cursor:pointer;font-size:18px;line-height:1;opacity:.9}.modal .mhd .x:hover{opacity:1}
 .modal .mbody{padding:14px 16px}
 /* EXCL_FILE — חלון קובץ המוחרגים (שני הכלים) */
@@ -604,12 +599,12 @@ body.dark .cantknow .ck{border-color:#2b3a63;color:#93b4f5}
 .excl .exrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 10px}
 .excl details{margin:0 0 8px}.excl summary{cursor:pointer;font-weight:700}
 .extbl{width:100%;border-collapse:collapse;font-size:12.5px}.extbl th,.extbl td{text-align:start;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
-.extbl th{position:sticky;top:44px;background:var(--surface,#fff)}.extbl td.d{color:var(--gray)}.extbl .btn{padding:2px 8px;font-size:12px}
+.extbl th{position:sticky;top:44px;background:var(--surface,#fff)}.extbl td.d{color:var(--calm)}.extbl .btn{padding:2px 8px;font-size:12px}
 #tpd .dexcl span{color:var(--ink)}
 .calc{border:1px solid var(--line);border-radius:11px;margin-bottom:12px;overflow:hidden}
 .calc .ch{background:#f7f8fb;padding:9px 12px;font-weight:700;font-size:13px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.calc .ch .res{font-size:16px;color:var(--acc);font-weight:800}
-.calc .formula{font-family:"Courier New",monospace;font-size:12.5px;background:var(--accL);color:var(--accD);padding:8px 12px;border-bottom:1px dashed var(--accBorder)}
+.calc .ch .res{font-size:16px;color:var(--accent);font-weight:800}
+.calc .formula{font-family:"Courier New",monospace;font-size:12.5px;background:var(--accent-bg);color:var(--accent-ink);padding:8px 12px;border-bottom:1px dashed var(--accent-line)}
 .calc table{width:100%;font-size:12.5px}
 .sapprev{padding:14px 16px}.sapprev .sapsrc{font-size:12.5px;color:var(--ink-2);margin-bottom:10px}
 .sapprev .sapnote{padding:9px 12px;font-size:12.5px;color:var(--ink-2)}
@@ -618,18 +613,18 @@ body.dark .cantknow .ck{border-color:#2b3a63;color:#93b4f5}
 .sapprev td.sapn{width:5.5em;text-align:end;font-family:var(--num);font-weight:700;white-space:nowrap}
 .mi.act .btn.na{opacity:.5;cursor:not-allowed}
 .sapprev .row{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap}
-.calc td{padding:6px 12px;border-bottom:1px solid var(--line2)}
+.calc td{padding:6px 12px;border-bottom:1px solid var(--line-soft)}
 /* EXPL_WRAP: ה-td הכללי הוא nowrap, ו-.calc חותך (overflow:hidden). שורות ההסבר
    הארוכות נחתכו: בדוח האמיתי (5.12) ב-1,220 פריטים, עד כ-600px מחוץ למסגרת. כאן הן נשברות. */
 .calc td{white-space:normal;overflow-wrap:break-word}.calc td:first-child{width:46%}
-.calc td:first-child{color:var(--dim)}.calc td:last-child{text-align:left;font-weight:700;font-family:"Courier New",monospace}
-.calc tr.step td{background:#fbfcfe}.calc tr.total td{background:var(--grnL);font-weight:800}.calc tr.total td:last-child{color:var(--grn)}
-.flag{margin:0 12px 12px;padding:9px 11px;border-radius:9px;font-size:12.5px;line-height:1.5;border-inline-start:4px solid var(--org);background:var(--orgL)}
-.flag.crit{border-color:var(--red);background:var(--redL)}
-.flag.info{border-color:var(--acc);background:var(--accL)}
-.flag b{color:var(--red)}.flag.info b{color:var(--accD)}
-.mrpline{font-size:12px;color:var(--dim);padding:7px 12px;border-top:1px solid var(--line2)}
-.toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%) translateY(20px);background:var(--ink);color:var(--panel);padding:9px 16px;border-radius:10px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:300;box-shadow:var(--shadowH)}
+.calc td:first-child{color:var(--ink-2)}.calc td:last-child{text-align:left;font-weight:700;font-family:"Courier New",monospace}
+.calc tr.step td{background:#fbfcfe}.calc tr.total td{background:var(--capital-bg);font-weight:800}.calc tr.total td:last-child{color:var(--capital)}
+.flag{margin:0 12px 12px;padding:9px 11px;border-radius:9px;font-size:12.5px;line-height:1.5;border-inline-start:4px solid var(--high);background:var(--high-bg)}
+.flag.crit{border-color:var(--critical);background:var(--critical-bg)}
+.flag.info{border-color:var(--accent);background:var(--accent-bg)}
+.flag b{color:var(--critical)}.flag.info b{color:var(--accent-ink)}
+.mrpline{font-size:12px;color:var(--ink-2);padding:7px 12px;border-top:1px solid var(--line-soft)}
+.toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%) translateY(20px);background:var(--ink);color:var(--surface);padding:9px 16px;border-radius:10px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:300;box-shadow:var(--shadowH)}
 .toast.show{opacity:1;transform:translateX(50%) translateY(0)}
 @media(max-width:1180px){
   .dash{grid-template-columns:minmax(210px,1fr) minmax(450px,2fr);grid-template-rows:auto minmax(500px,1fr) minmax(420px,.8fr) minmax(340px,.65fr)}
@@ -641,14 +636,14 @@ body.dark .cantknow .ck{border-color:#2b3a63;color:#93b4f5}
 /* מרכז עבודה יומי — פריסה תפעולית צפופה */
 body{background:#f5f6f8}
 .top{height:56px;gap:12px;padding:0 16px}
-.bld{font-family:var(--num);font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--dimmer);border:1px solid var(--line);padding:0 4px;margin-inline-start:6px;white-space:nowrap;cursor:help}.brand .mk{width:30px;height:30px;border-radius:7px}.brand .nm b{font-size:13px}.titleblock{gap:0}.top .ttl{font-size:14px}
+.bld{font-family:var(--num);font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--ink-3);border:1px solid var(--line);padding:0 4px;margin-inline-start:6px;white-space:nowrap;cursor:help}.brand .mk{width:30px;height:30px;border-radius:7px}.brand .nm b{font-size:13px}.titleblock{gap:0}.top .ttl{font-size:14px}
 .dash{padding:8px 12px 12px;gap:8px;grid-template-columns:230px minmax(520px,1fr) 360px;grid-template-rows:auto minmax(510px,1fr) minmax(290px,.5fr)}
 .widget{border-radius:8px;border-color:#d9dee7;box-shadow:0 1px 1px rgba(16,24,40,.03)}
 .whead{padding:8px 11px;background:#fff;border-bottom:1px solid #e9edf2;cursor:default}.whead .hnd,.whead .wx,.rz{display:none!important}.whead .wt{font-size:12px;letter-spacing:.1px}.whead .wsub{font-size:12px}
 .wkpi{border:none;background:transparent;box-shadow:none;overflow:visible}.wkpi .whead{display:none}.wkpi .wbody{overflow:visible}
 .kpis{padding:0;gap:7px;grid-template-columns:repeat(8,minmax(0,1fr))}.kpi{border-radius:7px;padding:7px 9px;gap:7px;background:#fff;border-color:#dce2ea}.kpi .ic{width:29px;height:29px;border-radius:7px;font-size:13px}.kpi .l{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpi .v{font-size:21px}
 .wfilters{background:#fbfcfd}.wfilters .wbody{overflow:auto}.fbody{padding:10px}.fgroup{margin-bottom:9px}.fgroup label.tl{font-size:12px;margin-bottom:4px}.qsearch,.ddbtn{border-radius:6px;padding:7px 9px;font-size:12px}.toggle{font-size:12px;padding:4px 0}.fclear{border-radius:6px;padding:7px}
-.wqueue{background:#fff}.wqueue .qbody{padding:8px 9px 0}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:7px}.tab{min-width:0;border-radius:6px;padding:6px 8px}.tab::before{display:none}.tab .t{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tab .n{font-size:18px}.tab .m{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tab.sel{border-width:1px;box-shadow:inset 0 -3px 0 var(--c,var(--acc))}
+.wqueue{background:#fff}.wqueue .qbody{padding:8px 9px 0}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:7px}.tab{min-width:0;border-radius:6px;padding:6px 8px}.tab::before{display:none}.tab .t{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tab .n{font-size:18px}.tab .m{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tab.sel{border-width:1px;box-shadow:inset 0 -3px 0 var(--c,var(--accent))}
 .phd{padding:7px 10px}.phd .title{font-size:12.5px}.phd .sub{font-size:12px}thead th{font-size:12px;background:#f7f8fa}th .thc{padding:8px}td{padding:7px 8px;font-size:12px}.pager{padding:7px 10px;font-size:12px}
 .wdetail{background:#fff}.wdetail .ohead{padding:10px 12px}.ohead h2{font-size:14px}.opad{padding:9px 12px;grid-template-columns:1fr;gap:8px}.sec h3{font-size:12px}.msg,.acts li{font-size:12px}.kv .box b{font-size:13px}.kv .box span{font-size:12px}.fixbox .new{font-size:19px}
 .wmoves .qbody{padding:7px 9px 0}.wmoves .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -657,31 +652,31 @@ body{background:#f5f6f8}
 /* ============ מנוע החלטות (v0.13) ============ */
 .wkpi{min-height:52px}
 .kpi.mny .v{font-size:19px}
-.kpi.mny.rev .v{color:var(--red)}.kpi.mny.cap .v{color:var(--blue)}
-.kpi.mny .sub{font-size:12px;color:var(--dim);margin-top:1px}
+.kpi.mny.rev .v{color:var(--critical)}.kpi.mny.cap .v{color:var(--steady)}
+.kpi.mny .sub{font-size:12px;color:var(--ink-2);margin-top:1px}
 .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:0 0 auto;background:#fafbfd}
-.seg button{border:none;background:none;font-family:inherit;font-size:12px;padding:6px 10px;cursor:pointer;color:var(--dim);border-inline-start:1px solid var(--line2);white-space:nowrap}
+.seg button{border:none;background:none;font-family:inherit;font-size:12px;padding:6px 10px;cursor:pointer;color:var(--ink-2);border-inline-start:1px solid var(--line-soft);white-space:nowrap}
 .seg button:first-child{border-inline-start:none}
-.seg button:hover{color:var(--accD);background:var(--accL)}
-.seg button.on{background:var(--acc);color:var(--on-fill);font-weight:700}
+.seg button:hover{color:var(--accent-ink);background:var(--accent-bg)}
+.seg button.on{background:var(--accent);color:var(--on-fill);font-weight:700}
 body.dark .seg{background:#232833}
 .phd .seg{margin-inline-start:auto}
 .phd .seg button{padding:5px 9px;font-size:12px}
-tr.cutrow td{background:linear-gradient(90deg,var(--redL),transparent);border-top:2px dashed var(--red);border-bottom:1px solid var(--line2);
- font-size:12px;font-weight:700;color:var(--red);padding:6px 9px;white-space:normal}
+tr.cutrow td{background:linear-gradient(90deg,var(--critical-bg),transparent);border-top:2px dashed var(--critical);border-bottom:1px solid var(--line-soft);
+ font-size:12px;font-weight:700;color:var(--critical);padding:6px 9px;white-space:normal}
 body.dark tr.cutrow td{background:linear-gradient(90deg,#3a1d21,transparent)}
 /* CRIT-1 (2.12): היה opacity:.62 — מתחת לסף הניגודיות (2.6:1 על «שווי עודף», 3.4:1 על דגם ותיאור).
    ההנמכה נשארת, בצבע טקסט שעובר 4.5:1 בבהיר ובכהה. */
 #tbl tbody tr.below td,#tbl tbody tr.below td *{color:var(--ink-3)}
 td.act1{white-space:normal;min-width:180px;max-width:320px;line-height:1.35}
-.rank{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:6px;background:var(--neutralL);
- color:var(--dim);font-size:12px;font-weight:800}
+.rank{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:6px;background:var(--calm-bg);
+ color:var(--ink-2);font-size:12px;font-weight:800}
 /* COLOR1: הפריטים שמעל קו ה-80% ב«מלאי עודף» — בולטים בדיו, לא באדום (אין כאן לקוח ממתין) */
-.rank.hi{background:var(--neutralL);color:var(--ink)}
+.rank.hi{background:var(--calm-bg);color:var(--ink)}
 .stake{font-weight:800;white-space:nowrap}
-.stake.short{color:var(--red)}.stake.cap{color:var(--blue)}.stake.qty{color:var(--red);font-variant-numeric:tabular-nums}
-.cum{font-size:12px;color:var(--dim)}
-.sug{color:var(--acc);font-weight:700;font-size:12px;margin-inline-start:3px}
+.stake.short{color:var(--critical)}.stake.cap{color:var(--steady)}.stake.qty{color:var(--critical);font-variant-numeric:tabular-nums}
+.cum{font-size:12px;color:var(--ink-2)}
+.sug{color:var(--accent);font-weight:700;font-size:12px;margin-inline-start:3px}
 @media(max-width:1180px){.wkpi{min-height:104px}}
 @media(max-width:760px){.dash{flex-direction:column}.wkpi{min-height:0;flex:0 0 auto}}
 
@@ -747,23 +742,17 @@ td.act1{white-space:normal;min-width:180px;max-width:320px;line-height:1.35}
     שימושים בטוקן, ו-`--shadow:none` — כלומר לכלי הייתה מערכת צבע
     ואפס מערכת צורה. זה מה שגרם לו להיראות שטוח וזוויתי.
     סולם אחד לרדיוס, סולם אחד לעומק, ומכאן כל רכיב חדש נבנה מהם. */
- --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:18px; --r-xl:24px; --r-pill:999px;
+ --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:18px; --r-pill:999px;
  --e-1:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.08);
  --e-2:0 4px 8px -2px rgba(16,24,40,.08),0 2px 4px -2px rgba(16,24,40,.05);
- --e-3:0 14px 24px -6px rgba(16,24,40,.12),0 4px 8px -4px rgba(16,24,40,.06);
  --r-card:12px;
  --shadow-card:0 1px 2px rgba(11,21,34,.07),0 6px 18px rgba(11,21,34,.08);
 
- /* ---- שמות ישנים. אותם ערכים בדיוק, עד שהשימושים יוחלפו ---- */
- --bg:#F3F5F8; --panel:#FFFFFF; --panel2:#F7F8FA; --panel0:#F3F5F8;
- --dim:#444F62; --dimmer:#5F6A7D; --soft:#444F62; --line2:#ECEFF3;
- --acc:#3149C9; --accD:#2A3FB0; --accL:#EDF0FC; --accBorder:#C9D1F4;
- --red:#BF281D; --redL:#FCEBE9; --redInk:#FDF3F2;
- --org:#965000; --orgL:#FDF1DE;
- --grn:#16714A; --grnL:#E3F3EA;
- --blue:#3149C9; --blueL:#EDF0FC;
- --purple:#583EAF; --purpleL:#EFEBFB;
- --gray:#59647A; --neutral:#8792A4; --neutralL:#EEF1F5; --bar:#58698A;
+ /* ---- TOKENS (23.12): השמות הישנים (acc, red, dim, panel…) אוחדו לשמות התפקיד שלמעלה; tokens.test נועל.
+    --blueL נשאר: בקו «מדף» הוא גוון אחר מ---steady-bg, ואיחוד היה משנה צבע ---- */
+ --redInk:#FDF3F2;
+ --blueL:#EDF0FC;
+ --neutral:#8792A4; --bar:#58698A;
 
  /* ---- טיפוגרפיה ----
     הסולם החדש נכנס כשמות. הגדלים הישנים נשארים, וזו החלטה ולא דחייה.
@@ -784,12 +773,11 @@ td.act1{white-space:normal;min-width:180px;max-width:320px;line-height:1.35}
     הסולם הישן נשאר בדיוק כפי שהוא. 480 בדיקות ומאות כללי CSS
     נשענים עליו, והשינוי כאן הוא *מעליו* ולא בתוכו:
       f-lg 19  →  f-num 30  →  f-hero 72     (יחס 1.58 ואז 2.4) */
- --f-micro:12px; --f-base:13.5px; --f-num:30px; --f-hero:72px;
+ --f-base:13.5px; --f-num:30px; --f-hero:72px;
  --f-xs:12px; --f-sm:12px; --f-md:13px; --f-lg:19px; --f-xl:24px;   /* D1: אין טקסט מתחת ל-12px */
 
  /* ---- צורה ---- */
  --shadow:none; --shadowH:0 8px 24px rgba(15,18,22,.18);
- --r:0;          /* כרטיסים, טבלה, פאנלים — קצה חד */
  --r-ctl:6px;    /* פקדים בלבד. ההבחנה בין מה שלוחצים למה שקוראים */
 }
 body.dark{
@@ -811,7 +799,6 @@ body.dark{
     צל שחור אינו נראה, ומה שמפריד משטחים הוא הקצה המואר. */
  --e-1:0 0 0 1px rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.4);
  --e-2:0 0 0 1px rgba(255,255,255,.05),0 4px 10px rgba(0,0,0,.45);
- --e-3:0 0 0 1px rgba(255,255,255,.06),0 14px 28px rgba(0,0,0,.5);
  /* הרצועה במצב כהה בהירה מהרקע ולא כהה ממנו — משטח מורם. ההפרש
     מהרקע הוא 1.31 בלבד, ולכן הגבול נשען גם על קו ולא על הצבע לבדו. */
  --shell:#0B1018;
@@ -825,18 +812,12 @@ body.dark{
  --shell-btn:#1F2735; --shell-btn-h:#2A3446;
  --shadow-card:0 1px 2px rgba(0,0,0,.42),0 6px 18px rgba(0,0,0,.34);
 
- --bg:#0F131A; --panel:#171C25; --panel2:#1C222C; --panel0:#0F131A;
- --dim:#B3BBC8; --dimmer:#98A2B2; --soft:#B3BBC8; --line2:#222933;
- --acc:#8DA4FF; --accD:#A3B5FF; --accL:#222B47; --accBorder:#34406A;
- --red:#FF8D82; --redL:#3A1F1D; --redInk:#2A1614;
- --org:#F0B35F; --orgL:#372A17;
- --grn:#6CD09D; --grnL:#173326;
- --blue:#8DA4FF; --blueL:#222B47;
- --purple:#BBA9FF; --purpleL:#2A2445;
- --gray:#AAB3C2; --neutral:#7E8DA3; --neutralL:#262D38; --bar:#8FA2C0;
+ --redInk:#2A1614;
+ --blueL:#222B47;
+ --neutral:#7E8DA3; --bar:#8FA2C0;
  --shadow:none; --shadowH:0 10px 30px rgba(0,0,0,.55);
 }
-body{font-family:"Heebo","Segoe UI",Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--ink)}
+body{font-family:"Heebo","Segoe UI",Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;background:var(--paper);color:var(--ink)}
 /* ============ RADIUS_SCALE — במקום «קצוות חדים בכל הממשק» ============
    כאן ישב כלל אחד שאיפס `border-radius` על ארבעים מחלקות בבת אחת.
    הוא שריד מכיוון עיצובי קודם, והוא — ולא עשרות החלטות נפרדות —
@@ -858,97 +839,95 @@ body{font-family:"Heebo","Segoe UI",Arial,Helvetica,sans-serif;font-variant-nume
    שתי הצהרות מפורשות שמאפסות אותו («הווידג׳טים מאבדים את המסגרת
    שלהם — הרקע שייך לאזור העבודה»), וזו החלטת פריסה ולא שריד.
    להכניס אותו לסולם היה מרמז שהוא מעוגל בזמן שהוא לא. */
-.badge,.chip,.fchip,.rq,.cp,.dn,.agebadge,.avb,.markbadge,.kbd,.rank
+.badge,.chip,.fchip,.cp,.dn,.agebadge,.markbadge,.kbd,.rank
  {border-radius:var(--r-pill)}
-.btn,.bpri,.bsec,.qbtn,.sxls,.seg,.sinput,.qsearch,.ddbtn,.fclear,.explain,
+.btn,.bpri,.bsec,.seg,.qsearch,.ddbtn,.fclear,.explain,
 .updated,.tab,.kpi,.top input[type=month],.colpop input,.colpop .rng input
  {border-radius:var(--r-sm)}
-.menu,.ddpanel,.colpop,.modal,.marknote,.sres,.spanel,.kv,
-.acts li,.fixbox,.mvcard,.snone,.msg,.calc,.flag,.toast
+.menu,.ddpanel,.colpop,.modal,.marknote,.kv,
+.acts li,.fixbox,.mvcard,.msg,.calc,.flag,.toast
  {border-radius:var(--r-md)}
 canvas{border-radius:0}
 /* משטחים — עוקבים אחרי הערכה במקום לבן קשיח */
-.top,.widget,.wqueue,.wdetail,.wfilters,.whead,.menu,.ddpanel,.colpop,.modal{background:var(--panel)}
-.kpi,.tab,.acts li,.fixbox,.mvcard,.kv .box,.calc .ch,.calc tr.step td,.updated,.btn,.cp,.dn,.qbtn,.sxls,.fchip,.rq,.kbd,
-.qsearch,.ddbtn,.sinput,.seg,.marknote,.fclear,.top input[type=month]{background:var(--panel2);color:var(--ink)}
-thead th{background:var(--bg);color:var(--dimmer);text-transform:uppercase;letter-spacing:.08em;font-size:12px}
-tbody tr:hover{background:var(--panel2)}
-tbody tr.sel{background:var(--accL)}
-td{border-bottom:1px solid var(--line2)}
+.top,.widget,.wqueue,.wdetail,.wfilters,.whead,.menu,.ddpanel,.colpop,.modal{background:var(--surface)}
+.kpi,.tab,.acts li,.fixbox,.mvcard,.kv .box,.calc .ch,.calc tr.step td,.updated,.btn,.cp,.dn,.fchip,.kbd,
+.qsearch,.ddbtn,.seg,.marknote,.fclear,.top input[type=month]{background:var(--surface-2);color:var(--ink)}
+thead th{background:var(--paper);color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr.sel{background:var(--accent-bg)}
+td{border-bottom:1px solid var(--line-soft)}
 .top,.whead,.phd,.tabs,.pager{border-color:var(--line)}
 .top{border-bottom:2px solid var(--line)}
 .widget{border:1px solid var(--line)}
-.dash{background:var(--bg)}
+.dash{background:var(--paper)}
 /* מספרים בפונט ייעודי */
-.kpi .v,.tab .n,.fixbox .new,.stake,.opn,.mvcard .dt,.calc .ch .res,.obj,.rank,.aside-num{font-family:var(--num);font-weight:800}
-.brand .mk{background:var(--acc);color:var(--panel);border-radius:0;font-family:var(--num)}
+.kpi .v,.tab .n,.fixbox .new,.stake,.opn,.mvcard .dt,.calc .ch .res,.obj,.rank{font-family:var(--num);font-weight:800}
+.brand .mk{background:var(--accent);color:var(--surface);border-radius:0;font-family:var(--num)}
 /* אריח המדד הבוער — כמו במוקאפ */
 .kpis{grid-template-columns:1.6fr repeat(7,minmax(0,1fr));gap:0;border:1px solid var(--line)}
 .kpi{border:0;border-inline-end:1px solid var(--line);padding:12px 14px;flex-direction:column;align-items:flex-start;gap:2px}
 .kpi:last-child{border-inline-end:0}
 .kpi .ic{display:none}
-.kpi .l{font-size:12px;font-weight:600;color:var(--dim)}
+.kpi .l{font-size:12px;font-weight:600;color:var(--ink-2)}
 .kpi .v{font-size:30px;letter-spacing:-.5px}
-.kpi .sub{font-size:12px;color:var(--dimmer)}
-#kpis .kpi:first-child{background:var(--red);color:var(--redInk)}
+.kpi .sub{font-size:12px;color:var(--ink-3)}
+#kpis .kpi:first-child{background:var(--critical);color:var(--redInk)}
 #kpis .kpi:first-child .l{color:var(--redInk);font-weight:700}
 #kpis .kpi:first-child .v{color:var(--redInk);font-size:40px}
 #kpis .kpi:first-child .sub{color:var(--redInk);opacity:.9}
-.kpi.urgent{background:var(--panel2)}.kpi.urgent .v{color:var(--red)}
-.kpi.mny.cap .v{color:var(--blue)}
+.kpi.mny.cap .v{color:var(--steady)}
 /* טאבים בסגנון המוקאפ */
 .tabs{gap:0;border:1px solid var(--line);border-bottom:0}
 .tab{border:0;border-inline-end:1px solid var(--line);border-top:4px solid transparent;padding:9px 12px}
 .tab:last-child{border-inline-end:0}
-.tab.sel{background:var(--panel2);border-top-color:var(--c,var(--red));box-shadow:none}
+.tab.sel{background:var(--surface-2);border-top-color:var(--c,var(--critical));box-shadow:none}
 .tab .t{font-size:12px;font-weight:600;color:var(--ink)}
 .tab .n{font-size:24px;color:var(--c,var(--ink))}
-.tab .m{color:var(--dimmer)}
+.tab .m{color:var(--ink-3)}
 /* כרטיס הפריט — בלוק ההחלטה */
 .wdetail .ohead{border-bottom:2px solid var(--line)}
-.opn{font-family:var(--num);font-size:16px;color:var(--acc);direction:ltr;text-align:start}
-.sec h3{text-transform:uppercase;letter-spacing:.1em;color:var(--dimmer);font-size:12px}
+.opn{font-family:var(--num);font-size:16px;color:var(--accent);direction:ltr;text-align:start}
+.sec h3{text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);font-size:12px}
 /* המונה ברשימת הפעולות הוא עיגול, לא ריבוע */
-.acts li::before{border-radius:50%;background:var(--acc);color:var(--panel)}
-.fixbox{border:1px solid var(--line);border-inline-start:4px solid var(--acc)}
-.fixbox .new{color:var(--acc);font-size:26px}
-.explain,.btn.pri{background:var(--acc);color:var(--panel);border-color:var(--acc);font-weight:700}
-.explain:hover,.btn.pri:hover{background:var(--accD);border-color:var(--accD)}
-.msg.err{background:var(--redL);border-inline-start:3px solid var(--red)}
-.msg.warn{background:var(--orgL);border-inline-start:3px solid var(--org)}
+.acts li::before{border-radius:50%;background:var(--accent);color:var(--surface)}
+.fixbox{border:1px solid var(--line);border-inline-start:4px solid var(--accent)}
+.fixbox .new{color:var(--accent);font-size:26px}
+.explain,.btn.pri{background:var(--accent);color:var(--surface);border-color:var(--accent);font-weight:700}
+.explain:hover,.btn.pri:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+.msg.err{background:var(--critical-bg);border-inline-start:3px solid var(--critical)}
+.msg.warn{background:var(--high-bg);border-inline-start:3px solid var(--high)}
 .badge{border-radius:0;font-weight:600}
 .dot{border-radius:0;width:4px;height:22px;vertical-align:middle}
-.stake.short{color:var(--red)}.stake.cap{color:var(--blue)}.stake.qty{color:var(--red);font-variant-numeric:tabular-nums}
-.cutrow td{background:var(--redL);border-top:2px solid var(--red)}
+.stake.short{color:var(--critical)}.stake.cap{color:var(--steady)}.stake.qty{color:var(--critical);font-variant-numeric:tabular-nums}
+.cutrow td{background:var(--critical-bg);border-top:2px solid var(--critical)}
 body.dark .diag.warn{background:#2a2210;border-bottom-color:#6b5313;color:#d8b45e}
 body.dark .cantknow .ck{background:var(--blueL);border-color:#2b3a4d;color:#9ec2e6}
 body.dark .sdbadge{background:#332a10;border-color:#6b5313;color:#d8b45e}
-body.dark .msg.info{background:var(--blueL)}body.dark .msg.idea{background:var(--purpleL)}
-body.dark .msg.ok{background:var(--grnL)}
-body.dark .snone,body.dark .fclear{border-color:var(--line)}
-body.dark .sres mark{background:#5c4a12;color:#fff}
+body.dark .msg.info{background:var(--blueL)}body.dark .msg.idea{background:var(--trend-bg)}
+body.dark .msg.ok{background:var(--capital-bg)}
+body.dark .fclear{border-color:var(--line)}
 
 /* ============ Stage B-C — פריסה קבועה ============
    לפי design/stage-bc-full-screen.dc.html, שנמחק באותו ניקוי. */
-.dash{padding:0;gap:0;grid-template-columns:220px minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg);overflow:hidden}
+.dash{padding:0;gap:0;grid-template-columns:220px minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr) auto;background:var(--paper);overflow:hidden}
 .widget{border:0;border-radius:0;box-shadow:none;min-height:0}
 .whead{display:none}
-.wkpi{grid-column:1 / -1;grid-row:1;min-height:0;background:var(--panel)}
-.wfilters{grid-column:1;grid-row:2 / span 2;border-inline-end:2px solid var(--line);background:var(--bg)}
-.wqueue{grid-column:2;grid-row:2;background:var(--panel)}
-.wmoves{grid-column:2;grid-row:3;border-top:2px solid var(--line);background:var(--panel0);max-height:34vh}
-.wdetail{grid-column:3;grid-row:2 / span 2;border-inline-start:2px solid var(--line);background:var(--panel)}
+.wkpi{grid-column:1 / -1;grid-row:1;min-height:0;background:var(--surface)}
+.wfilters{grid-column:1;grid-row:2 / span 2;border-inline-end:2px solid var(--line);background:var(--paper)}
+.wqueue{grid-column:2;grid-row:2;background:var(--surface)}
+.wmoves{grid-column:2;grid-row:3;border-top:2px solid var(--line);background:var(--paper);max-height:34vh}
+.wdetail{grid-column:3;grid-row:2 / span 2;border-inline-start:2px solid var(--line);background:var(--surface)}
 .wfilters .whead{display:flex;background:transparent;padding:16px 16px 0;border:0}
-.wfilters .wt{font-family:var(--num);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dimmer);font-weight:700}
+.wfilters .wt{font-family:var(--num);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:700}
 /* מדדים */
 .kpis{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr 1fr;gap:0;border:0;border-bottom:2px solid var(--line);padding:0}
-.kpi{border:0;border-inline-start:1px solid var(--line);padding:18px;display:flex;flex-direction:column;justify-content:center;gap:0;background:var(--panel)}
+.kpi{border:0;border-inline-start:1px solid var(--line);padding:18px;display:flex;flex-direction:column;justify-content:center;gap:0;background:var(--surface)}
 .kpi:first-child{border-inline-start:0}
-.kpi .l{font-size:13px;color:var(--dim);font-weight:500}
+.kpi .l{font-size:13px;color:var(--ink-2);font-weight:500}
 .kpi .v{font-family:var(--num);font-size:32px;font-weight:800;line-height:1.1;margin-top:2px;color:var(--ink)}
-.kpi .mny{font-size:13px;color:var(--dim)}
-.kpi .mny.warn{color:var(--org)}
-#kpis .kpi.burn{background:var(--red);color:var(--redInk);padding:18px 22px}
+.kpi .mny{font-size:13px;color:var(--ink-2)}
+.kpi .mny.warn{color:var(--high)}
+#kpis .kpi.burn{background:var(--critical);color:var(--redInk);padding:18px 22px}
 #kpis .kpi.burn .l{font-size:13px;font-weight:700;color:var(--redInk)}
 #kpis .kpi.burn .row{display:flex;align-items:baseline;gap:14px;margin-top:4px}
 #kpis .kpi.burn .v{font-size:52px;color:var(--redInk);margin:0}
@@ -958,21 +937,21 @@ body.dark .sres mark{background:#5c4a12;color:#fff}
 .qbody{padding:0}
 .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:0;margin:0;border:0;border-bottom:2px solid var(--line)}
 .tab{flex:1 1 0;min-width:132px;padding:10px 14px 12px;border:0;border-top:4px solid var(--c,var(--neutral));border-inline-end:1px solid var(--line);background:transparent}
-.tab:hover{transform:none;box-shadow:none;background:var(--panel2)}
-.tab.sel{background:var(--panel2);box-shadow:none}
+.tab:hover{transform:none;box-shadow:none;background:var(--surface-2)}
+.tab.sel{background:var(--surface-2);box-shadow:none}
 .tab .t{font-size:13px;font-weight:600;color:var(--ink)}
 .tab .nrow{display:flex;align-items:baseline;gap:8px}
 .tab .n{font-family:var(--num);font-size:22px;font-weight:800;line-height:1;color:var(--ink);margin:0}
-.tab .m{font-size:12px;color:var(--dim);margin-top:2px}
+.tab .m{font-size:12px;color:var(--ink-2);margin-top:2px}
 .qpanel{margin:0;border:0}
 .phd{padding:12px 18px;border-bottom:1px solid var(--line);gap:12px;align-items:baseline}
 .phd .title{font-size:16px;font-weight:700}
-.phd .sub,.phd #phdSub{font-size:13px;color:var(--dim)}
+.phd .sub,.phd #phdSub{font-size:13px;color:var(--ink-2)}
 /* טבלה */
 .rows table{font-size:14px}
-thead th{background:var(--panel0)}
+thead th{background:var(--paper)}
 th .thc{padding:10px}
-td{padding:12px 10px;border-bottom:1px solid var(--line2)}
+td{padding:12px 10px;border-bottom:1px solid var(--line-soft)}
 /* עמודת המק״ט בקטלוג רחבה יותר בכוונה; הכותרת שלה מקבלת את אותו ריווח
    כדי שהטקסט יתחיל באותו קו (ראה #tbl thead th[data-ck="cPn"]) */
 td.pnc{padding:12px 18px;border-inline-start:4px solid var(--neutral);font-family:var(--num);font-weight:700;font-size:15px;
@@ -1074,7 +1053,7 @@ body:has(#welcome:not([hidden])) .top{z-index:430}
 .welsub{font-size:16px;line-height:1.6;color:var(--ink-2);margin:0 auto 22px;max-width:46ch}
 .welgo{font-size:16px!important;padding:12px 26px!important;display:inline-flex;align-items:center;gap:8px}
 .welnote{font-size:13.5px;color:var(--ink-2);margin:14px auto 0;max-width:52ch;line-height:1.55}
-.welnote.priv{color:var(--dim);margin-top:8px}
+.welnote.priv{color:var(--ink-2);margin-top:8px}
 .wellinks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px}
 .wlink{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;
  font:inherit;font-size:13.5px;color:var(--accent);font-weight:700;cursor:pointer}
@@ -1087,12 +1066,12 @@ body:has(#welcome:not([hidden])) .top{z-index:430}
 .demobar[hidden]{display:none}
 /* ============ היכרות קצרה ============ */
 .tour{position:fixed;z-index:430;inset-block-end:22px;inset-inline-start:50%;transform:translateX(50%);
- width:min(460px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--accent);
+ width:min(460px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--accent);
  border-radius:12px;box-shadow:var(--shadowH);padding:16px 18px}
 .tour[hidden]{display:none}
 .tourhd{display:flex;align-items:baseline;gap:10px;margin-bottom:7px}
 .tourhd b{font-size:15px;font-weight:800;color:var(--ink)}
-.tourn{font-family:var(--num);font-size:12px;color:var(--dim);margin-inline-start:auto}
+.tourn{font-family:var(--num);font-size:12px;color:var(--ink-2);margin-inline-start:auto}
 .tourtx{font-size:14px;line-height:1.65;color:var(--ink-2);margin:0 0 14px}
 .tourbtns{display:flex;gap:8px;align-items:center}
 .tourbtns .pri{margin-inline-start:auto}
@@ -1101,10 +1080,6 @@ body:has(#welcome:not([hidden])) .top{z-index:430}
 .demobar button{font:inherit;font-size:12.5px;background:var(--high);color:var(--on-fill);
  border:0;border-radius:6px;padding:5px 12px;cursor:pointer;font-weight:700}
 @media(max-width:760px){.welbox h1{font-size:22px}.welsub{font-size:14.5px}}
-.briefbox{width:min(980px,100%)}
-.briefhd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.briefhd b{font-size:var(--f-lg);font-weight:800}
-.briefhd span{font-size:var(--f-md);color:var(--ink-2)}
 .briefdiag{background:var(--high-bg);color:var(--high);border-inline-start:3px solid var(--high);
   padding:9px 12px;font-size:var(--f-md);font-weight:700;margin-bottom:12px}
 .briefcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px}
@@ -1115,10 +1090,6 @@ body:has(#welcome:not([hidden])) .top{z-index:430}
   font-variant-numeric:tabular-nums;line-height:1.25;margin-top:3px}
 .bcard .bs{font-size:var(--f-sm);color:var(--ink-2);margin-top:3px;line-height:1.5}
 .bcard .bs b{font-family:var(--num);font-variant-numeric:tabular-nums}
-.briefline{display:flex;align-items:center;gap:8px;padding:5px 12px;background:var(--surface-2);
-  border-bottom:1px solid var(--line);font-size:var(--f-sm);color:var(--ink-2)}
-.briefline button{border:0;background:none;color:var(--accent);font-weight:700;
-  font-family:inherit;font-size:var(--f-sm);cursor:pointer;text-decoration:underline}
 @media(max-width:720px){.briefcards{grid-template-columns:1fr}}
 
 
@@ -1176,7 +1147,7 @@ body:has(#welcome:not([hidden])) .top{z-index:430}
    המצבים, ולכן היא צריכה את הפלטה שנועדה לרקע כהה. נמדד:
    שבב-על-מסילה 6.54–9.29, דיו-על-שבב 6.54–9.29. */
 .rail{--critical:#FF7B7B;--high:#F0A93C;--steady:#6BA0FF;--capital:#4FC48A;
- --trend:#B49BEA;--calm:#8B9AB0;--acc:#6BA0FF}
+ --trend:#B49BEA;--calm:#8B9AB0}
 .rail .tab.navtab .nico{flex:0 0 auto;width:28px;height:28px;border-radius:var(--r-pill);
  background:var(--c,var(--shell-track));color:var(--shell);display:grid;place-items:center;
  font-size:13px;line-height:1;opacity:1;text-align:center;
@@ -1253,9 +1224,9 @@ body:has(#welcome:not([hidden])) .top{z-index:430}
 #line>.lband{flex:1 1 0;min-width:0}
 #line>.lmail{flex:1 0 100%}
 .lpo{display:flex;align-items:center;flex:0 0 auto;padding:6px 0 0}
-.lpo .lpob{font:inherit;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.lpo .lpob[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.lpo .lpob:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.lpo .lpob{font:inherit;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.lpo .lpob[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.lpo .lpob:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ============ המסילה בלי צבעי תחום ============
    שבעה צבעים לשבעה תחומים — ואחד מהם האדום של «קריטי», על התחום
@@ -1272,7 +1243,7 @@ body:has(#welcome:not([hidden])) .top{z-index:430}
    מהכלל: מגירת הפריט, שצפה מעל הטבלה וחייבת משטח אטום משלה. בלעדיו
    שורות הטבלה נראו מבעד לכרטיס. */
 .dash .widget:not(.wdetail){border:0;border-radius:0;background:transparent;box-shadow:none}
-.dash .wdetail{background:var(--panel)}
+.dash .wdetail{background:var(--surface)}
 /* כותרות הווידג'טים והידיות יורדות — אין כאן גרירה. היוצא מהכלל:
    כותרת מסילת הסינון, שנושאת את ה-✕ המקפל אותה. */
 .dash .widget:not(.wfilters)>.whead,.dash .rz{display:none!important}
@@ -1316,7 +1287,7 @@ body:has(#welcome:not([hidden])) .top{z-index:430}
    טעות בבדיקה אלא מרווח שלא היה: הריפוד כאן מצומצם כדי שיהיה. */
 .dash .wfilters .fbody{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;
   padding:4px 0 5px;overflow:visible;flex:0 0 auto;
-  border-block-end:1px solid var(--line2)}
+  border-block-end:1px solid var(--line-soft)}
 .dash .wfilters .nlq{margin:0;flex:1 1 240px;min-width:200px}
 .dash .wfilters #sidefilters{display:contents}
 .dash .wfilters .fgroup{margin:0;display:flex;align-items:center;gap:6px;flex:0 0 auto}
@@ -1328,13 +1299,11 @@ body:has(#welcome:not([hidden])) .top{z-index:430}
 .dash .wfilters .chips:empty{display:none}
 .wqueue{flex:1 1 auto;min-height:0;padding:8px 14px 12px;display:flex}
 .wmoves{display:none}
-body.moves-on .wmoves{display:flex;flex:1 1 auto;min-height:0;padding:8px 14px 12px}
-body.moves-on .wqueue{display:none}
 /* תור העבודה והפאנל יושבים זה לצד זה; הפאנל בצד הסיום (שמאל ב-RTL) */
 .wqueue .wbody{flex:1;min-height:0;display:flex;flex-direction:column;
- background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+ background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
 .wdetail{position:fixed;inset-block:calc(var(--top-h,58px) + 0px) 0;inset-inline-end:0;
- width:var(--panel-w,420px);z-index:35;background:var(--panel);border-inline-start:1px solid var(--line);
+ width:420px;z-index:35;background:var(--surface);border-inline-start:1px solid var(--line);
  box-shadow:0 0 24px rgba(16,24,40,.10);display:none;flex-direction:column}
 body.dopen .wdetail{display:flex}
 /* אין כאן ריפוד גורף ל-.dash: מי שמחליט אם הפאנל דוחף או מכסה הוא
@@ -1432,9 +1401,9 @@ body.freeze #tbl thead th:nth-child(2),body.freeze #tbl tbody td:nth-child(2){in
 body.freeze.freeze3 #tbl thead th:nth-child(3),body.freeze.freeze3 #tbl tbody td:nth-child(3){
  position:sticky;inset-inline-start:var(--fz2,160px);z-index:4}
 body.freeze #tbl thead th:nth-child(-n+3){z-index:6}
-body.freeze #tbl tbody tr td:nth-child(-n+3){background:var(--panel)}
+body.freeze #tbl tbody tr td:nth-child(-n+3){background:var(--surface)}
 body.freeze #tbl tbody tr:hover td:nth-child(-n+3){background:var(--surface-2)}
-body.freeze #tbl tbody tr.sel td:nth-child(-n+3){background:var(--accL)}
+body.freeze #tbl tbody tr.sel td:nth-child(-n+3){background:var(--accent-bg)}
 body.freeze #tbl tbody tr.grp td{position:static;background:none}
 /* הקצה שמסמן שיש עוד מימין */
 body.freeze.freeze3 #tbl tbody td:nth-child(3),
@@ -1448,7 +1417,7 @@ body.freeze:not(.freeze3) #tbl thead th:nth-child(2){
    תצוגה — «לפי החלטה» ו«לפי ספק» הן שתי פריסות שונות, ולכן שתי
    רשימות שמורות. */
 .colspick{display:none;position:fixed;z-index:130;width:250px;padding:9px;
- background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);
+ background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);
  box-shadow:var(--shadowH);font-size:var(--f-sm)}
 .colspick.open{display:block}
 .colspick .cph{font-weight:800;color:var(--ink);margin:0 0 2px}
@@ -1470,12 +1439,12 @@ body.freeze:not(.freeze3) #tbl thead th:nth-child(2){
 #tbl thead th.dragging,#movtbl thead th.dragging{opacity:.45}
 #tbl thead th.dropto,#movtbl thead th.dropto{box-shadow:inset 0 0 0 2px var(--accent)}
 .colspick .cpa{display:flex;justify-content:space-between;gap:8px;margin-top:8px;
- border-top:1px solid var(--line2);padding-top:8px}
+ border-top:1px solid var(--line-soft);padding-top:8px}
 .colspick .cpa button{border:1px solid var(--line);background:var(--surface);
  color:var(--ink-2);border-radius:var(--r-ctl);padding:5px 11px;cursor:pointer;
  font-family:inherit;font-size:var(--f-sm);font-weight:700}
 .colspick .cpa button.ok{background:var(--accent);color:var(--on-fill);border-color:var(--accent)}
-#kpiTog,#denTog,#colsBtn,#colsBtnM{border:0;background:none;color:var(--dim);font-size:var(--f-sm);font-weight:700;
+#kpiTog,#denTog,#colsBtn,#colsBtnM{border:0;background:none;color:var(--ink-2);font-size:var(--f-sm);font-weight:700;
  padding:2px 7px;border-radius:var(--r-ctl);cursor:pointer;white-space:nowrap}
 #kpiTog:hover,#denTog:hover,#colsBtn:hover,#colsBtnM:hover{background:var(--surface-2);color:var(--ink)}
 #denTog.on,#colsBtn.on,#colsBtnM.on{color:var(--accent-ink);background:var(--accent-bg)}
@@ -1527,7 +1496,7 @@ body.dense #tbl tbody tr[data-i] td>*{vertical-align:middle}
 .tab.navtab.mini .t{font-size:var(--f-sm);font-weight:700}
 .tab.navtab.mini .nico{font-size:12.5px}
 .tab.navtab.mini .bdg{font-size:12px;padding:0 6px}
-.tab.navtab.mini.sel{background:var(--surface);box-shadow:inset 0 0 0 1px var(--c,var(--acc));opacity:1}
+.tab.navtab.mini.sel{background:var(--surface);box-shadow:inset 0 0 0 1px var(--c,var(--accent));opacity:1}
 .tab.navtab.mini.sel .t,.tab.navtab.mini.sel .nico{color:var(--ink)}
 .tabs.nostat .tab.navtab .m.stat{display:none}
 .tabs.nowhat .tab.navtab .m.what{display:none}
@@ -1568,19 +1537,19 @@ tr.sev0>td.rnk,tr.sev0 td.pnc{border-inline-start-color:var(--calm)}
    את ספרת האחדות מרופטת — ההפך ממה שעמודת מספרים צריכה. start מיישר
    את האחדות, כמו בכל גיליון עברי. */
 td.num{text-align:start;font-family:var(--num);font-variant-numeric:tabular-nums}
-td.dsc{color:var(--soft)}
+td.dsc{color:var(--ink-2)}
 /* התיאור האנגלי כשהחיפוש פגע בו: שורה שנייה, קטנה יותר
    ובדימוי מוותר — הוא הסבר למה השורה כאן, לא הכותרת שלה.
    `unicode-bidi:isolate` כדי שטקסט לטיני לא ישבור את סדר השורה ה-RTL. */
-.odsce{font-size:var(--f-sm);color:var(--dim);margin-top:2px;
+.odsce{font-size:var(--f-sm);color:var(--ink-2);margin-top:2px;
  unicode-bidi:isolate;direction:ltr;text-align:right}
-.sgi .d.den{color:var(--dim);font-size:var(--f-xs);
+.sgi .d.den{color:var(--ink-2);font-size:var(--f-xs);
  unicode-bidi:isolate;direction:ltr;text-align:right}
-.dsc .den{display:block;font-size:var(--f-xs);color:var(--dim);
+.dsc .den{display:block;font-size:var(--f-xs);color:var(--ink-2);
  unicode-bidi:isolate;direction:ltr;text-align:right;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis}td.dim{color:var(--dim)}td.strong{font-weight:700}
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}td.dim{color:var(--ink-2)}td.strong{font-weight:700}
 tbody tr.sel{background:#212832}
-body:not(.dark) tbody tr.sel{background:var(--accL)}
+body:not(.dark) tbody tr.sel{background:var(--accent-bg)}
 .spark{display:inline-flex;align-items:flex-end;gap:2px;height:26px;width:96px;direction:ltr}
 .spark .sb{flex:1 1 0;min-width:2px;background:var(--bar);display:block}
 .anoms{display:flex;flex-direction:column;gap:5px}
@@ -1588,7 +1557,7 @@ body:not(.dark) tbody tr.sel{background:var(--accL)}
 .anom.s{--c:var(--high);background:var(--high-bg);color:var(--high)}
 .anom.d{--c:var(--trend);background:var(--trend-bg);color:var(--trend)}
 /* FIRST_FULL — «צריכה ראשונה»: עובדה על ההיסטוריה, כמו פיק וצניחה; בצבע משלה */
-.anom.f{--c:var(--purple);background:var(--purpleL);color:var(--purple)}
+.anom.f{--c:var(--trend);background:var(--trend-bg);color:var(--trend)}
 
 /* ============ פיק וצניחה — שפה אחת בשני המסכים ============
    נמדד לפני: בספארקליין הפיק היה --acc (כחול המערכת) והצניחה --red,
@@ -1597,20 +1566,20 @@ body:not(.dark) tbody tr.sel{background:var(--accL)}
    פיק=--high, צניחה=--trend, בשניהם. האדום משתחרר לחומרה 3 בלבד. */
 .spark .sb.s{background:var(--high)}
 .spark .sb.d{background:var(--trend)}
-td.miss .neg{color:var(--red);font-weight:700}
-td.miss .warnq{color:var(--org);font-weight:700}
-td.miss .posq{color:var(--dim)}
-#tbl td .posq{color:var(--dim)}
+td.miss .neg{color:var(--critical);font-weight:700}
+td.miss .warnq{color:var(--high);font-weight:700}
+td.miss .posq{color:var(--ink-2)}
+#tbl td .posq{color:var(--ink-2)}
 /* כרטיס פריט */
 .wdetail .detail{overflow:hidden}
 .ohead{padding:16px 18px;border-bottom:2px solid var(--line)}
 .ohead .opn{font-family:var(--num);font-size:17px;font-weight:800;direction:ltr;unicode-bidi:isolate;text-align:right;color:var(--ink)}
-.ohead h2{font-size:14px;color:var(--soft);font-weight:400;margin:2px 0 0}
-.dcs{padding:18px;border-bottom:2px solid var(--line);background:var(--panel2);border-inline-start:4px solid var(--acc);flex:0 0 auto}
-.dcl{font-family:var(--num);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--acc)}
+.ohead h2{font-size:14px;color:var(--ink-2);font-weight:400;margin:2px 0 0}
+.dcs{padding:18px;border-bottom:2px solid var(--line);background:var(--surface-2);border-inline-start:4px solid var(--accent);flex:0 0 auto}
+.dcl{font-family:var(--num);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--accent)}
 .dca{font-size:20px;font-weight:700;margin-top:8px;line-height:1.3}
-.dcq{font-family:var(--num);font-size:38px;font-weight:800;line-height:1;margin-top:6px;color:var(--acc)}
-.dcs2{font-size:14px;color:var(--dim);margin-top:4px}
+.dcq{font-family:var(--num);font-size:38px;font-weight:800;line-height:1;margin-top:6px;color:var(--accent)}
+.dcs2{font-size:14px;color:var(--ink-2);margin-top:4px}
 /* ============ רצועת המספרים ============
    חמישה מספרים בשורה אחת, המספר גדול והתווית קטנה מתחתיו — כך
    שהעין קוראת קודם את הכמויות ורק אחר כך את המילים. */
@@ -1618,7 +1587,7 @@ td.miss .posq{color:var(--dim)}
 .hhead h2{margin:0;font-size:17px;font-weight:800;color:var(--ink)}
 .hhead .hsub{font-size:var(--f-sm);color:var(--ink-3)}
 /* ============ בריאות המלאי ============ */
-.captop{flex:0 0 auto;padding:8px 0 10px;border-block-end:1px solid var(--line2);margin-block-end:6px}
+.captop{flex:0 0 auto;padding:8px 0 10px;border-block-end:1px solid var(--line-soft);margin-block-end:6px}
 .ctiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ctile{display:flex;flex-direction:column;gap:1px;padding:7px 10px;min-width:0;
  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);
@@ -1633,7 +1602,7 @@ td.miss .posq{color:var(--dim)}
 #capTop.mini .ctile.other{flex:0 1 auto}#capTop.mini .ctile.other .cm{display:none}   /* מקופל: רק המספר, כדי שהשורה לא תישבר — הסכומים בפירוט */
 td.num .unit{color:var(--ink-3);font-weight:400}
 /* CRIT5: הטבלה היא עצירת Tab אחת — חצים בתוכה; טבעת מיקוד על הטבלה כולה */
-#tbl:focus-visible,#movtbl:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#tbl:focus-visible,#movtbl:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ctile .cn{font-family:var(--num);font-variant-numeric:tabular-nums;
  font-size:20px;font-weight:800;color:var(--ink);line-height:1.1}
 .ctile .ct{font-size:var(--f-sm);font-weight:700;color:var(--ink-2)}
@@ -1675,7 +1644,7 @@ td.num .unit{color:var(--ink-3);font-weight:400}
 .hcard{background:var(--surface);border:1px solid var(--line);
  border-radius:var(--r-card);overflow:hidden;min-width:0}
 .hcard h3{display:flex;align-items:center;gap:8px;margin:0;
- padding:9px 12px;border-bottom:1px solid var(--line2);
+ padding:9px 12px;border-bottom:1px solid var(--line-soft);
  font-size:var(--f-md);font-weight:700;color:var(--ink)}
 .hcard .hic{width:20px;height:20px;border-radius:6px;display:flex;
  align-items:center;justify-content:center;font-size:12px;flex:0 0 auto}
@@ -1691,7 +1660,7 @@ td.num .unit{color:var(--ink-3);font-weight:400}
 .hcard .hgo:hover{background:var(--accent-bg)}
 .hlist{display:flex;flex-direction:column}
 .hrow{display:flex;align-items:center;gap:10px;width:100%;text-align:start;
- border:0;border-bottom:1px solid var(--line2);background:none;cursor:pointer;
+ border:0;border-bottom:1px solid var(--line-soft);background:none;cursor:pointer;
  font-family:inherit;font-size:var(--f-sm);color:var(--ink-2);padding:6px 12px}
 .hrow:last-child{border-bottom:0}
 .hrow:hover{background:var(--surface-2)}
@@ -1723,7 +1692,7 @@ body.home-on #w_queue .phd #gseg,body.home-on .pager{display:none}
 .cstrip{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .cstrip .cs{display:flex;flex-direction:column;align-items:center;gap:1px;
  min-width:58px;padding:5px 8px;border-radius:var(--r-ctl);
- background:var(--surface-2);border:1px solid var(--line2)}
+ background:var(--surface-2);border:1px solid var(--line-soft)}
 .cstrip .cs b{font-family:var(--num);font-variant-numeric:tabular-nums;
  font-size:16px;font-weight:800;color:var(--ink);line-height:1.1}
 .cstrip .cs i{font-style:normal;font-size:12px;color:var(--ink-3);white-space:nowrap}
@@ -1740,14 +1709,14 @@ body.home-on #w_queue .phd #gseg,body.home-on .pager{display:none}
  color:var(--ink-3);line-height:1.15}
 .pstrip .ps em b{font-weight:800;color:var(--ink)}
 .pstrip .ps.pf{font-size:12px;font-weight:700;color:var(--ink-3);
- padding:1px 7px;border-radius:999px;border:1px solid var(--line2)}
+ padding:1px 7px;border-radius:999px;border:1px solid var(--line-soft)}
 .pstrip .ps.pf.in{color:var(--ink);border-color:var(--accent)}
 .dcb{display:flex;gap:8px;margin-top:14px}
 /* ============ אזור ההחלטה המאוחד ============ */
-.dcql{font-family:inherit;font-size:13px;font-weight:600;color:var(--dim);
+.dcql{font-family:inherit;font-size:13px;font-weight:600;color:var(--ink-2);
  margin-inline-start:8px;letter-spacing:0}
 .dcmk{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;
- color:var(--dim);margin-bottom:5px}
+ color:var(--ink-2);margin-bottom:5px}
 .dcmore{margin-top:13px}
 .dcmore ul{margin:0;padding-inline-start:18px;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
 .dcwhy{margin-top:13px;display:flex;flex-direction:column;gap:5px}
@@ -1757,9 +1726,9 @@ body.home-on #w_queue .phd #gseg,body.home-on .pager{display:none}
 .dcwhat summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--ink-2)}
 .dcwhat p{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--ink-2)}
 .tags.attrs{margin:0}
-.bpri{font-family:inherit;font-size:14px;font-weight:700;background:var(--acc);border:0;color:var(--bg);padding:10px 16px;cursor:pointer}
-.bpri:hover{background:var(--accD)}
-.bsec{font-family:inherit;font-size:14px;background:transparent;border:1px solid var(--line);color:var(--soft);padding:10px 16px;cursor:pointer}
+.bpri{font-family:inherit;font-size:14px;font-weight:700;background:var(--accent);border:0;color:var(--paper);padding:10px 16px;cursor:pointer}
+.bpri:hover{background:var(--accent-ink)}
+.bsec{font-family:inherit;font-size:14px;background:transparent;border:1px solid var(--line);color:var(--ink-2);padding:10px 16px;cursor:pointer}
 .bsec:hover{border-color:var(--neutral);color:var(--ink)}
 .opad{padding:16px 18px;grid-template-columns:1fr}
 /* תנועות */
@@ -1785,60 +1754,60 @@ body.home-on #w_queue .phd #gseg,body.home-on .pager{display:none}
 /* ============ מנוע חיפוש — שכבת עיצוב (v0.13) ============ */
 .qwrap{position:relative}
 .qwrap>label.tl{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.qkbd{font-family:var(--num);font-size:12px;font-weight:700;color:var(--dimmer);border:1px solid var(--line);
- padding:0 5px;line-height:15px;background:var(--panel2);letter-spacing:.06em}
-.qbox{display:flex;align-items:center;border:1px solid var(--line);background:var(--panel2);
+.qkbd{font-family:var(--num);font-size:12px;font-weight:700;color:var(--ink-3);border:1px solid var(--line);
+ padding:0 5px;line-height:15px;background:var(--surface-2);letter-spacing:.06em}
+.qbox{display:flex;align-items:center;border:1px solid var(--line);background:var(--surface-2);
  transition:border-color .12s,box-shadow .12s}
-.qbox:focus-within{border-color:var(--acc);box-shadow:inset 0 -2px 0 var(--acc)}
-.qbox .qico{flex:0 0 auto;padding-inline-start:8px;font-size:15px;color:var(--dimmer);line-height:1}
-.qbox:focus-within .qico{color:var(--acc)}
+.qbox:focus-within{border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.qbox .qico{flex:0 0 auto;padding-inline-start:8px;font-size:15px;color:var(--ink-3);line-height:1}
+.qbox:focus-within .qico{color:var(--accent)}
 .qbox input.qsearch{border:0;background:transparent;padding:8px 7px;font-size:12.5px;min-width:0;flex:1 1 auto;
  color:var(--ink)}
 .qbox input.qsearch:focus{background:transparent;border:0}
-.qclr{flex:0 0 auto;border:0;background:transparent;color:var(--dimmer);cursor:pointer;font-family:inherit;
+.qclr{flex:0 0 auto;border:0;background:transparent;color:var(--ink-3);cursor:pointer;font-family:inherit;
  font-size:12px;padding:0 8px;line-height:1;visibility:hidden}
-.qclr:hover{color:var(--red)}
+.qclr:hover{color:var(--critical)}
 .qbox.has .qclr{visibility:visible}
-.qstat{font-size:12px;margin-top:6px;color:var(--dim);line-height:1.5;min-height:17px}
+.qstat{font-size:12px;margin-top:6px;color:var(--ink-2);line-height:1.5;min-height:17px}
 .qstat b{font-family:var(--num);color:var(--ink);font-weight:700}
-.qstat.none{color:var(--org)}
+.qstat.none{color:var(--high)}
 /* חלונית תוצאות מרחפת */
-.qsug{position:fixed;z-index:80;display:none;background:var(--panel);border:1px solid var(--line);
+.qsug{position:fixed;z-index:80;display:none;background:var(--surface);border:1px solid var(--line);
  box-shadow:var(--shadowH);overflow:auto;border-radius:0}
 .qsug.open{display:block}
-.qsug .sgh{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);
+.qsug .sgh{position:sticky;top:0;z-index:1;background:var(--paper);border-bottom:1px solid var(--line);
  padding:7px 12px;font-family:var(--num);font-size:12px;letter-spacing:.11em;text-transform:uppercase;
- color:var(--dimmer);font-weight:700;display:flex;justify-content:space-between;gap:10px}
-.qsug .sgall{padding:8px 12px;border-bottom:1px solid var(--line);background:var(--accL);color:var(--acc);
+ color:var(--ink-3);font-weight:700;display:flex;justify-content:space-between;gap:10px}
+.qsug .sgall{padding:8px 12px;border-bottom:1px solid var(--line);background:var(--accent-bg);color:var(--accent);
  font-size:12px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.qsug .sgall:hover{background:var(--acc);color:var(--bg)}
-.qsug .sgi{padding:9px 12px;border-bottom:1px solid var(--line2);border-inline-start:3px solid var(--neutral);
+.qsug .sgall:hover{background:var(--accent);color:var(--paper)}
+.qsug .sgi{padding:9px 12px;border-bottom:1px solid var(--line-soft);border-inline-start:3px solid var(--neutral);
  cursor:pointer}
-.qsug .sgi.s3{border-inline-start-color:var(--red)}
-.qsug .sgi.s2{border-inline-start-color:var(--org)}
-.qsug .sgi:hover,.qsug .sgi.on{background:var(--panel2)}
-.qsug .sgi.on{box-shadow:inset 0 0 0 1px var(--accBorder)}
+.qsug .sgi.s3{border-inline-start-color:var(--critical)}
+.qsug .sgi.s2{border-inline-start-color:var(--high)}
+.qsug .sgi:hover,.qsug .sgi.on{background:var(--surface-2)}
+.qsug .sgi.on{box-shadow:inset 0 0 0 1px var(--accent-line)}
 .qsug .r1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .qsug .p{font-family:var(--num);font-weight:800;font-size:13.5px;direction:ltr;unicode-bidi:isolate;
  white-space:nowrap;color:var(--ink)}
-.qsug .m{font-family:var(--num);font-size:12px;font-weight:700;color:var(--dim);white-space:nowrap}
-.qsug .d{font-size:12px;color:var(--soft);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qsug .c{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:5px;font-size:12px;color:var(--dimmer)}
+.qsug .m{font-family:var(--num);font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.qsug .d{font-size:12px;color:var(--ink-2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qsug .c{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:5px;font-size:12px;color:var(--ink-3)}
 .qsug .c i{font-style:normal;border:1px solid var(--line);padding:1px 6px;white-space:nowrap}
-.qsug .sgf{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);
- padding:7px 12px;font-size:12px;color:var(--dimmer);line-height:1.7}
-.qsug .sgf b{font-family:var(--num);color:var(--acc);font-weight:700}
-.qsug .sgn{padding:16px 12px;font-size:12px;color:var(--dim);text-align:center}
+.qsug .sgf{position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--line);
+ padding:7px 12px;font-size:12px;color:var(--ink-3);line-height:1.7}
+.qsug .sgf b{font-family:var(--num);color:var(--accent);font-weight:700}
+.qsug .sgn{padding:16px 12px;font-size:12px;color:var(--ink-2);text-align:center}
 .qsug .rc{display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:12px;cursor:pointer;
- border-bottom:1px solid var(--line2);color:var(--dim)}
-.qsug .rc:hover,.qsug .rc.on{background:var(--panel2);color:var(--ink)}
+ border-bottom:1px solid var(--line-soft);color:var(--ink-2)}
+.qsug .rc:hover,.qsug .rc.on{background:var(--surface-2);color:var(--ink)}
 .qsug .rc b{font-weight:600}
 /* הדגשת התאמות */
-mark{background:var(--accL);color:var(--acc);padding:0 1px;font-weight:700;border-radius:0}
+mark{background:var(--accent-bg);color:var(--accent);padding:0 1px;font-weight:700;border-radius:0}
 body.dark mark{background:#24384c;color:#a8cdec}
-td .obj mark,.qsug .p mark{background:transparent;color:var(--acc);text-decoration:underline;text-underline-offset:3px;padding:0}
+td .obj mark,.qsug .p mark{background:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:0}
 /* נגישות מקלדת */
-button:focus-visible,input:focus-visible,label.btn:focus-visible,.tab:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button:focus-visible,input:focus-visible,label.btn:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
 /* ============ תקציב גובה — הרשימה מקבלת את המסך ============ */
 /* מדוד ב-1512x860: תור העבודה קיבל 178px (3 שורות מתוך 124). היעד: ~555px. */
@@ -1893,25 +1862,25 @@ body.probing .wqueue{transition:none}
 @media(prefers-reduced-motion:reduce){.wdetail,.wqueue{transition:none}}
 .wdetail .rz{display:none}
 .dclose{position:absolute;inset-block-start:9px;inset-inline-start:10px;z-index:2;
- width:26px;height:26px;border:1px solid var(--line);background:var(--panel);
- color:var(--dim);cursor:pointer;font-family:inherit;font-size:13px;line-height:1;
+ width:26px;height:26px;border:1px solid var(--line);background:var(--surface);
+ color:var(--ink-2);cursor:pointer;font-family:inherit;font-size:13px;line-height:1;
  display:flex;align-items:center;justify-content:center;padding:0}
-.dclose:hover{color:var(--red);border-color:var(--red)}
+.dclose:hover{color:var(--critical);border-color:var(--critical)}
 body:not(.dopen) .dclose{display:none}
-.dchip{border:1px solid var(--org);background:var(--orgL);color:var(--org);font-family:var(--num);
+.dchip{border:1px solid var(--high);background:var(--high-bg);color:var(--high);font-family:var(--num);
  font-size:12px;font-weight:700;padding:3px 9px;cursor:pointer;white-space:nowrap;line-height:1.4}
-.dchip:hover,.dchip.on{background:var(--org);color:var(--bg);border-color:var(--org)}
+.dchip:hover,.dchip.on{background:var(--high);color:var(--paper);border-color:var(--high)}
 .dchip[hidden]{display:none}
 /* כותרת קבוצה במצב "היום" */
-tr.grp td{background:var(--panel2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+tr.grp td{background:var(--surface-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
  border-inline-start:3px solid var(--gc,var(--neutral));padding:0 12px;height:28px;cursor:pointer;
  white-space:nowrap;overflow:hidden}
-tr.grp:hover td{background:var(--accL)}
+tr.grp:hover td{background:var(--accent-bg)}
 tr.grp b{font-size:12.5px;color:var(--gc,var(--ink))}
-tr.grp .gcar{font-family:var(--num);font-size:12px;color:var(--gc,var(--dim));margin-inline-end:7px}
+tr.grp .gcar{font-family:var(--num);font-size:12px;color:var(--gc,var(--ink-2));margin-inline-end:7px}
 tr.grp .gn{font-family:var(--num);font-size:12.5px;font-weight:800;color:var(--gc,var(--ink));margin-inline-start:8px}
-tr.grp .gs{font-size:12px;color:var(--dim);margin-inline-start:12px}
-tr.grp .gu{font-family:var(--num);font-size:12px;font-weight:700;color:var(--dim);float:left}/* CRIT-4: סכומי הכסף בכותרת הקבוצה בדיו, לא בצבע הסיווג */
+tr.grp .gs{font-size:12px;color:var(--ink-2);margin-inline-start:12px}
+tr.grp .gu{font-family:var(--num);font-size:12px;font-weight:700;color:var(--ink-2);float:left}/* CRIT-4: סכומי הכסף בכותרת הקבוצה בדיו, לא בצבע הסיווג */
 tr.grp.coll b,tr.grp.coll .gn{opacity:.75}
 /* בקטלוג יש עשר עמודות. ב-1180 הגרף החודשי יורד — הוא כפול לכרטיס הפריט,
    ובלעדיו כל שאר העמודות נכנסות בלי גלילה אופקית. */
@@ -1992,12 +1961,12 @@ td.pnc{padding:5px 14px;font-size:13px}
 .ohead h2{font-size:12.5px}
 
 /* חלקים מתקפלים — צלילה לפי דרישה במקום גלילה תמידית */
-.dsec{border:1px solid var(--line2);border-radius:7px;background:var(--panel2)}
+.dsec{border:1px solid var(--line-soft);border-radius:7px;background:var(--surface-2)}
 /* גרף הצריכה יושב ישירות ב-.opad ולא בתוך עמודה, כדי שיהיה ראשון
    בסדר הקריאה. ברוחב מלא הוא חוצה את שתי העמודות. */
 .opad>.dsec.wide,.opad>.sec.wide{grid-column:1/-1}
 .dsec>summary{cursor:pointer;list-style:none;padding:6px 10px;font-size:12px;font-weight:700;
- color:var(--dim);display:flex;align-items:center;gap:6px;user-select:none}
+ color:var(--ink-2);display:flex;align-items:center;gap:6px;user-select:none}
 .dsec>summary::-webkit-details-marker{display:none}
 .dsec>summary::before{content:'▸';font-size:12px;transition:transform .12s}
 .dsec[open]>summary::before{transform:rotate(-90deg)}
@@ -2059,32 +2028,32 @@ td.pnc{padding:5px 14px;font-size:13px}
 /* UX2 — פעולות הקובץ בכותרת המסך */
 .phdexp{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
 .phdexp>.btn[hidden]{display:none}
-.bulkbtn{font-family:inherit;font-size:12px;font-weight:700;background:var(--panel2);
- border:1px solid var(--line);color:var(--soft);padding:4px 10px;border-radius:3px;cursor:pointer;white-space:nowrap}
-.bulkbtn:hover{border-color:var(--acc);color:var(--acc)}
+.bulkbtn{font-family:inherit;font-size:12px;font-weight:700;background:var(--surface-2);
+ border:1px solid var(--line);color:var(--ink-2);padding:4px 10px;border-radius:3px;cursor:pointer;white-space:nowrap}
+.bulkbtn:hover{border-color:var(--accent);color:var(--accent)}
 .bulkmenu{display:none;position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:120;
- min-width:270px;background:var(--panel);border:1px solid var(--line);border-radius:4px;
+ min-width:270px;background:var(--surface);border:1px solid var(--line);border-radius:4px;
  box-shadow:0 8px 26px rgba(0,0,0,.28);padding:6px}
 .bulkmenu.open{display:block}
-.bulkmenu .bh{font-size:12px;color:var(--dim);padding:7px 9px 8px;border-bottom:1px solid var(--line2);
+.bulkmenu .bh{font-size:12px;color:var(--ink-2);padding:7px 9px 8px;border-bottom:1px solid var(--line-soft);
  margin-bottom:5px;line-height:1.5}
 .bulkmenu .bh b{color:var(--ink)}
 .bulkmenu button{display:block;width:100%;text-align:start;font-family:inherit;font-size:12.5px;
  background:transparent;border:0;color:var(--ink);padding:7px 9px;border-radius:3px;cursor:pointer}
-.bulkmenu button:hover{background:var(--panel2);color:var(--acc)}
-.bulkmenu button.clr{border-top:1px solid var(--line2);margin-top:4px;padding-top:8px;color:var(--dim)}
-.bulkmenu button.clr:hover{color:var(--red)}
+.bulkmenu button:hover{background:var(--surface-2);color:var(--accent)}
+.bulkmenu button.clr{border-top:1px solid var(--line-soft);margin-top:4px;padding-top:8px;color:var(--ink-2)}
+.bulkmenu button.clr:hover{color:var(--critical)}
 .toast.hasact{padding-inline-end:10px}
 .toast .tundo{font-family:inherit;font-size:12px;font-weight:700;background:transparent;
  border:1px solid currentColor;color:inherit;padding:2px 10px;border-radius:3px;cursor:pointer;
  margin-inline-start:10px;pointer-events:auto}
-.toast .tundo:hover{background:var(--panel);color:var(--ink)}
+.toast .tundo:hover{background:var(--surface);color:var(--ink)}
 .toast.show{pointer-events:auto}
 
 /* מקרא קיצורי המקלדת */
-.kbd{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--dim);white-space:nowrap}
+.kbd{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--ink-2);white-space:nowrap}
 .kbd b{font-family:var(--num);font-weight:700;border:1px solid var(--line);border-radius:4px;
- padding:0 4px;color:var(--soft);background:var(--panel2)}
+ padding:0 4px;color:var(--ink-2);background:var(--surface-2)}
 
 /* מסך גדול — הגובה הנוסף הולך לשורות, לא לאוויר */
 @media(min-height:1000px){
@@ -2102,7 +2071,7 @@ td.pnc{padding:5px 14px;font-size:13px}
 .wqueue .qbody{position:relative}
 .wqueue .qbody::before{content:'';position:absolute;top:0;inset-inline-start:0;width:26px;height:52px;
  z-index:3;pointer-events:none;opacity:0;transition:opacity .15s;
- background:linear-gradient(to var(--fadeDir,left),var(--panel),transparent)}
+ background:linear-gradient(to left,var(--surface),transparent)}
 .wqueue .qbody.tabsover::before{opacity:1}
 @media(max-width:1600px){ .tab{min-width:90px;padding:5px 8px 6px} .tab .t{font-size:12px} }
 @media(max-width:1400px){
@@ -2156,7 +2125,7 @@ tr.grp b,tr.grp .gn,tr.grp .gcar,.brand .mk,.qbox .qico{font-size:var(--f-md)}
 
 /* sm — משני: תיאורי קבוצה, פוטר, תוויות עזר */
 .phd .sub,.phd #phdSub,.pager,tr.grp .gs,tr.grp .gu,.updated,.bulkbtn,
-.tab .t,.top .rdlbl,.bulkmenu .bh,.bulkmenu button{font-size:var(--f-sm)}
+.tab .t,.bulkmenu .bh,.bulkmenu button{font-size:var(--f-sm)}
 
 /* xs — תוויות עמודה, מונים זעירים, פעולות שורה */
 thead th,th .thc,.rank,.sug,.plannerGreeting,.cp,.dn,.badge,
@@ -2174,8 +2143,8 @@ thead th,th .thc,.rank,.sug,.plannerGreeting,.cp,.dn,.badge,
    או כשהיא נבחרת — ולכן הם לא נספרים כרעש קבוע. */
 .ract{display:inline-flex;gap:4px;opacity:0;pointer-events:none;transition:opacity .1s ease}
 tbody tr:hover .ract,tbody tr.sel .ract,tbody tr:focus-within .ract{opacity:1;pointer-events:auto}
-td.note{color:var(--dim)}
-td .mut{color:var(--dimmer)}
+td.note{color:var(--ink-2)}
+td .mut{color:var(--ink-3)}
 
 /* רוחבי העמודות של "היום". אחרי שירדו שתי עמודות, הרוחב המשוחרר
    התחלק שווה בשווה בין העמודות המספריות והשאיר את התיאור צר מדי. */
@@ -2201,22 +2170,22 @@ td .mut{color:var(--dimmer)}
    ל«חוסר» שגם הוא אדום. כשכל שורה אדומה בשני מקומות, האדום כבר לא
    מבדיל בין שורה לשורה. אפס במלאי נשאר מודגש — הוא עובדה שמכריעה —
    אבל בדיו משני. האדום נשאר רק לכמות שלא תסופק (.stake, .neg). */
-#tbl td.zero{color:var(--dim);font-weight:700}
+#tbl td.zero{color:var(--ink-2);font-weight:700}
 #tbl td.prst{font-weight:600}
-#tbl td.prst.up{color:var(--acc)}
-#tbl td.prst.down,#tbl td.prst.check{color:var(--org)}
+#tbl td.prst.up{color:var(--accent)}
+#tbl td.prst.down,#tbl td.prst.check{color:var(--high)}
 #tbl td.prst.wait,#tbl td.prst.keep{color:var(--ink-2);font-weight:500}
 /* ZMC_PR2 — «לבדוק» בהעלאות (הסימולציה מצאה סיבה), ושני הטאבים של המסך */
-#tbl td.prst.rev{color:var(--org)}
-.proftabs{display:flex;gap:4px;padding:6px 10px 0;border-bottom:1px solid var(--line2)}
+#tbl td.prst.rev{color:var(--high)}
+.proftabs{display:flex;gap:4px;padding:6px 10px 0;border-bottom:1px solid var(--line-soft)}
 .proftab{font:inherit;font-size:12.5px;border:1px solid transparent;border-bottom:0;background:none;color:var(--ink-2);
  padding:5px 12px;border-radius:8px 8px 0 0;cursor:pointer;margin-bottom:-1px}
 .proftab .fn{font-variant-numeric:tabular-nums;color:var(--ink-3);margin-inline-start:4px}
 .proftab:hover{color:var(--ink)}
-.proftab.on{background:var(--surface);border-color:var(--line2);color:var(--ink);font-weight:700}
+.proftab.on{background:var(--surface);border-color:var(--line-soft);color:var(--ink);font-weight:700}
 .proftab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #tbl td.selc,#tbl th[data-ck="sel"]{width:30px;text-align:center;padding-inline:4px}
-#tbl .sapsel,#tbl .sapall{width:16px;height:16px;cursor:pointer;accent-color:var(--acc);margin:0;vertical-align:middle}
+#tbl .sapsel,#tbl .sapall{width:16px;height:16px;cursor:pointer;accent-color:var(--accent);margin:0;vertical-align:middle}
 .sapbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;
  background:var(--shell);color:var(--shell-ink);border-radius:var(--r-sm);margin:6px 0 0}
 .sapbar[hidden]{display:none}
@@ -2231,23 +2200,23 @@ td .mut{color:var(--dimmer)}
    הרוחב של הטבלה לא יזוז. */
 #tbl td.covc{width:88px;white-space:nowrap}
 #tbl .covb{display:inline-flex;vertical-align:middle;width:54px;height:9px;border-radius:2px;
- overflow:hidden;background:var(--line2);direction:rtl}
+ overflow:hidden;background:var(--line-soft);direction:rtl}
 #tbl .covb i{display:block;height:100%}
 #tbl .covb .s{background:var(--bar)}
-#tbl .covb .o{background:repeating-linear-gradient(135deg,var(--acc) 0 2px,transparent 2px 4px)}
-#tbl .covb .g{background:color-mix(in srgb,var(--red) 38%,transparent)}/* CRIT-4: החלק הלא מכוסה — אדום מרוכך; האדום המלא שמור למספר החוסר */
-#tbl .covb .u{background:repeating-linear-gradient(135deg,var(--red) 0 2px,var(--redL) 2px 4px)}
+#tbl .covb .o{background:repeating-linear-gradient(135deg,var(--accent) 0 2px,transparent 2px 4px)}
+#tbl .covb .g{background:color-mix(in srgb,var(--critical) 38%,transparent)}/* CRIT-4: החלק הלא מכוסה — אדום מרוכך; האדום המלא שמור למספר החוסר */
+#tbl .covb .u{background:repeating-linear-gradient(135deg,var(--critical) 0 2px,var(--critical-bg) 2px 4px)}
 #tbl .covp{display:inline-block;min-width:28px;margin-inline-start:5px;font-size:var(--f-xs);
  color:var(--ink-2);text-align:end}
 #tbl td.cust{color:var(--ink);font-weight:700}
-#tbl td.otw{color:var(--dimmer);font-weight:400}
+#tbl td.otw{color:var(--ink-3);font-weight:400}
 #tbl td.otw i{font-style:normal;font-size:12px;margin-inline-start:2px;opacity:.7}
 #tbl[data-track=short] td:nth-child(3){max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* סך היחידות של הקבוצה צף שמאלה וחרג מהטבלה ב-17 פיקסלים */
 tr.grp td{padding-inline-end:16px}
 /* מונה השורה במסלול "היום" אינו נתון — הוא סימן מקום. בלי גלולה אפורה
    מסביבו, השורה נשארת בלי אף אובייקט מצויר קבוע. */
-#tbl[data-track=short] .rank{background:transparent;color:var(--dimmer);min-width:0}
+#tbl[data-track=short] .rank{background:transparent;color:var(--ink-3);min-width:0}
 
 /* ==================== פחות קווים ====================
    נמדד לפני: 410 קצוות מצוירים על 221 אלמנטים.
@@ -2256,7 +2225,7 @@ tr.grp td{padding-inline-end:16px}
    2. כפתורי הפעולה בשורה ויתרו על המסגרת ונשענים על רקע בלבד.
    3. תיבת הכותרת של הטבלה מופרדת ברווח ובצבע, לא בקו.               */
 #tbl td{border-bottom:0}
-#tbl tbody tr{border-bottom:1px solid var(--line2)}
+#tbl tbody tr{border-bottom:1px solid var(--line-soft)}
 #tbl tbody tr.grp{border-bottom:0}
 /* ============ כותרת דביקה חייבת להיות אטומה ============
    הריפקטור «פחות קווים» החליף את מסגרת הכותרת ברווח וצבע, והעיף
@@ -2266,11 +2235,11 @@ tr.grp td{padding-inline-end:16px}
    היה rgba(0,0,0,0), ושתי שורות חפפו את רצועת הכותרת.
    `border-bottom:0` נשאר — הקו באמת מיותר, הוא יושב על ה-tr.
    מה שחוזר הוא רק האטימות. */
-#tbl thead th{border-bottom:0;background:var(--panel0)}
-#tbl thead tr{border-bottom:1px solid var(--line2)}
-.cp,.dn{border:0;background:var(--panel2)}
-.cp:hover,.dn:hover{background:var(--accL);color:var(--accD)}
-.dn{color:var(--grn)}
+#tbl thead th{border-bottom:0;background:var(--paper)}
+#tbl thead tr{border-bottom:1px solid var(--line-soft)}
+.cp,.dn{border:0;background:var(--surface-2)}
+.cp:hover,.dn:hover{background:var(--accent-bg);color:var(--accent-ink)}
+.dn{color:var(--capital)}
 
 /* ==================== החיפוש עלה לסרגל העליון ====================
    תיבת החיפוש ישבה בתוך מסילת הסינון, ולכן אי אפשר היה לקפל את
@@ -2281,7 +2250,7 @@ tr.grp td{padding-inline-end:16px}
 .top .qwrap>label.tl{display:none}
 .top .qwrap .qbox{margin:0}
 .top .qwrap .qstat{position:absolute;inset-inline-start:0;top:100%;white-space:nowrap;
- font-size:var(--f-xs);color:var(--dim);pointer-events:none}
+ font-size:var(--f-xs);color:var(--ink-2);pointer-events:none}
 
 /* מסילת הסינון מקופלת -> עמודת הרשת שלה נסגרת, אחרת נשארת רצועה
    ריקה של כ-220 פיקסלים והטבלה לא מתרחבת אליה. */
@@ -2291,7 +2260,7 @@ body.nofilters .wdetail{grid-column:1}
 
 /* הסרגל העליון קיבל את תיבת החיפוש ונשבר לשתי שורות */
 .top{flex-wrap:nowrap}
-.top .ttl,.top .rdlbl,.brand .nm b{white-space:nowrap}
+.top .ttl,.brand .nm b{white-space:nowrap}
 .brand .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
 .top .lc{flex:0 1 auto;min-width:0;overflow:hidden}
 .top .qwrap{width:208px}
@@ -2307,11 +2276,11 @@ body.nofilters .wdetail{grid-column:1}
    עכשיו: ✕ מקפל, הכפתור "סינון" בסרגל העליון פותח, והמצב נשמר.      */
 .wfilters .whead .wx{display:inline-flex!important;cursor:pointer;
  width:20px;height:20px;align-items:center;justify-content:center;
- border-radius:6px;color:var(--dimmer);font-size:var(--f-sm)}
-.wfilters .whead .wx:hover{background:var(--redL);color:var(--red)}
+ border-radius:6px;color:var(--ink-3);font-size:var(--f-sm)}
+.wfilters .whead .wx:hover{background:var(--critical-bg);color:var(--critical)}
 .wfilters .whead{justify-content:space-between}
 #filtBtn{position:relative}
-#filtBtn.on{background:var(--accL);border-color:var(--accBorder);color:var(--accD);font-weight:700}
+#filtBtn.on{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent-ink);font-weight:700}
 #filtBtn .fn{font-family:var(--num);font-weight:700}
 
 /* סיווג שחורג מרוב הקבוצה — נכתב בשורה, כי הכותרת לא מכסה אותו */
@@ -2321,16 +2290,16 @@ td.note .ocat{font-weight:700;color:var(--c,var(--ink));margin-inline-end:7px;wh
    סימון מוציא פריט מתור העבודה ברונג הראשון של classify. המנגנון,
    האחסון ב-localStorage וכפתור "בטל סימון" במגירה כולם היו קיימים —
    רק לא הייתה דרך להגיע אליהם אחרי שהפריט נעלם מהרשימה.        */
-#doneBtn.on{background:var(--grnL);border-color:var(--grn);color:var(--grn);font-weight:700}
+#doneBtn.on{background:var(--capital-bg);border-color:var(--capital);color:var(--capital);font-weight:700}
 #doneBtn .fn{font-family:var(--num);font-weight:700}
-#tbl .dn.undo{color:var(--acc);font-weight:700;background:var(--accL);padding:2px 9px}
-#tbl .dn.undo:hover{background:var(--acc);color:var(--on-fill)}
+#tbl .dn.undo{color:var(--accent);font-weight:700;background:var(--accent-bg);padding:2px 9px}
+#tbl .dn.undo:hover{background:var(--accent);color:var(--on-fill)}
 /* במסך הזה הפעולה היא כל העניין — היא לא מתחבאת עד ריחוף */
 body.mode-done #tbl .dn.undo{opacity:1;pointer-events:auto}
 /* CRIT-1 (2.12): «סמן כטופל» — פעולה ניטרלית; ירוק רק בריחוף. בקטלוג הוא יושב בתא המק״ט
    ונראה רק בשורה שמרחפים עליה, שנבחרה או שבפוקוס (Tab מגיע אליו ומציג אותו). */
 #tbl .dn[data-done]{color:var(--ink-2);background:transparent;border:1px solid var(--line);font-weight:600}
-#tbl .dn[data-done]:hover,#tbl .dn[data-done]:focus-visible{background:var(--grn);border-color:var(--grn);color:var(--on-fill)}
+#tbl .dn[data-done]:hover,#tbl .dn[data-done]:focus-visible{background:var(--capital);border-color:var(--capital);color:var(--on-fill)}
 #tbl tbody tr:not(:hover):not(.sel):not(:focus-within) td.pnc .dn[data-done]{opacity:0}
 
 /* הכפתור יושב בכותרת התור, ליד "סמן N פריטים" — הוא שייך לעבודה
@@ -2449,11 +2418,11 @@ body.toptight .top .lc .menuwrap>.btn>span[aria-hidden]:last-child{display:none}
     מ-‎body:not(.nofilters) .wfilters‎, והמגירה יצאה שקופה — הטבלה נראתה דרכה. */
  body:not(.nofilters) .fscrim{display:block;position:fixed;inset:0;z-index:88;background:rgba(15,26,41,.45)}
  body:not(.nofilters) .dash .wfilters{position:fixed;inset-inline:0;bottom:0;z-index:89;max-height:78vh;
-  height:auto!important;display:flex;flex-direction:column;align-items:stretch;background:var(--panel);
+  height:auto!important;display:flex;flex-direction:column;align-items:stretch;background:var(--surface);
   border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(15,26,41,.18)}
  .dash .wfilters>.whead{display:none}
  body:not(.nofilters) .dash .wfilters .fshead{display:flex;align-items:center;padding:10px 14px;
-  border-block-end:1px solid var(--line2);flex:0 0 auto}
+  border-block-end:1px solid var(--line-soft);flex:0 0 auto}
  .dash .wfilters .fshead b{font-size:17px}
  .dash .wfilters .fsx{margin-inline-start:auto;width:40px;height:40px;border:0;background:none;
   font-size:20px;color:var(--ink);cursor:pointer;border-radius:10px}
@@ -2477,7 +2446,7 @@ body.toptight .top .lc .menuwrap>.btn>span[aria-hidden]:last-child{display:none}
  #tbl thead{display:none}
  #tbl tbody{display:block}
  #tbl tbody tr[data-i]{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 12px;
-  padding:8px 12px;border-block-end:1px solid var(--line2);line-height:1.35}
+  padding:8px 12px;border-block-end:1px solid var(--line-soft);line-height:1.35}
  #tbl tbody tr[data-i]>td{display:block;padding:0;border:0;height:auto;width:auto!important;
   max-width:none!important;min-width:0!important;position:static!important;white-space:nowrap;
   background:none;box-shadow:none;font-size:13px!important}
@@ -2554,7 +2523,7 @@ body.toptight .top .lc .menuwrap>.btn>span[aria-hidden]:last-child{display:none}
 /* ============ חודש הבסיס — תווית גלויה ============ */
 .rdwrap{display:flex;flex-direction:column;gap:2px}
 .rdwrap .tl{font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
-.rdwrap .tl .hint{font-weight:500;color:var(--dim)}
+.rdwrap .tl .hint{font-weight:500;color:var(--ink-2)}
 .dsec summary .sumnote{font-weight:600;color:var(--high)}
 .dcnote{grid-column:1/-1;margin-top:8px;font-size:12px;line-height:1.6;color:var(--ink-2);
  background:var(--high-bg);border-inline-start:3px solid var(--high);
@@ -2593,7 +2562,7 @@ body.toptight .top .lc .menuwrap>.btn>span[aria-hidden]:last-child{display:none}
    הקיצוץ נעשה ב-JS ולא ב-CSS, כדי שלא יהיה ellipsis בצד הלא נכון;
    השם המלא יושב ב-title. */
 #tbl[data-track="short"] td.sup,#tbl[data-track="short"] td.mdl{
-  color:var(--dim);font-size:var(--f-sm);white-space:nowrap}
+  color:var(--ink-2);font-size:var(--f-sm);white-space:nowrap}
 #tbl[data-track="short"] td.age{width:64px}
 /* פריסת טבלה אוטומטית מחלקת את השארית לעמודה עם הכי מעט לחץ — וזו
    הייתה «שווי», שבלעה 172px בזמן שהתיאור נפל ל-601 והמגירה הפסיקה
@@ -2609,7 +2578,7 @@ body.toptight .top .lc .menuwrap>.btn>span[aria-hidden]:last-child{display:none}
    ל-short בלבד פשוט לא חל במסך שנפתח כברירת מחדל. */
 #tbl[data-track="short"] td.act1,#tbl[data-track="line"] td.act1{
   min-width:0;max-width:170px;white-space:nowrap;overflow:hidden;
-  text-overflow:ellipsis;font-size:var(--f-sm);color:var(--soft)}
+  text-overflow:ellipsis;font-size:var(--f-sm);color:var(--ink-2)}
 /* במסכים צרים התיאור והפעולה מתכווצים יחד. הם שני האלמנטים היחידים
    בשורה שהם טקסט חופשי, ולכן הם היחידים שיש בהם מה לוותר —
    כל השאר מספרים, וכל פיקסל שנחתך מהם הוא ספרה שנעלמת. */
@@ -2629,7 +2598,7 @@ body.toptight .top .lc .menuwrap>.btn>span[aria-hidden]:last-child{display:none}
 /* text-align:right — תא לטיני הוא עכשיו ltr, ובלי זה היה נצמד לשמאל
    ושובר את קו העמודה. תוכן שגולש מיושר להתחלה גם כך (CSS Text 3),
    ולכן ה-«…» נשאר בסוף הטקסט. */
-#tbl td.mdl{color:var(--dim);text-align:right}
+#tbl td.mdl{color:var(--ink-2);text-align:right}
 /* ברוחב צר הדגם מתכווץ יחד עם שאר הטקסט החופשי — והתיאור מוותר
    קצת יותר, כי הדגם נושא עכשיו חלק מהזיהוי שהיה רק בו. */
 @media(max-width:1560px){#tbl td.mdl,#tbl th[data-ck="model"]{min-width:64px;max-width:92px}}
@@ -2672,7 +2641,7 @@ body.toptight .top .lc .menuwrap>.btn>span[aria-hidden]:last-child{display:none}
 @media(max-width:1240px){
  #tbl tbody tr[data-i] .ract{width:0;overflow:visible;justify-content:flex-start}
  #tbl tbody tr[data-i] .ract>*{position:relative;z-index:3;
-  background:var(--panel);box-shadow:0 0 5px 3px var(--panel)}
+  background:var(--surface);box-shadow:0 0 5px 3px var(--surface)}
  #tbl tbody tr[data-i]:hover .ract>*{background:var(--surface-2);
   box-shadow:0 0 5px 3px var(--surface-2)}
  /* ============ הכפתורים יוצאים מהתא, אז התא לא חותך ============
@@ -2707,7 +2676,7 @@ body.toptight .top .lc .menuwrap>.btn>span[aria-hidden]:last-child{display:none}
    בדיוק כמו קודם (updatePush), ו-hfit מותאם אחריה. תצוגה בלבד. */
 #tbl.hfit tbody tr[data-i] .ract{width:0;overflow:visible;justify-content:flex-start}
 #tbl.hfit tbody tr[data-i] .ract>*{position:relative;z-index:3;
- background:var(--panel);box-shadow:0 0 5px 3px var(--panel)}
+ background:var(--surface);box-shadow:0 0 5px 3px var(--surface)}
 #tbl.hfit tbody tr[data-i]:hover .ract>*{background:var(--surface-2);
  box-shadow:0 0 5px 3px var(--surface-2)}
 #tbl.hfit tbody tr[data-i]:is(:hover,.sel,:focus-within) td:has(>.ract){overflow:visible}
@@ -2771,7 +2740,7 @@ body.probing #tbl[data-track="short"] td.sup,body.probing #tbl[data-track="line"
 #tbl[data-track="short"] td.mdl,#tbl[data-track="line"] td.mdl,
 #tbl[data-track="short"] td.age,#tbl[data-track="line"] td.age,
 #tbl[data-track="short"] td.rnk,#tbl[data-track="line"] td.rnk{
-  font-size:var(--f-sm);color:var(--dimmer)}
+  font-size:var(--f-sm);color:var(--ink-3)}
 /* «תקוע» ו«לקוח» הם המספרים שמניעים פעולה — הם נשארים במלוא המשקל.
    «מלאי» ו«משובץ» הם הקשר, ולכן יורדים רמה. */
 #tbl[data-track="short"] td.sched,#tbl[data-track="line"] td.sched{font-size:var(--f-sm)}
@@ -2785,14 +2754,14 @@ body.probing #tbl[data-track="short"] td.sup,body.probing #tbl[data-track="line"
    אספקה מתוכננת אינה אף אחד מהארבעה: היא עובדה ניטרלית שעדיין
    לא קרתה. לכן היא בצבע הטקסט הרגיל ולא בירוק — ירוק היה אומר
    «נפתר», והיא לא פתרה כלום עד שהיא נוחתת. */
-#tbl td.sched{color:var(--soft);font-weight:600;white-space:nowrap}
+#tbl td.sched{color:var(--ink-2);font-weight:600;white-space:nowrap}
 #tbl td.sched i{font-style:normal;font-size:12px;margin-inline-start:2px;opacity:.75}
-#tbl td.stk{color:var(--org);font-weight:700;white-space:nowrap}
+#tbl td.stk{color:var(--high);font-weight:700;white-space:nowrap}
 #tbl td.stk i{font-style:normal;font-size:12px;margin-inline-start:1px;opacity:.7;font-weight:400}
 #tbl td.sched .mut,#tbl td.stk .mut{font-weight:400}
 #tbl[data-track="short"] td.sched{width:58px}
 #tbl[data-track="short"] td.stk{width:48px}
-.gcov{font-size:var(--f-sm);color:var(--grn);background:var(--grnL);border:1px solid var(--grn);
+.gcov{font-size:var(--f-sm);color:var(--capital);background:var(--capital-bg);border:1px solid var(--capital);
  border-radius:8px;padding:1px 7px;margin-inline-start:8px;white-space:nowrap;cursor:help}
 /* ==================== TIMELINE — הציר ====================
    שתי רמות באותו מסך: הרצועה היא רמה 1 (אורח קורא אותה ב-10 שניות),
@@ -2804,108 +2773,102 @@ body.probing #tbl[data-track="short"] td.sup,body.probing #tbl[data-track="line"
    עוסק בחוסרים כלל. */
 .line[hidden]{display:none}
 .line{display:flex;flex-direction:column;gap:0;padding:7px 12px 0;
-  border-bottom:1px solid var(--line);background:var(--panel)}
-.line .lhd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:9px}
-.line .lhd .n{font-size:26px;font-weight:700;line-height:1;color:var(--red);letter-spacing:-.02em}
-.line .lhd .t{font-size:var(--f-md);font-weight:700}
-.line .lhd .m{margin-inline-start:auto;font-size:var(--f-md);font-weight:700;color:var(--red)}
-.line .lhd .w{font-size:var(--f-sm);color:var(--dim)}
-.lstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:7px;align-items:stretch}
+  border-bottom:1px solid var(--line);background:var(--surface)}
 .st{flex:0 0 auto;min-width:96px;border:1px solid var(--line);border-radius:10px;
-  background:var(--panel);padding:7px 9px;cursor:pointer;text-align:start;
+  background:var(--surface);padding:7px 9px;cursor:pointer;text-align:start;
   font:inherit;color:inherit;display:flex;flex-direction:column;gap:3px}
-.st:hover{border-color:var(--accBorder);background:var(--accL)}
-.st:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.st[aria-pressed="true"]{border-color:var(--acc);background:var(--accL);
-  box-shadow:inset 0 -3px 0 var(--acc)}
+.st:hover{border-color:var(--accent-line);background:var(--accent-bg)}
+.st:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.st[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);
+  box-shadow:inset 0 -3px 0 var(--accent)}
 .st .d{font-size:var(--f-sm);font-weight:700;color:var(--ink)}
-.st .fx{font-size:19px;font-weight:700;line-height:1.05;color:var(--grn);
+.st .fx{font-size:19px;font-weight:700;line-height:1.05;color:var(--capital);
   font-variant-numeric:tabular-nums}
 /* --neutral על לבן נותן 2.50 מול 3 הנדרשים לטקסט גדול. הוא נבחר
    כי «לא כיבה כלום» אמור להיות שקט — אבל שקט שאי אפשר לקרוא הוא
    באג, לא עיצוב. --dimmer עובר בשני הנושאים ועדיין מעומעם. */
-.st .fx.zero{color:var(--dimmer)}
-.st .mv{font-size:var(--f-sm);color:var(--grn);white-space:nowrap}
-.st .lf{font-size:var(--f-sm);color:var(--dim);white-space:nowrap}
-.st .sh{font-size:var(--f-xs,10px);color:var(--dimmer);white-space:nowrap}
+.st .fx.zero{color:var(--ink-3)}
+.st .mv{font-size:var(--f-sm);color:var(--capital);white-space:nowrap}
+.st .lf{font-size:var(--f-sm);color:var(--ink-2);white-space:nowrap}
+.st .sh{font-size:var(--f-xs,10px);color:var(--ink-3);white-space:nowrap}
 /* תחנת הפתיחה — המצב היום. אינה מכבה כלום, היא מה שצריך לכבות. */
-.st.now{border-color:var(--red);background:var(--redL)}
-.st.now .fx{color:var(--red)}
-.st.now[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--red)}
+.st.now{border-color:var(--critical);background:var(--critical-bg)}
+.st.now .fx{color:var(--critical)}
+.st.now[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--critical)}
 /* תחנת הסיום — מה שאין לו שום מענה */
-.st.end{border-color:var(--red);background:var(--redL);margin-inline-start:6px}
-.st.end .fx{color:var(--red)}
-.st.end[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--red)}
-.st.end .mv{color:var(--red)}
+.st.end{border-color:var(--critical);background:var(--critical-bg);margin-inline-start:6px}
+.st.end .fx{color:var(--critical)}
+.st.end[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--critical)}
+.st.end .mv{color:var(--critical)}
 /* השורה השלישית — הפרמטרים. המשלוח מכבה, הפרמטר מחזיר. */
 .lrec{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
   padding:5px 0 6px;border-top:1px dashed var(--line);font-size:var(--f-sm)}
-.lrec b{color:var(--org);font-size:var(--f-md)}
-.lrec .why{color:var(--dim)}
-.lrec button{font:inherit;font-size:var(--f-sm);color:var(--accD);background:var(--accL);
-  border:1px solid var(--accBorder);border-radius:8px;padding:3px 9px;cursor:pointer;
+.lrec b{color:var(--high);font-size:var(--f-md)}
+.lrec .why{color:var(--ink-2)}
+.lrec button{font:inherit;font-size:var(--f-sm);color:var(--accent-ink);background:var(--accent-bg);
+  border:1px solid var(--accent-line);border-radius:8px;padding:3px 9px;cursor:pointer;
   margin-inline-start:auto}
-.lrec button:hover{border-color:var(--acc)}
-.lrec button[aria-pressed="true"]{background:var(--acc);color:var(--on-fill);border-color:var(--acc)}
+.lrec button:hover{border-color:var(--accent)}
+.lrec button[aria-pressed="true"]{background:var(--accent);color:var(--on-fill);border-color:var(--accent)}
 /* ============ LINE_HERO — עיצוב ============ */
 /* גיבור ופסים זה לצד זה. בגרסה הראשונה הם היו מוערמים, והכרום עלה
    מ-388px ל-463 — כלומר החמרתי בדיוק את המדד שביקרתי. */
 .lwrap{display:flex;align-items:flex-start;gap:26px;padding:6px 0 8px;flex-wrap:wrap}
 .lhero{display:flex;align-items:flex-start;gap:16px;flex:0 0 auto;max-width:46%}
 .lout{display:flex;gap:6px;align-self:flex-start;order:3;margin-inline-start:auto;padding-top:6px}
-.lout button{font:inherit;font-size:var(--f-sm);color:var(--accD);background:var(--accL);
-  border:1px solid var(--accBorder);border-radius:8px;padding:5px 11px;cursor:pointer;white-space:nowrap}
-.lout button:hover{border-color:var(--acc)}
+.lout button{font:inherit;font-size:var(--f-sm);color:var(--accent-ink);background:var(--accent-bg);
+  border:1px solid var(--accent-line);border-radius:8px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.lout button:hover{border-color:var(--accent)}
 .lbars{flex:1 1 380px;min-width:300px;order:2}
-.bledg{margin-inline-start:auto;color:var(--dimmer);display:flex;align-items:center;gap:6px}
-.bledg b{color:var(--dim)}
+.bledg{margin-inline-start:auto;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.bledg b{color:var(--ink-2)}
 /* המספר-הגיבור. ספרות פרופורציונליות ולא tabular: בגדלים כאלה
    tabular-nums נותן לכל ספרה את רוחב ה-0 ו«31» נראה רופף. */
 .lhero .hn{font:inherit;font-size:var(--f-hero);font-weight:700;line-height:.84;
-  letter-spacing:-.035em;color:var(--red);background:none;border:0;padding:0;cursor:pointer;
+  letter-spacing:-.035em;color:var(--critical);background:none;border:0;padding:0;cursor:pointer;
   font-variant-numeric:proportional-nums}
-.lhero .hn:hover{color:var(--redD,#9c2d22)}
-.lhero .hn:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+.lhero .hn:hover{color:#9c2d22}
+.lhero .hn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 .lhero .hn[aria-pressed="true"]{text-decoration:underline;text-decoration-thickness:3px;
   text-underline-offset:7px}
 .lhero .ht{padding-top:5px;min-width:0}
 .lhero .ht b{display:block;font-size:var(--f-num);font-weight:700;line-height:1.14;
   letter-spacing:-.012em}
-.lhero .ht span{display:block;font-size:var(--f-md);color:var(--dim);margin-top:5px}
+.lhero .ht span{display:block;font-size:var(--f-md);color:var(--ink-2);margin-top:5px}
 .lhero .hl{font:inherit;font-size:inherit;font-weight:700;color:var(--ink);background:none;
-  border:0;padding:0 1px;cursor:pointer;border-bottom:1px dashed var(--line2)}
-.lhero .hl:hover{color:var(--accD);border-bottom-color:var(--acc)}
-.lhero .hl.warn{color:var(--org)}
+  border:0;padding:0 1px;cursor:pointer;border-bottom:1px dashed var(--line-soft)}
+.lhero .hl:hover{color:var(--accent-ink);border-bottom-color:var(--accent)}
+.lhero .hl.warn{color:var(--high)}
 .lhero .hl[aria-pressed="true"]{border-bottom:2px solid currentColor}
 
 /* פס אחד לכל מטבע — כלל BZ אוסר לחבר, וההפרדה היא שמראה את הסיפור */
 .lbars{padding-bottom:2px}
 .brow{display:flex;align-items:center;gap:11px;margin-bottom:3px}
-.brow .bcur{width:42px;font-size:var(--f-md);font-weight:700;color:var(--dim)}
+.brow .bcur{width:42px;font-size:var(--f-md);font-weight:700;color:var(--ink-2)}
 .btrack{flex:1;display:flex;height:19px;border-radius:4px;overflow:hidden;
-  background:var(--panel2);min-width:0}
+  background:var(--surface-2);min-width:0}
 /* צבע אחד למשלוחים, גוון מודגש לגדולה, צבע מצב לְמה שאין לו מענה.
    מרווח 2px בצבע המשטח בין מקטעים — מפרט הסימנים. */
 .bseg{height:100%;border:0;padding:0;cursor:pointer;background:var(--neutral);
-  border-inline-end:2px solid var(--panel);position:relative;min-width:2px;
+  border-inline-end:2px solid var(--surface);position:relative;min-width:2px;
   /* בלי זה תווית של מקטע צר בורחת אל המקטע השכן ונחתכת באמצע מספר —
      נמדד «,659» במקום «כ-₪35,000». מספר חתוך גרוע ממספר שאינו מוצג. */
   overflow:hidden}
 .bseg:last-child{border-inline-end:0}
 .bseg:hover{filter:brightness(.92)}
 .bseg:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
-.bseg.big{background:var(--acc)}
-.bseg.none{background:var(--red)}
+.bseg.big{background:var(--accent)}
+.bseg.none{background:var(--critical)}
 .bseg[aria-pressed="true"]{box-shadow:inset 0 -4px 0 rgba(0,0,0,.35)}
 .bseg b{position:absolute;inset-block:0;inset-inline-start:8px;display:flex;align-items:center;
   color:var(--on-fill);font-size:var(--f-sm);font-weight:700;white-space:nowrap;pointer-events:none}
 .brow .btot{width:104px;text-align:end;font-size:var(--f-md);font-weight:700;
   font-variant-numeric:tabular-nums}
-.bkey{display:flex;gap:16px;font-size:var(--f-sm);color:var(--dimmer);
+.bkey{display:flex;gap:16px;font-size:var(--f-sm);color:var(--ink-3);
   margin-inline-start:53px;padding-bottom:0;line-height:1.2}
 .bkey span{display:flex;align-items:center;gap:6px}
 .bkey i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.bkey .k1{background:var(--acc)}.bkey .k2{background:var(--neutral)}.bkey .k3{background:var(--red)}
+.bkey .k1{background:var(--accent)}.bkey .k2{background:var(--neutral)}.bkey .k3{background:var(--critical)}
 @media(max-width:1100px){.lhero .hn{font-size:48px}.lhero .ht b{font-size:var(--f-xl)}}
 /* ============ SHELL_BAND — הרצועה המבנית ============
    הממצא שהוליד אותה, נמדד: בלי דוח ETA לא היה במסך שום טקסט מעל
@@ -2923,10 +2886,10 @@ body.dark .lband{border:1px solid #2B3B50}
    וכל הכללים שמתחת (שנכתבו על --shell-*) מתיישרים איתה, בבהיר ובכהה. */
 .lband{--shell:var(--surface);--shell-ink:var(--ink);--shell-dim:var(--ink-2);--shell-mute:#AEB4BB;
  --shell-track:var(--surface-2);--shell-btn:var(--surface-2);--shell-btn-h:var(--line);
- --shell-crit:var(--red);--shell-warn:#8A5300;--shell-acc:var(--mark-line);
+ --shell-crit:var(--critical);--shell-warn:#8A5300;--shell-acc:var(--mark-line);
  border:1px solid var(--line);box-shadow:none}
 body.dark .lband{--shell-mute:#5C626B;--shell-warn:#E0A84A;border-color:var(--line)}
-.lband .lhero .hn:hover{color:var(--red)}
+.lband .lhero .hn:hover{color:var(--critical)}
 .lband .lwrap{padding:0;row-gap:0}  /* 26px של flex-gap בין שורות, שאין להם מה להפריד */
 .lband .lhero .hn{color:var(--shell-crit)}
 .lband .lhero .hn:hover{color:#FFB3A7}
@@ -2981,17 +2944,13 @@ body.dark .lband{--shell-mute:#5C626B;--shell-warn:#E0A84A;border-color:var(--li
 .nopx[aria-pressed="true"]{background:var(--shell-warn);color:var(--shell)}
 .nopx:focus-visible{outline:2px solid var(--shell-ink);outline-offset:2px}
 /* טיוטת המייל — פלט, לא תצוגה */
-.lledg{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
-  padding:5px 0 6px;border-top:1px dashed var(--line);font-size:var(--f-sm)}
-.lledg b{color:var(--ink)}
-.lledg .why{color:var(--dim);margin-inline-end:auto}
 .lsup{border:1px solid var(--line);border-radius:8px;padding:1px 8px;white-space:nowrap;
   font-variant-numeric:tabular-nums}
-.lsup.ok{color:var(--grn);background:var(--grnL);border-color:var(--grn)}
-.lsup.mid{color:var(--org);background:var(--orgL);border-color:var(--org)}
-.lsup.bad{color:var(--red);background:var(--redL);border-color:var(--red)}
+.lsup.ok{color:var(--capital);background:var(--capital-bg);border-color:var(--capital)}
+.lsup.mid{color:var(--high);background:var(--high-bg);border-color:var(--high)}
+.lsup.bad{color:var(--critical);background:var(--critical-bg);border-color:var(--critical)}
 /* «מוסק» — נאמר במפורש שזו הסקה ולא תצפית, ולכן מעומעם ובלי מסגרת */
-.lseed{color:var(--dimmer);font-size:var(--f-sm);margin-inline-start:6px;white-space:nowrap}
+.lseed{color:var(--ink-3);font-size:var(--f-sm);margin-inline-start:6px;white-space:nowrap}
 .lband .lseed{color:var(--shell-dim)}
 /* מקופלת: נשארים הכותרת והמספרים, יורדים הפסים, הפילוח והכפתורים. */
 .lband{position:relative}
@@ -3001,7 +2960,7 @@ body.dark .lband{--shell-mute:#5C626B;--shell-warn:#E0A84A;border-color:var(--li
 .lband .bandx:hover{background:var(--shell-btn-h);color:var(--shell-ink)}
 .lband.mini{padding:6px 14px}
 .lband.mini .brow,.lband.mini .lout,.lband.mini .lrec,
-.lband.mini .btrack,.lband.mini .lseg{display:none}
+.lband.mini .btrack{display:none}
 /* ============ מה שאינו מתקפל ============
    שורת התחתית (.hgap / .bkey) נשארת, אבל רק הסייגים שבה: «בלי
    מחיר» ואמינות התאריכים. מונה שאומר «כל סכום כאן הוא רצפה» אינו
@@ -3030,76 +2989,76 @@ body.dark .lband{--shell-mute:#5C626B;--shell-warn:#E0A84A;border-color:var(--li
 .lband.mini .bledg>*+*{margin-inline-start:8px}
 .lmail{border-top:1px dashed var(--line);padding:8px 0 10px}
 .lmail .lmh{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:6px;font-size:var(--f-sm)}
-.lmail .lmh span{color:var(--dim)}
-.lmail .lmh button{font:inherit;font-size:var(--f-sm);color:var(--accD);background:var(--accL);
-  border:1px solid var(--accBorder);border-radius:8px;padding:3px 9px;cursor:pointer}
-.lmail .lmh button:hover{border-color:var(--acc)}
+.lmail .lmh span{color:var(--ink-2)}
+.lmail .lmh button{font:inherit;font-size:var(--f-sm);color:var(--accent-ink);background:var(--accent-bg);
+  border:1px solid var(--accent-line);border-radius:8px;padding:3px 9px;cursor:pointer}
+.lmail .lmh button:hover{border-color:var(--accent)}
 .lmail .lmh button+button{margin-inline-start:0}
 .lmail .lmh b+span{margin-inline-end:auto}
 .lmail textarea{width:100%;box-sizing:border-box;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
   font-size:12px;line-height:1.55;border:1px solid var(--line);border-radius:8px;
-  padding:9px;background:var(--panel0);color:var(--ink);resize:vertical}
-@media(max-width:900px){.line .lhd .n{font-size:22px}.st{min-width:86px}}
+  padding:9px;background:var(--paper);color:var(--ink);resize:vertical}
+@media(max-width:900px){.st{min-width:86px}}
 #tbl tr.grp.cur td{padding-block:4px}
-#tbl td.need{color:var(--dim)}
-#tbl td.need.over{color:var(--org);font-weight:700}
+#tbl td.need{color:var(--ink-2)}
+#tbl td.need.over{color:var(--high);font-weight:700}
 /* .btn מגדיר display:flex ולכן דרס את [hidden] — הכפתורים המותנים
    הוצגו למרות שהוסתרו. הבדיקה בדקה את התכונה ולא את הנראות. */
 .btn[hidden]{display:none!important}
-#floorBtn.on{background:var(--orgL);border-color:var(--org);color:#a05c06;font-weight:700}
+#floorBtn.on{background:var(--high-bg);border-color:var(--high);color:#a05c06;font-weight:700}
 #floorBtn .fn{font-family:var(--num);font-weight:700}
-#trendBtn.on{background:var(--purpleL);border-color:var(--purple);color:var(--purple);font-weight:700}
+#trendBtn.on{background:var(--trend-bg);border-color:var(--trend);color:var(--trend);font-weight:700}
 #trendBtn .fn{font-family:var(--num);font-weight:700}
 /* צבע = משמעות: בטבלה צבוע רק שווי/כמות הפער. עמודת המגמה היא הקשר,
    לא ההימור, ולכן היא נשארת בגוון הטקסט המשני. */
-#tbl td.tdn{color:var(--dim);font-family:var(--num);white-space:nowrap}
+#tbl td.tdn{color:var(--ink-2);font-family:var(--num);white-space:nowrap}
 /* הצד העולה נקרא באותה משפחה של היורד — מספר מעומעם ולא צבע התרעה.
    העלייה עצמה אינה תקלה; מה שדורש החלטה הוא הפער, והוא כבר נושא
    את ההדגשה בעמודת «פער». */
-#tbl td.tup{color:var(--dim);font-family:var(--num);white-space:nowrap}
-#tbl td.tup .cap{color:var(--org);font-weight:700;margin-inline-start:3px}
-#tbl td .cov{color:var(--grn);font-weight:700;margin-inline-start:4px}
+#tbl td.tup{color:var(--ink-2);font-family:var(--num);white-space:nowrap}
+#tbl td.tup .cap{color:var(--high);font-weight:700;margin-inline-start:3px}
+#tbl td .cov{color:var(--capital);font-weight:700;margin-inline-start:4px}
 /* ⊘ אומר «קיים אך אינו מנוכה». הוא חייב להיראות שונה מ-✓ שאומר «סגור». */
-#tbl td .nodeduct{color:var(--org);font-weight:700;margin-inline-start:3px}
-#tbl td .chain{color:var(--dimmer);font-style:normal;font-size:max(12px,.85em);margin-inline-end:3px;white-space:nowrap}
-#tbl td.sched i.stk{color:var(--dim);font-style:normal;margin-inline-start:4px}
-#riseBtn.on{background:var(--accL);border-color:var(--acc);color:var(--acc);font-weight:700}
+#tbl td .nodeduct{color:var(--high);font-weight:700;margin-inline-start:3px}
+#tbl td .chain{color:var(--ink-3);font-style:normal;font-size:max(12px,.85em);margin-inline-end:3px;white-space:nowrap}
+#tbl td.sched i.stk{color:var(--ink-2);font-style:normal;margin-inline-start:4px}
+#riseBtn.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:700}
 #riseBtn .fn{font-family:var(--num);font-weight:700}
-#custBtn.on{background:var(--redL);border-color:var(--red);color:var(--red);font-weight:700}
+#custBtn.on{background:var(--critical-bg);border-color:var(--critical);color:var(--critical);font-weight:700}
 #custBtn .fn{font-family:var(--num);font-weight:700}
 /* מלאי שקיים פיזית אך אינו פנוי — הפריט בבניין, וזו שאלה של הקצאה
    ולא של רכש. נמדד: 12 מתוך 81. */
-#tbl td.held{color:var(--blue);font-weight:700}
-#apBtn.on{background:var(--grnL);border-color:var(--grn);color:var(--grn);font-weight:700}
+#tbl td.held{color:var(--steady);font-weight:700}
+#apBtn.on{background:var(--capital-bg);border-color:var(--capital);color:var(--capital);font-weight:700}
 #apBtn .fn{font-family:var(--num);font-weight:700}
-#tbl td.was{color:var(--dimmer);font-family:var(--num)}
+#tbl td.was{color:var(--ink-3);font-family:var(--num)}
 .stwrap{display:grid;gap:14px}
-.stwrap .card{border:1px solid var(--line2);border-radius:10px;padding:12px 14px;background:var(--panel2)}
+.stwrap .card{border:1px solid var(--line-soft);border-radius:10px;padding:12px 14px;background:var(--surface-2)}
 .stwrap h4{margin:0 0 8px;font-size:var(--f-md)}
 .stwrap .kv2{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-.stwrap .kv2 div{background:var(--panel0);border-radius:8px;padding:8px 10px}
+.stwrap .kv2 div{background:var(--paper);border-radius:8px;padding:8px 10px}
 .stwrap .kv2 b{display:block;font-family:var(--num);font-size:var(--f-lg)}
-.stwrap .kv2 span{font-size:var(--f-xs);color:var(--dim)}
-.stwrap p{margin:6px 0;font-size:var(--f-sm);color:var(--soft);line-height:1.55}
+.stwrap .kv2 span{font-size:var(--f-xs);color:var(--ink-2)}
+.stwrap p{margin:6px 0;font-size:var(--f-sm);color:var(--ink-2);line-height:1.55}
 /* פילוח לפי מותג ומעתד — מידע עזר, ולכן קטן יותר מהפילוח
    לפי סוג הסימון. צבע ה-dim עומד ב-4.5:1 — סריקת הניגודיות
    עוברת על הדיאלוג הזה ותתפוס אחרת. */
-.stwrap p.stby{font-size:var(--f-xs);color:var(--dim);margin:3px 0}
+.stwrap p.stby{font-size:var(--f-xs);color:var(--ink-2);margin:3px 0}
 .stwrap .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .stwrap button{font-family:inherit;font-size:var(--f-sm);padding:8px 14px;border-radius:8px;
- border:1px solid var(--line);background:var(--panel0);color:var(--ink);cursor:pointer}
-.stwrap button.pri{background:var(--acc);border-color:var(--acc);color:var(--on-fill);font-weight:700}
-.stwrap button.danger{border-color:var(--red);color:var(--red)}
-.stwrap .warn2{border-inline-start:3px solid var(--org);background:var(--orgL);padding:8px 12px;
+ border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.stwrap button.pri{background:var(--accent);border-color:var(--accent);color:var(--on-fill);font-weight:700}
+.stwrap button.danger{border-color:var(--critical);color:var(--critical)}
+.stwrap .warn2{border-inline-start:3px solid var(--high);background:var(--high-bg);padding:8px 12px;
  border-radius:8px;font-size:var(--f-sm);color:var(--ink)}
 
 /* מתג הקיבוץ — לפי החלטה או לפי ספק */
-.gseg{display:inline-flex;gap:0;margin-inline-start:8px;border-radius:8px;overflow:hidden;background:var(--panel2)}
+.gseg{display:inline-flex;gap:0;margin-inline-start:8px;border-radius:8px;overflow:hidden;background:var(--surface-2)}
 /* אותה תקלה של סעיף 32: display מפורש דורס את [hidden]. מתג הקיבוץ
    שייך ל"היום" בלבד, והוא נשאר גלוי בכל שאר המצבים. */
 .gseg[hidden]{display:none!important}
 .gseg button{border:0;background:transparent;font-family:inherit;font-size:var(--f-sm);
- padding:5px 11px;cursor:pointer;color:var(--dim)}
+ padding:5px 11px;cursor:pointer;color:var(--ink-2)}
 .gseg button.on{background:var(--ink);color:var(--paper);font-weight:700}
 .gseg button:not(.on):hover{color:var(--ink)}
 tr.grp.sup b{font-size:var(--f-md)}
@@ -3112,10 +3071,10 @@ tr.grp.sup b{font-size:var(--f-md)}
 /* 14 ולא 18: התא הוא direction:ltr עם unicode-bidi:isolate, ולכן קופסת
    הטקסט בפועל מתחילה 14px מהקצה ולא 18 */
 #tbl thead th[data-ck="cPn"] .thc{padding-inline-start:14px}
-.ag{font-family:var(--num);font-size:var(--f-xs);font-weight:700;color:var(--dimmer);white-space:nowrap}
+.ag{font-family:var(--num);font-size:var(--f-xs);font-weight:700;color:var(--ink-3);white-space:nowrap}
 .ag.new{color:var(--ink-3)}/* CRIT-4: «חדש» אינו הצלחה — אפור, לא ירוק */
-.ag.stuck{color:var(--org)}
-.ag i{font-style:normal;color:var(--red);margin-inline-start:1px}
+.ag.stuck{color:var(--high)}
+.ag i{font-style:normal;color:var(--critical);margin-inline-start:1px}
 #histChip{cursor:default}
 #histChip b{font-family:var(--num)}
 
@@ -3149,9 +3108,9 @@ tr.grp.sup b{font-size:var(--f-md)}
    נמדד: ‎--line2‎ מלא בין כל שתי שורות נותן רשת. בשיעור 62% הקו עדיין
    מפריד אך אינו מצייר. הריחוף עובר מ---panel2 (משטח) לגוון החומרה
    של אותה שורה ב-7% — השורה שהעכבר עליה מאירה בצבע שלה. */
-#tbl tbody td{border-bottom-color:color-mix(in srgb,var(--line2) 62%,transparent)}
-#tbl tbody tr:hover>td{background:color-mix(in srgb,var(--rowc,var(--calm)) 7%,var(--panel))}
-#tbl tbody tr.sel>td{background:color-mix(in srgb,var(--steady) 14%,var(--panel))}
+#tbl tbody td{border-bottom-color:color-mix(in srgb,var(--line-soft) 62%,transparent)}
+#tbl tbody tr:hover>td{background:color-mix(in srgb,var(--rowc,var(--calm)) 7%,var(--surface))}
+#tbl tbody tr.sel>td{background:color-mix(in srgb,var(--steady) 14%,var(--surface))}
 #tbl tbody tr.sev3{--rowc:var(--critical)}
 #tbl tbody tr.sev2{--rowc:var(--high)}
 #tbl tbody tr.sev1{--rowc:var(--steady)}
@@ -3173,7 +3132,7 @@ tr.grp.sup b{font-size:var(--f-md)}
    ‎--critical-bg‎ (כ-10%) הוא נותן 4.52. המסגרת מתרככת, לא המילוי. */
 .wdetail .cstrip{gap:7px}
 .wdetail .cstrip .cs{border-radius:var(--r-md);padding:6px 10px;min-width:62px}
-.wdetail .cstrip .cs.g{border-color:color-mix(in srgb,var(--critical) 38%,var(--panel))}
+.wdetail .cstrip .cs.g{border-color:color-mix(in srgb,var(--critical) 38%,var(--surface))}
 /* CRIT-6 (2.12): בכרטיס אדום רק על הפער — «לקוח 5» היה אדום כמו «פער 5», ושני האדומים
    אמרו «בעיה» על כמות שאינה בעיה בפני עצמה. וכותרת הכרטיס (מק״ט, תיאור, תגיות) נעוצה: בגלילה
    הזהות של הפריט לא נעלמת מהמסך. */
@@ -3318,7 +3277,7 @@ tr.grp.sup b{font-size:var(--f-md)}
 .arrb details.arr.past summary b{color:var(--high)}
 .arrb .arrpast{color:var(--ink-3);font-size:12px}
 .arrb table{border-collapse:collapse;width:100%;margin:0 0 6px}
-.arrb th,.arrb td{text-align:start;padding:5px 10px;border-top:1px solid var(--line2);font-size:12.5px}
+.arrb th,.arrb td{text-align:start;padding:5px 10px;border-top:1px solid var(--line-soft);font-size:12.5px}
 .arrb th{font-weight:600;color:var(--ink-2);background:var(--surface-2)}
 .arrb th.num,.arrb td.num{text-align:end;font-variant-numeric:tabular-nums}
 .arrb td.d{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3342,11 +3301,11 @@ tbody tr.vsp.g>td{border-inline-start:3px solid transparent!important}
 .vfix tbody td :is(.badge,.ocat,.obj){max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .vfix tbody td .obj{display:inline-block;white-space:nowrap}
 #tbl tbody tr.vmore,#tbl tbody tr.vmore:hover{cursor:default}
-#tbl tbody tr.vmore>td{padding:10px 12px;text-align:center;color:var(--ink-2);white-space:normal;background:var(--panel)!important}
-.capall{margin-inline-start:8px;border:1px solid var(--line);background:var(--panel);color:var(--acc);
+#tbl tbody tr.vmore>td{padding:10px 12px;text-align:center;color:var(--ink-2);white-space:normal;background:var(--surface)!important}
+.capall{margin-inline-start:8px;border:1px solid var(--line);background:var(--surface);color:var(--accent);
  border-radius:6px;padding:2px 10px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
 .capall:hover{background:var(--surface-2)}
-.capall:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.capall:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 /* בפס התחתון — קישור בתוך שורת הטקסט, לא כפתור: מסגרת וריפוד הגביהו את
    הפס ב-6px, ובמסכי הכסף זו הייתה שורה אחת פחות בטבלה (נמדד, 1366 ו-390). */
 .pager .capall{border:0;background:none;padding:0;border-radius:0;line-height:inherit;
@@ -3372,7 +3331,7 @@ tbody tr.vsp.g>td{border-inline-start:3px solid transparent!important}
 @media(max-width:760px){
  #w_queue .qpanel:has(>#capTop:not([hidden])){overflow-y:auto;overscroll-behavior-y:contain}
  #w_queue .qpanel:has(>#capTop:not([hidden]))>.rows{flex:0 0 auto;height:calc(100% - var(--pgh,40px));min-height:320px}
- #w_queue .qpanel:has(>#capTop:not([hidden]))>.pager{position:sticky;bottom:0;background:var(--panel);z-index:2}}
+ #w_queue .qpanel:has(>#capTop:not([hidden]))>.pager{position:sticky;bottom:0;background:var(--surface);z-index:2}}
 
 /* ======================================================================
    D1 · «מדף» — השלד
@@ -3396,10 +3355,7 @@ tbody tr.vsp.g>td{border-inline-start:3px solid transparent!important}
  --steady:#386A99;
  --shell:#17191D; --shell-ink:#ECEBE6; --shell-dim:#B4B3AD; --shell-mute:#A3A29C;
  --shell-track:#2A2D33; --shell-btn:#24272D; --shell-btn-h:#2F333A; --shell-acc:#5BBAD0;
- --bg:#ECEEED; --panel:#FFFFFF; --panel2:#F5F6F5; --panel0:#ECEEED;
- --dim:#41444B; --dimmer:#575A61; --soft:#41444B; --line2:#E9ECEA;
- --acc:#23262C; --accD:#23262C; --accL:#EEF0EF; --accBorder:#C6CBC8;
- --blue:#386A99; --blueL:#E3ECF4;
+ --blueL:#E3ECF4;
 }
 body.dark{
  --mark:#5BBAD0; --mark-ink:#0B2A31; --mark-bg:#16323A; --mark-line:#3D9DB3;
@@ -3409,10 +3365,7 @@ body.dark{
  --steady:#79A7D6;
  --shell:#0F1013; --shell-ink:#ECEBE6; --shell-dim:#B0AFA9; --shell-mute:#A09F99;
  --shell-track:#25282E; --shell-btn:#1E2025; --shell-btn-h:#2A2D33; --shell-acc:#5BBAD0;
- --bg:#16171A; --panel:#1D1F23; --panel2:#23262B; --panel0:#16171A;
- --dim:#C4C3BD; --dimmer:#A6A5A0; --soft:#C4C3BD; --line2:#272A30;
- --acc:#E3E1DA; --accD:#ECEBE6; --accL:#2A2D33; --accBorder:#454951;
- --blue:#79A7D6; --blueL:#22303F;
+ --blueL:#22303F;
 }
 body{background:var(--paper)}
 
@@ -3633,7 +3586,7 @@ html.lite #lite{display:block;color:var(--ink);font-size:var(--f-base);line-heig
 #lite th.on{color:var(--accent-ink)}
 #lite th .tpfil{border:0;background:none;color:var(--ink-3);cursor:pointer;padding:0 3px;font:inherit;font-size:11px}
 #lite th .tpfil::after{content:'▾'} /* הסימן ב-CSS: הטקסט של הכותרת נשאר שם העמודה בלבד */
-#lite th .tpfil:hover,#lite th.filt .tpfil{color:var(--accent-ink)} #lite th.filt{background:var(--surface-3,var(--surface-2));box-shadow:inset 0 -2px 0 var(--accent-ink)}
+#lite th .tpfil:hover,#lite th.filt .tpfil{color:var(--accent-ink)} #lite th.filt{background:var(--surface-2);box-shadow:inset 0 -2px 0 var(--accent-ink)}
 #lite .arrt th{cursor:pointer;user-select:none} #lite .arrt th.on{color:var(--accent-ink)}
 #tpd .dneu{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:8px} #tpd .dneu button{font:inherit;font-size:var(--f-sm);border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:2px 7px;cursor:pointer;color:var(--ink)}
 #tpd .dneu button:hover{border-color:var(--ink)}
@@ -3688,74 +3641,74 @@ html.lite #tpd:not([hidden]){display:flex;flex-direction:column;position:fixed;t
 #tpd .dh{padding:10px 18px 12px;border-bottom:1px solid var(--line);background:var(--surface-2)}
 #tpd .dnav{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 /* TP_NOTE_BOX (25.11): ההערה מ«טופל» הקודם — תיבה בולטת בראש הכרטיס, מעל מצב המלאי */
-#tpd .tpprev{display:block;margin:0 0 12px;padding:10px 12px;border:1px solid var(--org);border-inline-start:6px solid var(--org);background:var(--orgL);border-radius:4px}
+#tpd .tpprev{display:block;margin:0 0 12px;padding:10px 12px;border:1px solid var(--high);border-inline-start:6px solid var(--high);background:var(--high-bg);border-radius:4px}
 #tpd .tpprev .nt{display:block;font-size:16px;font-weight:700;line-height:1.4}
-#tpd .tpprev .nt.none{font-weight:600;color:var(--dim)}
-#tpd .tpprev .mt{display:block;margin-top:4px;font-size:var(--f-sm,13px);color:var(--dim)}
+#tpd .tpprev .nt.none{font-weight:600;color:var(--ink-2)}
+#tpd .tpprev .mt{display:block;margin-top:4px;font-size:var(--f-sm,13px);color:var(--ink-2)}
 #lite .tpnote{cursor:help;margin-inline-end:4px}
-#tpd .tpprev.worse{border-color:var(--red);background:var(--redL)}
-#tpd .tpprev.worse .mt b{color:var(--red)}
-#tpd .tpprev.neu{border-color:var(--neutral);background:var(--neutralL)}
-#tpd .tplift{padding:6px 9px;border-inline-start:4px solid var(--org);background:var(--orgL);font-weight:600}
+#tpd .tpprev.worse{border-color:var(--critical);background:var(--critical-bg)}
+#tpd .tpprev.worse .mt b{color:var(--critical)}
+#tpd .tpprev.neu{border-color:var(--neutral);background:var(--calm-bg)}
+#tpd .tplift{padding:6px 9px;border-inline-start:4px solid var(--high);background:var(--high-bg);font-weight:600}
 #tpd .tpnotel{font-size:15px}
 #tpsug{width:420px;max-height:min(60vh,520px)}
 #lite .tpq{position:relative;display:inline-flex;align-items:center}
 #lite .tpq input{padding-inline-end:26px}
-#lite .tpq .tpqx{position:absolute;inset-inline-end:4px;border:0;background:transparent;cursor:pointer;font-size:13px;color:var(--dim);padding:2px 5px}
-#lite .tpq .tpqx:hover{color:var(--red)}
-#lite .tpreset{border-color:var(--org);color:var(--org)}
+#lite .tpq .tpqx{position:absolute;inset-inline-end:4px;border:0;background:transparent;cursor:pointer;font-size:13px;color:var(--ink-2);padding:2px 5px}
+#lite .tpq .tpqx:hover{color:var(--critical)}
+#lite .tpreset{border-color:var(--high);color:var(--high)}
 /* TP_WELCOME — מסך ההעלאה */
 #lite main.tpwel{max-width:880px;margin:40px auto;padding:0 24px;display:grid;gap:28px}
 #lite .tpup h2{font-size:22px;margin:0 0 16px;line-height:1.3}
 #lite .tpup .drops{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
-#lite .tpup .drop{display:grid;gap:6px;align-content:start;padding:22px 20px;border:2px dashed var(--line);border-radius:8px;background:var(--panel);cursor:pointer;transition:border-color .15s,background .15s}
-#lite .tpup .drop:hover,#lite .tpup .drop.over,#lite .tpup .drop:focus-within{border-color:var(--acc);background:var(--accL)}
+#lite .tpup .drop{display:grid;gap:6px;align-content:start;padding:22px 20px;border:2px dashed var(--line);border-radius:8px;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
+#lite .tpup .drop:hover,#lite .tpup .drop.over,#lite .tpup .drop:focus-within{border-color:var(--accent);background:var(--accent-bg)}
 #lite .tpup .drop b{font-size:18px}
-#lite .tpup .drop .req{justify-self:start;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;background:var(--acc);color:var(--bg)}
-#lite .tpup .drop .req.opt{background:var(--neutralL);color:var(--dim)}
-#lite .tpup .drop .d{font-size:14px;color:var(--dim);line-height:1.5}
+#lite .tpup .drop .req{justify-self:start;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;background:var(--accent);color:var(--paper)}
+#lite .tpup .drop .req.opt{background:var(--calm-bg);color:var(--ink-2)}
+#lite .tpup .drop .d{font-size:14px;color:var(--ink-2);line-height:1.5}
 #lite .tpup .drop.opt{border-style:dotted}
 #lite .tpdemo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0}
 #lite .tpabout h3{font-size:15px;margin:0 0 10px}
 #lite .tpabout dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;margin:0}
 #lite .tpabout dt{font-weight:700}
-#lite .tpabout dd{margin:2px 0 0;color:var(--dim);font-size:14px;line-height:1.5}
+#lite .tpabout dd{margin:2px 0 0;color:var(--ink-2);font-size:14px;line-height:1.5}
 /* TP_HOME — «סקירה» */
 #lite nav button.home{font-weight:700}
 #lite main.tphome .tpboard{width:100%;border-collapse:collapse;margin-top:6px}
-#lite .tpboard caption{text-align:start;font-size:13px;color:var(--dim);padding:0 0 8px}
-#lite .tpboard thead th{font-size:12px;color:var(--dim);font-weight:600;text-align:start;padding:6px 10px;border-bottom:1px solid var(--line)}
-#lite .tpboard td,#lite .tpboard tbody th{padding:14px 10px;border-bottom:1px solid var(--line2);vertical-align:middle;text-align:start}
+#lite .tpboard caption{text-align:start;font-size:13px;color:var(--ink-2);padding:0 0 8px}
+#lite .tpboard thead th{font-size:12px;color:var(--ink-2);font-weight:600;text-align:start;padding:6px 10px;border-bottom:1px solid var(--line)}
+#lite .tpboard td,#lite .tpboard tbody th{padding:14px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle;text-align:start}
 #lite .tpboard tbody th{background:transparent;position:static;font-weight:inherit;color:inherit;font-size:inherit;letter-spacing:normal}
-#lite .tpboard tbody tr:hover{background:var(--panel2)}
+#lite .tpboard tbody tr:hover{background:var(--surface-2)}
 #lite .tpboard .ht{all:unset;cursor:pointer;display:grid;gap:3px}
 #lite .tpboard .ht .hn{font-size:17px;font-weight:700}
-#lite .tpboard .ht .hs{font-size:13px;color:var(--dim);font-weight:400;max-width:46ch}
-#lite .tpboard .ht:hover .hn,#lite .tpboard .ht:focus-visible .hn{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+#lite .tpboard .ht .hs{font-size:13px;color:var(--ink-2);font-weight:400;max-width:46ch}
+#lite .tpboard .ht:hover .hn,#lite .tpboard .ht:focus-visible .hn{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 #lite .tpboard .hcnt{width:1%;white-space:nowrap}
 #lite .tpboard .hcnt button{all:unset;cursor:pointer;font-family:var(--num);font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;padding:0 8px}
-#lite .tpboard .hcnt button:hover,#lite .tpboard .hcnt button:focus-visible{color:var(--acc)}
+#lite .tpboard .hcnt button:hover,#lite .tpboard .hcnt button:focus-visible{color:var(--accent)}
 #lite .tpboard .hcats{display:flex;flex-wrap:wrap;gap:8px}
-#lite .tpboard .hc{display:inline-flex;align-items:baseline;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;cursor:pointer;font:inherit;font-size:13px}
+#lite .tpboard .hc{display:inline-flex;align-items:baseline;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:inherit;cursor:pointer;font:inherit;font-size:13px}
 #lite .tpboard .hc b{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:15px}
-#lite .tpboard .hc:hover:not(:disabled){border-color:var(--acc)}
+#lite .tpboard .hc:hover:not(:disabled){border-color:var(--accent)}
 #lite .tpboard .hc:disabled{opacity:.55;cursor:default}
-#lite .tpboard .hc.urg.red{border-color:var(--red);color:var(--red)} #lite .tpboard .hc.urg.amb{border-color:var(--high);color:var(--high)}   /* FIX4 §4 */
+#lite .tpboard .hc.urg.red{border-color:var(--critical);color:var(--critical)} #lite .tpboard .hc.urg.amb{border-color:var(--high);color:var(--high)}   /* FIX4 §4 */
 /* ETA0: נתון חסר — «—» באפור, לא מספר */
 #lite .tpboard .hc b.na,#lite .tile .v.na{color:var(--ink-3);font-weight:600}
 #lite .tphome .hfoot{margin:16px 0 0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-#lite .lnk{all:unset;cursor:pointer;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
-#lite .lnk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#lite .lnk{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#lite .lnk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* פחות גובה מעל הטבלה: הסבר הנושא, ETA וקיצורי המקלדת בשורה אחת */
 #lite .tprow1{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 6px}
 #lite .tprow1 details.lead{flex:1 1 auto;margin:0}
 #lite .tprow1 .etab{display:inline-flex;align-items:center;gap:8px;padding:3px 10px;margin:0;border-radius:6px}
 #lite .tprow1 .etab .btn{padding:2px 10px;min-height:0}
-#lite .tprow1 details.keys summary{cursor:pointer;font-size:12px;color:var(--dim)}
+#lite .tprow1 details.keys summary{cursor:pointer;font-size:12px;color:var(--ink-2)}
 #lite .tprow1 details.keys[open]{flex-basis:100%}
-#tpd .tpstock h3 .tpfob{margin-inline-start:14px;padding:1px 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);font-size:14px;font-weight:700;color:inherit;white-space:nowrap}
-#tpd .tpstock h3 .tpfob.miss{color:var(--red);font-weight:600}
-#lite .tpnote.worse{color:var(--red)}
+#tpd .tpstock h3 .tpfob{margin-inline-start:14px;padding:1px 8px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2);font-size:14px;font-weight:700;color:inherit;white-space:nowrap}
+#tpd .tpstock h3 .tpfob.miss{color:var(--critical);font-weight:600}
+#lite .tpnote.worse{color:var(--critical)}
 #tpd .dnav .tpdone{font-weight:700;color:var(--accent-ink);border-color:var(--accent-ink)}
 #tpd .dnav .pos{color:var(--ink-3);font-size:var(--f-sm);margin-inline-end:auto}
 #tpd button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);padding:3px 10px;cursor:pointer}
@@ -3899,7 +3852,7 @@ body:not(.dense) #tbl tbody tr[data-i],body:not(.dense) #movtbl tbody tr[data-mi
    אפשר שורה מסומנת שגם נבחרה: הצהוב גובר על הגוון, הפס נשאר.
    פוקוס מקלדת על פקד בשורה: טבעת הפוקוס של D1, כמו שהיא. */
 #tbl tbody tr.sel>td,body.freeze #tbl tbody tr.sel td:nth-child(-n+3){background:var(--mark-bg)}
-#tbl tbody tr:has(.sapsel:checked)>td{background:color-mix(in srgb,var(--steady) 9%,var(--panel))}
+#tbl tbody tr:has(.sapsel:checked)>td{background:color-mix(in srgb,var(--steady) 9%,var(--surface))}
 #tbl tbody tr.sel:has(.sapsel:checked)>td{background:var(--mark-bg)}
 #tbl tbody tr:has(.sapsel:checked)>td:first-child{box-shadow:inset -3px 0 0 var(--steady)}
 #tbl tbody tr.sel>td:first-child{box-shadow:inset -3px 0 0 var(--mark-line)}
@@ -3931,7 +3884,7 @@ body:not(.dense) #tbl tbody tr[data-i],body:not(.dense) #movtbl tbody tr[data-mi
 #detail .dcwhy .msg{padding:4px 9px;line-height:1.35}
 .wdetail .dtabs{padding-block:4px}
 /* UX6 · בקרה תקופתית — כותרת הקבוצה במסילה, ורשימת המוחרגים במסך הפרופיל */
-.railsect.railgrp{padding-top:10px;border-top:1px solid var(--shell-line,rgba(255,255,255,.12));margin-top:6px}
+.railsect.railgrp{padding-top:10px;border-top:1px solid rgba(255,255,255,.12);margin-top:6px}
 button.railsect.railgrp{display:flex;align-items:center;gap:6px;width:calc(100% - 12px);margin-inline:6px;background:none;border-inline:0;border-bottom:0;color:inherit;font:inherit;cursor:pointer;text-align:start;border-radius:6px}
 button.railsect.railgrp:hover{color:var(--shell-ink);background:var(--shell-btn)}
 button.railsect.railgrp .gn{margin-inline-start:auto;font-family:var(--num);opacity:.8}
@@ -3944,14 +3897,14 @@ td.empty .fe2{display:block;margin-top:10px;color:var(--ink-2)} td.empty .fe2 .e
 /* CRIT-3 (2.12): בסרגל «מעקב רכש» עמדו 9 פעולות באותו משקל. העיקריות (אקסל, SAP) נשארות כפתור;
    המשניות (זירוז, מייל לספקים, לוח הגעות) — שקטות, ומקבלות מסגרת בריחוף. אף פעולה לא הוסתרה. */
 .phdexp #expXls,.phdexp #lmailBtn,.phdexp #arrBtn{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-2)}
-.phdexp #expXls:hover,.phdexp #lmailBtn:hover,.phdexp #arrBtn:hover,.phdexp #lmailBtn[aria-pressed="true"],.phdexp #arrBtn[aria-pressed="true"]{border-color:var(--line);background:var(--surface-2,var(--panel2));color:var(--ink)}
+.phdexp #expXls:hover,.phdexp #lmailBtn:hover,.phdexp #arrBtn:hover,.phdexp #lmailBtn[aria-pressed="true"],.phdexp #arrBtn[aria-pressed="true"]{border-color:var(--line);background:var(--surface-2,var(--surface-2));color:var(--ink)}
 .skiplink{position:fixed;inset-inline-start:12px;top:-60px;z-index:9999;background:var(--ink);color:var(--surface,#fff);padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none}
 .skiplink:focus{top:10px}
-.keystbl td{padding:6px 10px;border-bottom:1px solid var(--line)} .keystbl kbd{font-family:var(--num);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;white-space:nowrap}
+.keystbl td{padding:6px 10px;border-bottom:1px solid var(--line)} .keystbl kbd{font-family:var(--num);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;white-space:nowrap}
 #track .profx{margin:6px 0;font-size:var(--f-sm)}
 #track .profx summary{cursor:pointer;font-weight:700;color:var(--ink-2)}
 #track .profxt{width:100%;border-collapse:collapse;margin-top:6px}
-#track .profxt th,#track .profxt td{padding:4px 8px;border-bottom:1px solid var(--line2);text-align:start;white-space:nowrap}
+#track .profxt th,#track .profxt td{padding:4px 8px;border-bottom:1px solid var(--line-soft);text-align:start;white-space:nowrap}
 #track .profxt td:nth-child(2),#track .profxt td:nth-child(7){white-space:normal}
 #track .profxt .btn{padding:2px 8px}
 /* ============ HOME_DOORS (2.12, אושר: «ארבע דלתות», בהדרגה) ============
@@ -4088,8 +4041,8 @@ td.num .neg{unicode-bidi:isolate;direction:ltr}
      כתום נותן 3:1). שאר הכפתורים נשארים ניטרליים; הענבר של «אוזל החודש» נשאר שלו.
    הכלי המורחב בלבד: תצוגת ?topics (html.lite) לא משתנה.
    · קו גרדיאנט דק מתחת לרצועה העליונה — סימן המותג, פעם אחת למסך. */
-:root:not(.lite){--paper:#F4F1EC;--bg:#F4F1EC;--panel0:#F4F1EC;--shell:#18151F;--shell-btn:#24202D;--shell-btn-h:#2F2A3A;--shell-track:#2A2533}
-:root:not(.lite) body.dark{--paper:#0D0B12;--bg:#0D0B12;--panel0:#0D0B12}
+:root:not(.lite){--paper:#F4F1EC;--shell:#18151F;--shell-btn:#24202D;--shell-btn-h:#2F2A3A;--shell-track:#2A2533}
+:root:not(.lite) body.dark{--paper:#0D0B12}
 :root:not(.lite) .top::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:var(--bl-grad3);opacity:.85;pointer-events:none}
 :root:not(.lite) body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
  background:radial-gradient(38% 32% at 18% 22%,rgba(255,170,90,.22),transparent 70%),
@@ -4098,10 +4051,10 @@ td.num .neg{unicode-bidi:isolate;direction:ltr}
  animation:bldrift 60s ease-in-out infinite alternate}
 body.dark::before{opacity:.75}
 @keyframes bldrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-4%,3%,0) rotate(4deg)}}
-#exportXls{background:var(--bl-grad) #ff8f42;border-color:transparent;color:#1d1b22;box-shadow:var(--bl-glow);
+#exportXls{background:var(--bl-grad) var(--bl-solid);border-color:transparent;color:var(--bl-ink);box-shadow:var(--bl-glow);
  transition:transform var(--bl-t) var(--bl-spring),box-shadow var(--bl-t) var(--bl-ease)}
-#exportXls:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(255,106,61,.4)}
-#exportXls .ico{color:#1d1b22}
+#exportXls:hover{transform:translateY(-1px);box-shadow:var(--bl-lift)}
+#exportXls .ico{color:var(--bl-ink)}
 @media (prefers-reduced-motion:reduce){body::before{animation:none}#exportXls{transition:none}#exportXls:hover{transform:none}}
 /* ============ BOLD4 — טבלה ושורות (תצוגה בלבד, אושר 5.12) ============
    · כניסה מדורגת: כשנפתחת רשימה אחרת, עשר השורות הראשונות נכנסות אחת אחרי השנייה
@@ -4113,7 +4066,7 @@ body.dark::before{opacity:.75}
    · שורה נבחרת: הפס הופך לגרדיאנט הקו; הרקע נשאר --mark-bg. שורה שמסומנת ל-SAP
      שומרת את הפס הכחול שלה (--steady) — זה מצב, לא הדגשה.
    · פסי כיסוי מהסקיצה לא נכנסו: אין בטבלה עמודת כיסוי, והוספת עמודה היא שינוי תצוגת נתונים. */
-#tbl tbody tr[data-i]:hover>td:first-child{box-shadow:inset -3px 0 0 rgba(255,106,61,.75)}
+#tbl tbody tr[data-i]:hover>td:first-child{box-shadow:inset -3px 0 0 var(--bl-hover)}
 #tbl tbody tr.sel:not(:has(.sapsel:checked))>td:first-child{box-shadow:none;background-image:linear-gradient(180deg,var(--bl-a),var(--bl-b) 60%,var(--bl-c));
  background-size:3px 100%;background-position:right center;background-repeat:no-repeat}
 #tbl tbody.ent tr[data-i]{animation:blrow .22s var(--bl-ease) both;animation-delay:calc(var(--ri,10) * 16ms)}
@@ -7906,7 +7859,7 @@ const ICO_FLIP=new Set(['truck','list']);
 function ico(name,cls){const d=ICO[name];if(!d)return '';
  return `<svg class="ico${ICO_FLIP.has(name)?' flip':''}${cls?' '+cls:''}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`}
 const NAV=[
- ['home',   'חריגים לטיפול',                  'inbox','var(--acc)',     'חריגים לטיפול'],
+ ['home',   'חריגים לטיפול',                  'inbox','var(--accent)',     'חריגים לטיפול'],
  ['today',  'חוסרים והזמנות לקוח לא מכוסות',  'alert','var(--critical)','חוסרים ולקוחות'],
  ['line',   'מעקב הזמנות רכש',                'truck','var(--steady)',  'מעקב רכש'],
  ['month',  'פרמטרי תכנון (MRP)',             'sliders','var(--trend)',   'פרמטרי תכנון'],
@@ -8478,8 +8431,8 @@ function isT1(r){return (r.cust||0)>0&&shelfQty(r)<=0}
    04/14 ב-classify), כדי שההחרגה תישאר החרגה מרכש — לא הסתרה. */
 function inToday(r){return !r.mark&&!r.isOD&&!r.isPDItem&&!r.noStock&&(isT1(r)||(r.unsQty||0)>0)}
 const TGROUP=[
- ['t1','לקוח ממתין ואין מלאי','הזמנת לקוח פתוחה ואפס על המדף — כשל שירות שכבר קרה','var(--red)'],
- ['t2','חוסר צפוי — כמות ושווי FOB','הקצב החודשי גדול ממה שיהיה זמין החודש — מדף ואספקה מתוארכת. תחזית, ועדיין אין לקוח ממתין','var(--org)']];
+ ['t1','לקוח ממתין ואין מלאי','הזמנת לקוח פתוחה ואפס על המדף — כשל שירות שכבר קרה','var(--critical)'],
+ ['t2','חוסר צפוי — כמות ושווי FOB','הקצב החודשי גדול ממה שיהיה זמין החודש — מדף ואספקה מתוארכת. תחזית, ועדיין אין לקוח ממתין','var(--high)']];
 /* מה שכותרת הקבוצה אומרת, השורה לא חוזרת עליו. נמדד על הדוח האמיתי:
    עמודת "סוג ההחלטה" החזיקה 4 ערכים שונים ב-48 שורות ועמודת "חומרה"
    שניים — וכל ערך כבר כתוב בכותרת שמעליו. שתיהן ירדו, והטקסט המשותף
@@ -9160,17 +9113,17 @@ function cut80(list,tr){const k=TRACKKEY[tr];if(!k)return {n:list.length,byCur:n
   for(const r of l){acc+=r[k]||0;i++;if(acc>=total*.8)break}
   byCur[c]={total,n:i,cut:acc,count:l.length};n+=i}
  return {n,byCur}}
-const DEF=[['today','החלטות היום','מדורג בכסף','var(--red)'],
- ['waiting','לקוח ממתין','עדיין אין הזמנת רכש','var(--red)'],
- ['quality','המלצות MRP','ROP · SS · זמן אספקה','var(--purple)'],
- ['immediate','פער כיסוי','רכש לא מכסה את הביקוש','var(--red)'],
- ['follow','הזמנה בדרך','רכש קיים, מלאי אפס','var(--acc)'],
- ['prevent','מניעת חוסר','כיסוי < LT · פיק · אזילה','var(--acc)'],
- ['excess','שווי עודף','עודף · מת · איטי','var(--gray)'],
- ['marked','מסומנים · טופל','קמפיין · טיפול · טופל','var(--grn)'],
- ['passive','רקע / קטלוג','PD · לא פעיל · מלאי מת','var(--dim)'],
- ['all','כל הפריטים','כל מה שבסינון','var(--gray)'],
- ['moves','תנועות','CF · CG · נכנס ולא נמכר','var(--blue)']];
+const DEF=[['today','החלטות היום','מדורג בכסף','var(--critical)'],
+ ['waiting','לקוח ממתין','עדיין אין הזמנת רכש','var(--critical)'],
+ ['quality','המלצות MRP','ROP · SS · זמן אספקה','var(--trend)'],
+ ['immediate','פער כיסוי','רכש לא מכסה את הביקוש','var(--critical)'],
+ ['follow','הזמנה בדרך','רכש קיים, מלאי אפס','var(--accent)'],
+ ['prevent','מניעת חוסר','כיסוי < LT · פיק · אזילה','var(--accent)'],
+ ['excess','שווי עודף','עודף · מת · איטי','var(--calm)'],
+ ['marked','מסומנים · טופל','קמפיין · טיפול · טופל','var(--capital)'],
+ ['passive','רקע / קטלוג','PD · לא פעיל · מלאי מת','var(--ink-2)'],
+ ['all','כל הפריטים','כל מה שבסינון','var(--calm)'],
+ ['moves','תנועות','CF · CG · נכנס ולא נמכר','var(--steady)']];
 function optionsFor(key){const b=ALL.filter(it=>FDEF.every(([k])=>k===key||!SEL[k].size||SEL[k].has(it[k])));
   const c={};b.forEach(it=>c[it[key]]=(c[it[key]]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])}
 /* ============ המגירה נשארת על המסך ============
@@ -10419,7 +10372,7 @@ function currentRows(){
     שהמשתמש בחר בכותרת חל מעליה — לא במקום מנגנון שני. */
  const byDef=sortRowsBy(base);
  return (colReg()&&WSORT.col)?wsortApply(byDef,false):byDef}
-function rowColor(r){return r.mark&&r.mark.t==='handled'?'var(--grn)':r.sev===3?'var(--red)':r.sev===2?'var(--acc)':r.sev===1?'#9aa1b1':'#c5cad6'}
+function rowColor(r){return r.mark&&r.mark.t==='handled'?'var(--capital)':r.sev===3?'var(--critical)':r.sev===2?'var(--accent)':r.sev===1?'#9aa1b1':'#c5cad6'}
 /* שלושת הראשונים אינם מוציאים מהתור — ראה WIPMARK. הכיתוב בתפריט
    אומר את ההבדל, כי «סמן 140 פריטים» שמעלים אותם הוא פעולה אחרת
    לגמרי מ«סמן 140 פריטים» שמשנה את מצב הטיפול שלהם. */
@@ -11520,7 +11473,7 @@ const SCOL={
     וסינון טווח על מילישניות אינו שאלה שמישהו שואל. */
  mdot:{t:'',ttl:'🟢 עד 30 יום · 🟡 31–90 · 🔴 מעל 90 — מאז התאריך שהטאב עוסק בו',
   cell:r=>{const d=movDaysSince(r);
-   const c=d==null?'var(--dim)':d<=30?'var(--grn)':d<=90?'#d97706':'var(--red)';
+   const c=d==null?'var(--ink-2)':d<=30?'var(--capital)':d<=90?'#d97706':'var(--critical)';
    return `<td><span class="dot" style="background:${c}"></span></td>`}},
  /* «ABC0000X Standard 2.0» הוא 21 תווים והחיתוך ל-16 בלע את הגרסה.
     הארוך ביותר בדוח האמיתי הוא 22; הטקסט המלא תמיד ב-title. */
@@ -11565,7 +11518,7 @@ const SCOL={
   xval:r=>(r.sales&&r.sales.date)?fmtDate(r.sales.date):'לא נמכר',
   ttl:'מתי נמכר לאחרונה. «— לא נמכר» = אין תאריך מכירה בדוח כלל',
   cell:r=>(r.sales&&r.sales.date)?`<td>${fmtDate(r.sales.date)}</td>`
-   :'<td><span style="color:var(--red);font-weight:700">— לא נמכר</span></td>'},
+   :'<td><span style="color:var(--critical);font-weight:700">— לא נמכר</span></td>'},
  abc:{t:'ABC',val:r=>String(r.abc||''),ttl:'סיווג ABC מה-SAP',
   cell:r=>`<td>${esc(r.abc||'—')}</td>`},
  mrp:{t:'MRP',val:r=>String(r.mrp||''),ttl:'סוג ה-MRP מה-SAP',
@@ -12248,7 +12201,7 @@ function renderCust(rows){
  const item=r=>{const i=idx++;ents.push({k:'i',i,h:()=>custRow(r,i)})};
  if(G.none.length){
   const t=custTotals(G.none);
-  if(!head('cst:none','var(--red)','אין רכש',G.none.length,'לפתוח הזמנת רכש — אף יחידה לא הוזמנה',t.units,G.none))
+  if(!head('cst:none','var(--critical)','אין רכש',G.none.length,'לפתוח הזמנת רכש — אף יחידה לא הוזמנה',t.units,G.none))
    for(const r of G.none)item(r)}
  for(const [sup,list] of G.sup){
   const t=custTotals(list),lt=list[0]&&list[0].ltD?`${list[0].ltD} ימ׳ אספקה · `:'';
@@ -12259,7 +12212,7 @@ function renderCust(rows){
     :nEta===0?'אף פריט אינו מופיע בדוח האספקות · לדרוש ETA'
     :nEta===list.length?'לכולם יש תאריך אספקה'
     :`${nEta} מתוך ${list.length} עם תאריך אספקה · לדרוש ETA לשאר`;
-  if(head('cst:sup:'+sup,'var(--acc)',sup,list.length,
+  if(head('cst:sup:'+sup,'var(--accent)',sup,list.length,
       `${lt}הוזמן במלואו — ${sub}`,t.units,list))continue;
   for(const r of list)item(r)}
  LAST_VIEW=G.none.concat(...G.sup.map(([,l])=>l));   /* VIEW_SHEET — סדר המסך, כל הקבוצות */
@@ -12283,9 +12236,9 @@ function renderCust(rows){
  setPhdSub(
   'הזמנת לקוח פתוחה מול מלאי פנוי אפס · הקטע האדום הוא היחיד שדורש הזמנת רכש · השאר מקובצים לפי ספק כי הפעולה היא דרישת ETA');
 }
-const AP_G=[['done','יושם','שונה ב-SAP בדיוק למספר שהוצע','var(--grn)'],
- ['other','שונה אחרת','הפרמטר זז, אבל לא למספר שהוצע — החלטה אחרת או תיקון חלקי','var(--acc)'],
- ['none','לא נגעו','הפרמטר נשאר כפי שהיה','var(--gray)']];
+const AP_G=[['done','יושם','שונה ב-SAP בדיוק למספר שהוצע','var(--capital)'],
+ ['other','שונה אחרת','הפרמטר זז, אבל לא למספר שהוצע — החלטה אחרת או תיקון חלקי','var(--accent)'],
+ ['none','לא נגעו','הפרמטר נשאר כפי שהיה','var(--calm)']];
 function apCell(then,now,sug,st){
  if(st===null)return '<span class="mut">—</span>';
  const arrow=then!==now?`<span class="was">${then}</span>→<b>${now}</b>`:`${now}`;
@@ -12394,7 +12347,7 @@ function renderDecisions(rows){
   for(const [sup,list] of SG){
    const t=supTotals(list),coll=GCOLL.has('sup:'+sup);
    const lt=list[0]&&list[0].ltD?list[0].ltD+' ימ׳ אספקה':'';
-   G(`<tr class="grp sup${coll?' coll':''}" data-g="sup:${esc(sup)}"><td colspan="${NCOL()}" style="--gc:var(--acc)">
+   G(`<tr class="grp sup${coll?' coll':''}" data-g="sup:${esc(sup)}"><td colspan="${NCOL()}" style="--gc:var(--accent)">
      <span class="gcar">${coll?'‹':'⌄'}</span><b>${esc(sup)}</b>
      <span class="gn">${list.length}</span>
      ${linePo()
@@ -12414,7 +12367,7 @@ function renderDecisions(rows){
    const units=list.reduce((t,r)=>t+(g==='t1'?(r.cust||0):Math.ceil(r.unsQty||0)),0),coll=GCOLL.has(g);
    /* COLOR1: «לקוח ממתין ואין מלאי» אדום רק כשיש בקבוצה פריט בחומרה 3. ב«לזרז ספקים» יש לכל
       פריט בה הזמנת רכש שמכסה (חומרה 1): הלקוח ממתין למשלוח, וזה סיכון עתידי, כתום */
-   const gc=(g==='t1'&&!list.some(r=>(r.sev||0)>=3))?(list.length?'var(--high)':'var(--gray)'):col;
+   const gc=(g==='t1'&&!list.some(r=>(r.sev||0)>=3))?(list.length?'var(--high)':'var(--calm)'):col;
    G(`<tr class="grp${coll?' coll':''}" data-g="${g}"><td colspan="${NCOL()}" style="--gc:${gc}">
      <span class="gcar">${coll?'‹':'⌄'}</span><b>${esc(name)}</b>
      <span class="gn">${list.length}</span><span class="gs">${esc(sub)}</span>${g==='t2'?etaCovered():''}
@@ -12428,7 +12381,7 @@ function renderDecisions(rows){
    for(const r of list){const i=idx++;
     if(curN>1&&curKey(r)!==blk){blk=curKey(r);
      const inBlk=list.filter(x=>curKey(x)===blk);
-     G(`<tr class="grp cur" data-g="${g}:${esc(blk)}"><td colspan="${NCOL()}" style="--gc:var(--gray)">
+     G(`<tr class="grp cur" data-g="${g}:${esc(blk)}"><td colspan="${NCOL()}" style="--gc:var(--calm)">
        <b>${esc(curName(blk))}</b><span class="gn">${inBlk.length}</span>
        <span class="gs">דירוג בתוך המטבע — אין המרה ואין השוואה בין מטבעות</span>
        <span class="gu">${money(inBlk.reduce((t,x)=>t+(x.unsVal||0),0),blk)}</span></td></tr>`)}
@@ -12451,7 +12404,7 @@ function renderDecisions(rows){
    if(ck!==curBlk){curBlk=ck;acc=0;blkI=0;
     const cb=c.byCur&&c.byCur[ck];
     if(cb&&c.byCur&&Object.keys(c.byCur).length>1)
-     G(`<tr class="grp" data-g="cur:${esc(ck)}"><td colspan="${NCOL()}" style="--gc:var(--gray)">
+     G(`<tr class="grp" data-g="cur:${esc(ck)}"><td colspan="${NCOL()}" style="--gc:var(--calm)">
        <b>${esc(curName(ck))}</b><span class="gn">${cb.count.toLocaleString('he-IL')}</span>
        <span class="gs">דירוג בתוך המטבע — אין המרה ואין השוואה בין מטבעות</span>
        <span class="gu">${money(cb.total,ck)}</span></td></tr>`)}
@@ -12754,7 +12707,7 @@ function render(){LAST_VIEW=null;catHideSync(null);EXP_EMPTY=false;sapBtnSync();
  document.getElementById('pgR').textContent=`${QF.all.length.toLocaleString('he-IL')} מק״טים בקובץ`}
 /* ============ אריח תנועות אחרונות (v0.12) ============ */
 let movTab='sales';
-const MOVDEF=[['sales','מכירות אחרונות','var(--acc)'],['entries','כניסות אחרונות','var(--blue)'],['stuck','כניסות ללא מכירה','var(--org)']];
+const MOVDEF=[['sales','מכירות אחרונות','var(--accent)'],['entries','כניסות אחרונות','var(--steady)'],['stuck','כניסות ללא מכירה','var(--high)']];
 function ageBadge(d){if(d==null||isNaN(d))return '<span class="agebadge age-x">—</span>';
   const c=d<=30?'age-g':d<=90?'age-y':'age-r';return `<span class="agebadge ${c}">${d} ימ׳</span>`}
 function isStuckRow(r){return r.entries&&r.entries.date&&(!(r.sales&&r.sales.date)||r.entries.date>r.sales.date)}
@@ -13372,8 +13325,8 @@ function detail(r){CURRENT_DETAIL=r;openDetail();const A=r.A;const ic={err:'✖'
     <div class="box"${r.entAfterRef?` title="${esc(bmAfterTxt('הכניסה',r.entries))}"`:''}><b>${yrs(r.entAge)}</b><span>מאז כניסה אחרונה${r.entAfterRef?' · אחרי תאריך הייחוס':''}</span></div>
     <div class="box"${r.saleAfterRef?` title="${esc(bmAfterTxt('המכירה',r.sales))}"`:''}><b>${yrs(r.saleAge)}</b><span>מאז מכירה אחרונה${r.saleAfterRef?' · אחרי תאריך הייחוס':''}</span></div><div class="box"><b>${r.cov==null?'—':r.cov.toFixed(1)}</b><span>חודשי כיסוי</span></div>
     <div class="box"><b>${money(r.price*Math.max(0,r.stock),r.currency)}</b><span>שווי מלאי</span></div>
-    <div class="box"><b style="color:${r.miss?'var(--red)':'var(--dim)'}">${r.miss?r.miss.toLocaleString('he-IL'):'—'}</b><span>כמות חסרה (יח׳)</span></div>
-    <div class="box"><b style="color:${r.expCap?'var(--blue)':'var(--dim)'}">${r.expCap?money(r.expCap,r.currency):'—'}</b><span>שווי עודף</span></div></div>
+    <div class="box"><b style="color:${r.miss?'var(--critical)':'var(--ink-2)'}">${r.miss?r.miss.toLocaleString('he-IL'):'—'}</b><span>כמות חסרה (יח׳)</span></div>
+    <div class="box"><b style="color:${r.expCap?'var(--steady)':'var(--ink-2)'}">${r.expCap?money(r.expCap,r.currency):'—'}</b><span>שווי עודף</span></div></div>
     <div class="cantknow">${r.entFuture?'<span class="ck">⚠ תאריך כניסה עתידי הוחרג</span>':''}${r.saleFuture?'<span class="ck">⚠ תאריך מכירה עתידי הוחרג</span>':''}${r.priceMissing?'<span class="ck">⚠ מחיר FOB חסר — ללא כימות כספי</span>':''}${r.blockedCust>0?`<span class="ck">ℹ ${r.blockedCust} יח׳ חסומות לא נכללו</span>`:(!r.custBlockedKnown&&r.cust>0?`<span class="ck">⚠ אין בדוח עמודת הזמנות חסומות — ${r.cust} היח׳ הן הגולמי, וייתכן שחלקן חסומות למשלוח</span>`:'')}${(r.cust>0&&r.free<=0&&r.stock>0)?`<span class="ck">⚠ ${r.stock} יח׳ קיימות במלאי אך המלאי הפנוי אפס — לבדוק הקצאה או חסימה לפני שמזמינים</span>`:''}<span class="ck">ℹ אין ETA לרכש בדוח</span><span class="ck">ℹ אין רכב מושבת בדוח</span><span class="ck">ℹ אין MOQ בדוח</span></div></div>
   <!-- ARRIVALS_FULL · «רכש ואספקה» אחרי הנתונים ולפני הפרמטרים, כסדר שבמפרט — ETA מקובץ לפי תאריך -->
   ${etaCardSec(r)}
@@ -13414,7 +13367,7 @@ function detail(r){CURRENT_DETAIL=r;openDetail();const A=r.A;const ic={err:'✖'
     <div class="fixbox"><div class="cur">SS ב-SAP: ${r.ss}</div><div class="new">${r.sugSS}</div>${delta(r.ss,r.sugSS)}</div>`}
     <div class="fixbox"><div class="cur">כמות להזמנה</div><div class="new">${r.orderQty!=null?r.orderQty:'—'}</div>
      <div class="dlt same">${r.excessQty?'עודף '+r.excessQty:''}</div></div></div>
-    <div class="legend">${r.isPDItem?'פריט PD — לפי הזמנה בלבד, ללא המלצת מלאי ביטחון/נקודת הזמנה':recNA(r)?`${LT_MSG} — «אספ.מתוכנ.» ${r.ltRaw===''?'ריק':r.ltRaw}. ${LT_NA}`:`ביקוש בזמן אספקה ${r.dLT.toFixed(1)} · סטיית תקן ${A.sd.toFixed(1)} · Z(${r.srv}) · רצפת SS ${r.ssMin} · כלל SS≤ROP`}${(!r.isPDItem&&r.rate!==r.rawRate)?` · <span style="color:var(--purple)">${r.rateFrom3y?`קצב מחלון 3 השנים ${fmt1(r.rate)} — החלון הקצר לא תפס אותו`:`קצב מתוקן ${r.rate.toFixed(1)} במקום ${r.rawRate.toFixed(1)}`}</span>`:''}${trendGap(r)>0?`<br><span style="color:var(--purple)">↘ הביקוש ירד ${Math.abs(trendPct(r))}% בתוך חלון הקצב — קצב מרוסן ${fmt1(r.rateT)} היה נותן ROP ${r.sugROPT} במקום ${r.sugROP}. לא הוחל אוטומטית.</span>`:''}</div></div>
+    <div class="legend">${r.isPDItem?'פריט PD — לפי הזמנה בלבד, ללא המלצת מלאי ביטחון/נקודת הזמנה':recNA(r)?`${LT_MSG} — «אספ.מתוכנ.» ${r.ltRaw===''?'ריק':r.ltRaw}. ${LT_NA}`:`ביקוש בזמן אספקה ${r.dLT.toFixed(1)} · סטיית תקן ${A.sd.toFixed(1)} · Z(${r.srv}) · רצפת SS ${r.ssMin} · כלל SS≤ROP`}${(!r.isPDItem&&r.rate!==r.rawRate)?` · <span style="color:var(--trend)">${r.rateFrom3y?`קצב מחלון 3 השנים ${fmt1(r.rate)} — החלון הקצר לא תפס אותו`:`קצב מתוקן ${r.rate.toFixed(1)} במקום ${r.rawRate.toFixed(1)}`}</span>`:''}${trendGap(r)>0?`<br><span style="color:var(--trend)">↘ הביקוש ירד ${Math.abs(trendPct(r))}% בתוך חלון הקצב — קצב מרוסן ${fmt1(r.rateT)} היה נותן ROP ${r.sugROPT} במקום ${r.sugROP}. לא הוחל אוטומטית.</span>`:''}</div></div>
    <details class="dsec" data-dt="data" data-chart="c2"><summary>תחזית מלאי — 12 שבועות</summary><canvas id="c2"></canvas>
     <div class="legend">תחזית שמרנית ללא קליטת רכש פתוח${ETA?', כולל הכמות שכבר שובצה לאספקה':', משום שלא נטען דוח ETA'}. זמן האספקה התכנוני הוא ${r.ltD} יום.</div></details>
   </div>
