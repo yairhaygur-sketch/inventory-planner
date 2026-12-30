@@ -25,4 +25,9 @@ ok('אין משתנה שהוגדר ואינו בשימוש',!idle.filter(x=>!dyn
 const loc=[];for(const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)){if(!m[2].includes('var(--bl-'))continue;
  const body=m[2].replace(/--[\w-]+:[^;]*/g,'');if(/#[0-9a-f]{3,8}\b|rgba?\(/i.test(body))loc.push(m[1].trim().slice(-40))}
 ok('אין צבע מקומי ברכיבי הקו «נועז»',!loc.length,loc.join(' ; '));
+/* הסרגל כהה בשני המצבים ומגדיר לעצמו ערכים. צבע לשונית שאינו מוגדר שם נופל לערך של הדף, ונעלם על הרקע הכהה */
+const rail=new Set([...css.matchAll(/(?:^|\})\s*\.rail\{([^}]*)\}/g)].flatMap(m=>[...m[1].matchAll(/(--[\w-]+)\s*:/g)].map(x=>x[1])));
+const NAVC=[...((src.match(/const NAV=\[([\s\S]*?)\]\];/)||[])[1]||'').matchAll(/var\((--[\w-]+)\)/g)].map(m=>m[1]);
+const off=[...new Set(NAVC)].filter(x=>!rail.has(x));
+ok('צבע כל לשונית בסרגל מוגדר בסרגל עצמו',NAVC.length>=8&&!off.length,off.join(' ')||String(NAVC.length));
 console.log(bad?`\n${bad} FAIL`:'\nכל הבדיקות עברו');process.exit(bad?1:0);
