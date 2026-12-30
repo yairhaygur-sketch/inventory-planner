@@ -86,7 +86,7 @@ const load=async p=>{await p.setInputFiles('#f',XL);await p.waitForFunction(()=>
   /* «חוסר חזוי 0» */
   const Z=await p.evaluate(()=>{for(const m of ['follow','line','home','today']){setMode(m);
     const nil=[...document.querySelectorAll('#tbl .stake.qty')].filter(s=>s.textContent.trim()==='0');const pos=[...document.querySelectorAll('#tbl .stake.qty')].find(s=>+s.textContent.replace(/\D/g,'')>0);
-    if(nil.length&&pos)return {m,n:nil.length,nil:getComputedStyle(nil[0]).color,pos:getComputedStyle(pos).color,red:getComputedStyle(document.documentElement).getPropertyValue('--red').trim()}}return null});
+    if(nil.length&&pos)return {m,n:nil.length,nil:getComputedStyle(nil[0]).color,pos:getComputedStyle(pos).color,red:getComputedStyle(document.documentElement).getPropertyValue('--critical').trim()}}return null});
   ok('«חוסר חזוי 0» בצבע שקט, וחוסר אמיתי נשאר אדום',Z&&Z.nil!==Z.pos,JSON.stringify(Z));
   /* «‎-26» בקטלוג */
   const N=await p.evaluate(()=>{setMode('catalog');const s=document.querySelector('#tbl td.num .neg');if(!s)return null;

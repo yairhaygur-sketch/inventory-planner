@@ -133,7 +133,7 @@ const PAGE_HELP=()=>{
   const reds={};for(const t of ['cust','trend','short','fix']){TP.view='';TP.tab=t;TP.cat={};tpRender();reds[t]=document.querySelectorAll('#lite tbody .p.red,#lite .tile.red').length}
   TP.view='home';tpRender();const hc=[...document.querySelectorAll('#lite .tpboard .hc.urg')].map(b=>[b.dataset.tpGo+':'+b.dataset.tpGocat,b.classList.contains('red')?'red':b.classList.contains('amb')?'amb':'?',getComputedStyle(b).color]);
   const nav=getComputedStyle(document.querySelector('#lite nav'));const on=document.querySelector('#lite nav button.on');
-  return {cats,reds,hc,red:__tok('--red'),high:__tok('--high'),navLine:nav.borderBottomColor,track:__tok('--shell-track'),onLine:getComputedStyle(on).borderBottomColor,mark:__tok('--mark')}});
+  return {cats,reds,hc,red:__tok('--critical'),high:__tok('--high'),navLine:nav.borderBottomColor,track:__tok('--shell-track'),onLine:getComputedStyle(on).borderBottomColor,mark:__tok('--mark')}});
  ok('5 · תת-הקטגוריות: אדום רק ל«אין רכש כלל»; כתום לסיכון ולנתון חסר; השאר אפור — אין כחול או סגול (כחול לבחירה)',
   JSON.stringify(P.cats)===JSON.stringify({cust:{none:'red',part:'amb'},trend:{up:'amb',down:'gry',first:'gry',peak:'amb'},short:{zero:'amb',month:'amb',eta:'amb'},fix:{prof:'gry',pup:'amb',pdown:'gry',pmix:'gry',data:'amb'}}),JSON.stringify(P.cats));
  ok('5 · אדום בטבלה ובאריחים רק בהזמנות לקוח',P.reds.cust>0&&P.reds.trend===0&&P.reds.short===0&&P.reds.fix===0,JSON.stringify(P.reds));
