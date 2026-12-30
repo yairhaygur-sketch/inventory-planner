@@ -4,7 +4,8 @@
    2. המעבר לשני הכיוונים שומר דוח וסימונים, ואף שדה מחושב לא זז.
    3. המספרים בעיצוב החדש הם אותם מונים של הכלי, גם אחרי סינון לפי דגם.
    NAV_TOPICS (30.12): הניווט הוא של «4 הנושאים». השמות והמונים של הלשוניות ושל תתי-הקטגוריות
-   מושווים ל-?topics עצמו, בלי דוח ETA ואיתו; ו«אחורה», מקש Tab ותפריט «עוד». */
+   מושווים ל-?topics עצמו, בלי דוח ETA ואיתו; ו«אחורה», מקש Tab ותפריט «עוד».
+   MISS_VALUE (30.12): «שווי החוסר» הוא הכמות שבעמודת «חסר» כפול המחיר, בשורה ובסכום של כל קבוצה. */
 const {chromium}=require('playwright'),path=require('path');
 const SD=__dirname,HTML='file://'+path.join(SD,'..','index.html'),XL=path.join(SD,'zmrp-demo.xlsx'),XE=path.join(SD,'zmrp-demo-eta.xlsx');
 const out=[];const ok=(n,c,d)=>out.push(`${c?'PASS':'FAIL'} · ${n}${d!=null&&d!==''?'  ['+d+']':''}`);
@@ -37,6 +38,18 @@ const num=s=>+String(s).replace(/[^\d]/g,'');
  ok('המונים בסרגל שווים למונים של הכלי',keys.join()==='home,T1,T2,T3,T4,catalog,line,cap,applied'&&!bad.length,bad.join(' · ')||`${keys.length} מסכים`);
  const g=(await T('.ug b').allInnerTexts()).map(num),home=await p.evaluate(()=>navCount('home').n);
  ok('שלוש קבוצות הדחופים מסתכמות למונה «לטיפול»',g.length===3&&g[0]+g[1]+g[2]===home,`${g.join('+')} = ${home}`);
+
+ /* MISS_VALUE: הסכום מחושב מהכמות שמוצגת באותה שורה, ולא מצריכה של חודש. בלי מחיר: «-» */
+ {const S=await T('.ul').evaluate(u=>{const o=[];for(const e of u.children){if(e.tagName==='H3')o.push([(e.querySelector('span')||{}).textContent||'',[]]);else{const d=e.querySelector('[data-ud]');if(d&&o.length)o[o.length-1][1].push(d.dataset.ud)}}
+   return o.map(([t,p])=>{const m={};p.forEach(n=>{const r=ALL.find(x=>x.pn===n),v=r.miss*r.price;if(v>0)m[r.currency]=(m[r.currency]||0)+v});return [t,Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([c,v])=>money(v,c)).join(' · '),p.length]})});
+  const cur=t=>t.split('·').map(x=>x.trim()).sort().join('|'),d=S.filter(([t,w])=>cur(t)!==cur(w));
+  ok('הסכום ליד כל קבוצת דחופים = חסר כפול מחיר, של השורות שמתחתיו',S.length===3&&S.every(x=>x[1]&&x[2])&&!d.length,d.map(([t,w])=>`${t} ≠ ${w}`).join(' ; ')||S.map(x=>x[2]).join('+'));
+  await T('[data-tb]').click();await W(400);
+  const R=await T('.tbw').evaluate(w=>{const H=[...w.querySelectorAll('thead th')].map(e=>e.innerText.replace(/[▲▼]/g,'').trim()),a=H.indexOf('חסר'),b=H.indexOf('שווי החוסר');
+   return a<0||b<0?[]:[...w.querySelectorAll('tbody tr')].map(t=>{const r=ALL.find(x=>x.pn===t.dataset.tr);return [t.children[a].innerText.trim(),t.children[b].innerText.trim(),r.price||0]})});
+  const e=R.filter(([m,v,c])=>{const w=Math.round(num(m)*c);return w?num(v)!==w:v!=='-'}),n=R.filter(x=>x[1]!=='-').length;
+  ok('בטבלה: «שווי החוסר» = העמודה «חסר» כפול המחיר, בכל שורה',R.length>=100&&n>50&&n<R.length&&!e.length,e.length?`${e.length} מתוך ${R.length} שורות, למשל ${e[0][0]} × ${e[0][2]} ≠ ${e[0][1]}`:`${n} עם סכום, ${R.length-n} בלי מחיר`);
+  await T('[data-tb]').click();await W(400)}
 
  /* NAV_TOPICS: כל לשונית ותת-קטגוריה מול ?topics עצמו, בלי דוח ETA ואיתו */
  const cl=s=>String(s).replace(/\s+/g,' ').trim(),TT={T1:'cust',T2:'trend',T3:'short',T4:'fix'};
