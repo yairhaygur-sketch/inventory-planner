@@ -1997,3 +1997,16 @@ BZ is the single financial source of truth.
   neutralize buttons in the card are under «נטרול ▾». The «בוער עכשיו» strip
   stays compact in «חריגת צריכה» and «טיוב נתונים» (FIX4 §4 kept, decided
   12.12). No change to calculations, classification, counts or exports.
+
+- **2026-12-26 · New design behind a menu entry, in trial (VEHICLE_UI,
+  approved 26.12, display only).** «עזרה ועוד» ← «תצוגות» ← «עיצוב חדש,
+  בבדיקה» opens a second presentation of the extended tool, on the same page,
+  with the same loaded report and the same marks. The tool always opens in the
+  existing design; the choice is not remembered. The new design lives in its
+  own file, `vehicle-ui.js`, fetched only on that click, so the existing tool
+  does not change for anyone who does not click. `?topics` has no entry and is
+  unchanged. Shown there and not in the existing design: «לקוח מחכה» lists
+  every item whose customer order exceeds free stock, including items whose
+  open purchase order already covers it; it is an extra list, no existing
+  count changes. No change to calculations, classification, counts or exports
+  (business-guard on the real report: 0 differences).

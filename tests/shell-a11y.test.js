@@ -36,9 +36,10 @@ const act=p=>p.evaluate(()=>{const a=document.activeElement;return a.id||a.datas
   await p.focus('#helpBtn');await p.keyboard.press('Enter');await p.waitForTimeout(150);
   /* UX2: פעולות הקובץ (ייצוא, SAP, מלאי איטי, זירוז) עברו מ«⋯» לכותרת המסך.
      ב«⋯» נשארו 5: עזרה, תצוגות והגדרות. הפעולות שעברו נבדקות למטה, במקלדת, במקומן החדש. */
-  /* RECRIT (2.12, אושר): נוסף «קיצורי מקלדת» (helpKeys) תחת «עזרה» — 6 פריטים */
-  const items=[await act(p)];for(let i=0;i<5;i++){await p.keyboard.press('ArrowDown');items.push(await act(p))}
-  ok('מקלדת · «⋯» נפתח במיקוד על הפריט הראשון והחצים עוברים על כל 6',items.join(',')==='tour,helpXp,helpKeys,topicsOpen,darkToggle,stBtn',items.join(','));
+  /* RECRIT (2.12, אושר): נוסף «קיצורי מקלדת» (helpKeys) תחת «עזרה» — 6 פריטים.
+     VEHICLE_UI (26.12, אושר): נוסף «עיצוב חדש, בבדיקה» (vehOpen) תחת «תצוגות» — 7 פריטים */
+  const items=[await act(p)];for(let i=0;i<6;i++){await p.keyboard.press('ArrowDown');items.push(await act(p))}
+  ok('מקלדת · «⋯» נפתח במיקוד על הפריט הראשון והחצים עוברים על כל 7',items.join(',')==='tour,helpXp,helpKeys,topicsOpen,vehOpen,darkToggle,stBtn',items.join(','));
   // ייצוא במקלדת
   await p.keyboard.press('Escape');await p.waitForTimeout(100);
   ok('מקלדת · Escape סוגר את «⋯» ומחזיר מיקוד',await act(p)==='helpBtn');
@@ -218,7 +219,7 @@ const act=p=>p.evaluate(()=>{const a=document.activeElement;return a.id||a.datas
   await p.tap('#helpBtn');await p.waitForTimeout(250);
   const hm=await inV('#helpMenu [role=menuitem]');
   /* RECRIT (2.12): 6 — נוסף «קיצורי מקלדת» */
-  ok(`${T} · «⋯» נפתח בנגיעה, 6 פריטים (UX2: הייצוא עבר לכותרת המסך; RECRIT: קיצורי מקלדת), כולם בתוך המסך`,hm.length===6&&hm.every(x=>x.ok),hm.filter(x=>!x.ok).map(x=>x.id).join(',')||hm.length);
+  ok(`${T} · «⋯» נפתח בנגיעה, 7 פריטים (UX2: הייצוא עבר לכותרת המסך; RECRIT: קיצורי מקלדת; VEHICLE_UI: עיצוב חדש), כולם בתוך המסך`,hm.length===7&&hm.every(x=>x.ok),hm.filter(x=>!x.ok).map(x=>x.id).join(',')||hm.length);
   ok(`${T} · גובה פריטי «⋯» ≥ 32px`,hm.every(x=>x.h>=32),hm.map(x=>x.h).join(','));
   const x0=await p.evaluate(()=>window.__x);await p.tap('#exportXls');await p.waitForTimeout(1200);
   ok(`${T} · «ייצוא לאקסל» עובד בנגיעה`,await p.evaluate(()=>window.__x)>x0);

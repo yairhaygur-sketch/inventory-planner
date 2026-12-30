@@ -4154,6 +4154,8 @@ body.dark::before{opacity:.75}
         <button type="button" class="mi" role="menuitem" data-help="keys" id="helpKeys"><span aria-hidden="true">⌨</span> קיצורי מקלדת <kbd class="mkbd">?</kbd></button>
         <div class="msec" role="presentation">תצוגות</div>
         <div class="mi act" role="none"><button class="btn" role="menuitem" id="topicsOpen" title="תכנון מלאי — 4 נושאים: טיוב נתוני תכנון · חריגת צריכה · הזמנות לקוח ללא כיסוי · מלאי 0 או צפוי להיגמר. נפתח בלשונית חדשה, על אותו מנוע — מעלים בה את הדוח שוב"><span aria-hidden="true">◫</span><span class="lbl"> תכנון מלאי — 4 נושאים ↗</span></button></div>
+        <!-- VEHICLE_UI (26.12): כניסה לעיצוב החדש, בבדיקה. הכלי נפתח תמיד בעיצוב הקיים -->
+        <div class="mi act" role="none"><button class="btn" role="menuitem" id="vehOpen" title="אותו דוח ואותם סימונים, בתצוגה אחרת. חוזרים מהתפריט של העיצוב החדש"><span aria-hidden="true">🚌</span><span class="lbl"> עיצוב חדש, בבדיקה</span></button></div>
         <div class="msec" role="presentation">הגדרות</div>
         <div class="mi act" role="none"><button class="btn" role="menuitem" id="darkToggle" title="החלפת ערכת צבעים"><span aria-hidden="true">🌙</span><span class="lbl"> מצב כהה</span></button></div>
         <!-- BRAND (21.11): שורת המותג מתחת לשם הוסרה — הכלי משמש גם אחרים. חותמת הגרסה,
@@ -15387,6 +15389,15 @@ function welWire(){
     אותה לשונית. מהתפריט — לשונית חדשה, כדי שדוח שכבר נטען כאן לא ייסגר. */
  const wt=document.getElementById('welTopics');if(wt)wt.onclick=()=>{location.href='?topics'};
  const to=document.getElementById('topicsOpen');if(to)to.onclick=()=>{window.open('?topics','_blank','noopener')};
+ /* VEHICLE_UI: הקובץ יורד רק בלחיצה הראשונה; אחריה מחליפים תצוגה באותו עמוד, והדוח נשאר טעון.
+    הבחירה אינה נשמרת — פתיחה מחדש מציגה את העיצוב הקיים (החלטת המעתד 26.12) */
+ const vo=document.getElementById('vehOpen');if(vo)vo.onclick=()=>{
+  if(window.vehicleUI)return vehicleUI.show(true);
+  if(vo.disabled)return;vo.disabled=true;
+  const sc=document.createElement('script');sc.src='vehicle-ui.js?v='+Date.parse(document.lastModified);
+  sc.onload=()=>{vo.disabled=false};
+  sc.onerror=()=>{vo.disabled=false;sc.remove();toast('העיצוב החדש לא נטען. בדוק את החיבור ונסה שוב')};
+  document.head.append(sc)};
  const tb=document.getElementById('welTour');if(tb)tb.onclick=()=>tourStart(true);
  const ex=document.getElementById('demoExit');
  if(ex)ex.onclick=()=>{
