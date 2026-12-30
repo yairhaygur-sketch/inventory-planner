@@ -2059,7 +2059,8 @@ BZ is the single financial source of truth.
     thousands has a separator and no longer runs into «טופל». As a list title,
     a long supplier name no longer covers the buttons. The default columns of
     the table fit the screen width. A long English item name that ends in a
-    short word is cut before that word, so the side (RH or LH) is always seen.
+    mark of up to 3 letters is cut before it, so the side (RH or LH) is always
+    seen.
     The full text shows on hover, only when it is cut.
   - The sub-lists are shown in «לוח וספקים» too, and a filtered list says which
     sub-list it is from. Going back several steps at once also restores the

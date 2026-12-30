@@ -162,7 +162,7 @@ const TT={T1:'cust',T2:'trend',T3:'short',T4:'fix'},cl=s=>String(s).replace(/\s+
  /* ===== שמות ארוכים ומספרים גדולים, כמו בדוח אמיתי =====
     בנתוני הדוגמה השמות קצרים והמספרים קטנים, ולכן תקלות כאלה לא נראו בהם.
     הנתונים מוחלפים בשמות מומצאים, בדפדפן נפרד ורק לתצוגה. */
- {const LONG=()=>{const A=['NORTHERN MOTORS INTERNATIONAL IMPORT CORP','SUNRISE BUS HOLDING CO.,LTD','אורן חלקי חילוף בע״מ'],E=['CONTROL ARM ASSY FR LWR RH','BUMPER ASSY REAR UPPER PAINTED','SENSOR WHEEL SPEED ABS FRONT LH'],H=['זרוע מתלה קדמית תחתונה ימין','פגוש אחורי עליון צבוע','חיישן מהירות גלגל קדמי שמאל'],M=['DEMO X7 2023-24','DEMO 03 2021-22','DEMO E-Van'];
+ {const LONG=()=>{const A=['NORTHERN MOTORS INTERNATIONAL IMPORT CORP','SUNRISE BUS HOLDING CO.,LTD','אורן חלקי חילוף בע״מ'],E=['CONTROL ARM ASSY FR LWR RH','MIRROR ASSY OUTER RH HEATED','SENSOR WHEEL SPEED ABS FRONT LH'],H=['זרוע מתלה קדמית תחתונה ימין','מראה חיצונית ימין מחוממת','חיישן מהירות גלגל קדמי שמאל'],M=['DEMO X7 2023-24','DEMO 03 2021-22','DEMO E-Van'];
    ALL.forEach((r,i)=>{r.supplier=A[i%3];r.desc=H[(i*2)%3];r.desc2=E[(i*2)%3];r.model=M[(i*5+1)%3];for(const k of['cust','po','free','miss'])if(r[k]>0&&i%4==0)r[k]=r[k]*1000+537})};
   const S=await open(true,LONG),{p,T,W,go}=S;
   await go('T2');
@@ -175,12 +175,13 @@ const TT={T1:'cust',T2:'trend',T3:'short',T4:'fix'},cl=s=>String(s).replace(/\s+
    ok('שם ספק ארוך באנגלית מתקצר בסופו, וההתחלה נראית',sh>20&&!o.cut.length,`${sh} שמות מקוצרים`+(o.cut.length?`, ${o.cut.length} חתוכים בהתחלה`:''));
    ok('מספר גדול לא עולה על «טופל» ולא על הפעולה',big>20&&!o.over.length,o.over.slice(0,2).join(' · ')||`${n} שורות, ${big} מספרים באלפים`);
    ok('בכל מספר מעל אלף יש מפריד',!o.sep.length,o.sep.slice(0,2).join(' · '))}
-  /* שם פריט ארוך: הצד שבסוף השם, RH או LH, נראה תמיד. השם המלא במעבר עכבר, ורק כשהוא נחתך */
+  /* שם פריט ארוך: הצד שבסוף השם, RH או LH, נראה תמיד. שם שנגמר במילה רגילה נחתך בסוף, כדי שהאמצע שלו ייראה.
+     השם המלא במעבר עכבר, ורק כשהוא נחתך */
   {await go('T3');const A=await p.evaluate(()=>[...R0.querySelectorAll('.pan .ur')].map(u=>{const b=u.querySelector('.ut b'),w=document.createTreeWalker(b,4),g=document.createRange();let l,x;while(x=w.nextNode())l=x;
      g.setStart(l,l.data.search(/\S+$/));g.setEnd(l,l.data.length);const r=g.getBoundingClientRect(),q=b.getBoundingClientRect(),c=b.querySelector('data')||b;
-     return{n:b.textContent,full:ALL.find(r=>r.pn===u.querySelector('.um').dataset.r).desc2,cut:c.scrollWidth>c.clientWidth+1,end:r.left>=q.left-1&&r.right<=q.right+1}}));
+     return{n:b.textContent,mc:!!b.querySelector('data'),full:ALL.find(r=>r.pn===u.querySelector('.um').dataset.r).desc2,cut:c.scrollWidth>c.clientWidth+1,end:r.left>=q.left-1&&r.right<=q.right+1}}));
    const L=A.filter(x=>/ (RH|LH)$/.test(x.n)),d=L.filter(x=>!x.end);
-   ok('שם פריט ארוך: הצד שבסוף השם נראה, והטקסט עצמו לא השתנה',L.length>10&&L.some(x=>x.cut)&&!d.length&&A.every(x=>x.n===x.full),d.length?`${d.length} בלי הצד`:`${L.length} שמות`);
+   ok('שם פריט ארוך: הצד שבסוף השם נראה, והטקסט עצמו לא השתנה',L.length>10&&L.some(x=>x.cut)&&!d.length&&A.every(x=>x.n===x.full&&x.mc===/ (RH|LH)$/.test(x.n)),d.length?`${d.length} בלי הצד`:`${L.length} שמות`);
    const tip=async q=>{const e=T(q).first();await e.hover();return e.evaluate(e=>[e.title,e.textContent])},t1=await tip('.pan .ut b.mc'),t2=await tip('.pan .ua small:has-text("אורן")');
    ok('השם המלא מופיע במעבר עכבר רק כשהוא נחתך',t1[0]===t1[1]&&t2[0]==='',JSON.stringify([t1,t2[0]]))}
   /* הטבלה נכנסת לרוחב המסך: שם הספק והסיווג מתקצרים, ולא העמודה האחרונה */
