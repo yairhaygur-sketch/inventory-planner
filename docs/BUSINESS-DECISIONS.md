@@ -2021,3 +2021,12 @@ BZ is the single financial source of truth.
   in topic 4. Excel from topics 1–4 is the file of the list on screen. Also:
   the browser Back button returns to the previous screen, and Tab no longer
   enters the existing design behind the page. `index.html` is not changed.
+
+- **2026-12-30 · New design: value of the shortage (MISS_VALUE, approved by
+  the planner: «צריך לתקן את זה»).** In `vehicle-ui.js` the column «שווי
+  החוסר» and the sums next to the three urgent groups are now the quantity
+  shown under «חסר» times the unit price. Before, the column and part of the
+  sums used the monthly forecast quantity («חוסר חזוי») next to the full
+  missing quantity. The quantities, lists, order of urgency, classification,
+  Excel and the SAP file did not change. In the existing design «שווי» stands
+  next to «חוסר חזוי» and matches it, so `index.html` is not changed.
