@@ -146,6 +146,13 @@ const TT={T1:'cust',T2:'trend',T3:'short',T4:'fix'},cl=s=>String(s).replace(/\s+
    ok('פריט מחוץ לסינון: הסימון מוצג, ואפשר לבטל אותו',d[0]==='accessory'&&d[2]==='אביזרים'&&u[0]==='accessory'&&u[1]&&!e,JSON.stringify([d,u,e]));
    await p.keyboard.press('Escape');await W(150);await p.evaluate(()=>{Object.values(SEL).forEach(v=>v.clear());apply()});await go('T1')}
 
+  /* חלון «סימון והחרגה» שייך לפריט שעל המסך. חיפוש סוגר אותו, אחרת הסימון היה נרשם על הפריט שנפתח מהחיפוש */
+  {await go('T1');await T('.pan .um').first().click();await W(350);const [A,B]=await p.evaluate(()=>{const a=R0.querySelector('.pp .cp').innerText;return[a,ALL.find(r=>r.pn!==a&&r.supplier&&!r.mark&&!r.wip).pn]}),win=()=>p.evaluate(()=>!!R0.querySelector('.ml')),o=[];
+   for(const q of['.pp [data-mk]','.pp [data-fx]']){await T(q).click();await W(150);const a=await win();await p.keyboard.press('Control+k');await W(150);const b=await win();await p.keyboard.press('Escape');await W(150);if(await win()){await p.keyboard.press('Escape');await W(150)}o.push([a,b,await p.evaluate(()=>R0.querySelector('.pp .cp')?.innerText||'')===A])}
+   await T('.pp [data-mk]').click();await W(150);await p.keyboard.press('Control+k');await W(120);await p.keyboard.type(B);await W(200);await p.keyboard.press('Enter');await W(350);
+   const z=[await win(),await p.evaluate(()=>R0.querySelector('.pp .cp').innerText)===B,await p.evaluate(([A,B])=>ALL.filter(r=>[A,B].includes(r.pn)&&r.mark).length,[A,B])];
+   ok('חיפוש סוגר חלון פתוח, והסימון לא עובר לפריט אחר',o.every(x=>x[0]&&!x[1]&&x[2])&&!z[0]&&z[1]&&z[2]===0,JSON.stringify([o,z]));if(await win()){await p.keyboard.press('Escape');await W(150)}await p.keyboard.press('Escape');await W(250)}
+
   /* טבלה: אותו דבר */
   await go('T3');await T('.hdr [data-tb]').click();await W(300);await p.evaluate(()=>{R0.querySelector('.tbw').scrollTop=1200});await W(150);
   const ti=await p.evaluate(()=>[...R0.querySelectorAll('#TB [data-r]')].findIndex(e=>{const r=e.getBoundingClientRect();return r.top>400&&r.bottom<innerHeight-100}));await T('#TB [data-r]').nth(ti).click();await W(350);await p.keyboard.press('KeyD');await W(350);await p.keyboard.press('Escape');await W(400);

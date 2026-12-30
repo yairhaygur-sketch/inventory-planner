@@ -2052,6 +2052,9 @@ BZ is the single financial source of truth.
   - A mark saved on an item outside the current filter is now shown on the
     item page, and a second press turns it off. Before, it was saved but not
     seen.
+  - Opening the search closes an open window of an item. Before, the «סימון
+    והחרגה» window of one item stayed open over another item opened from
+    search, and the mark was saved on that other item.
   - A long Hebrew description is cut between words. Before, it could be cut
     inside a number and show only its end («דגם 298» looked like «דגם 8»).
   - Long names and large numbers, as in a real report. A long English supplier
