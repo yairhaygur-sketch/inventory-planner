@@ -87,7 +87,8 @@ const FILES=['offline.test.js','engine.test.js','defects.test.js','bulk.test.js'
  'zd-zero.test.js',
  'figma4.test.js',
  'tokens.test.js',
- 'vehicle-ui.test.js'];
+ 'vehicle-ui.test.js',
+ 'vehicle-look.test.js'];
 const SD=__dirname;const res=[];
 for(const f of FILES){
  process.stdout.write(`\n========== ${f} ==========\n`);

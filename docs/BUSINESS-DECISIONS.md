@@ -2030,3 +2030,46 @@ BZ is the single financial source of truth.
   missing quantity. The quantities, lists, order of urgency, classification,
   Excel and the SAP file did not change. In the existing design «שווי» stands
   next to «חוסר חזוי» and matches it, so `index.html` is not changed.
+
+- **2026-12-30 · New design: the list first, on every screen (VEH_LOOK,
+  display only; the planner asked to improve the look and the use of the new
+  design, availability before money, no new notes).** In `vehicle-ui.js`:
+  - Every screen opens on the item list, in the same place and width, with
+    the vehicle beside it. Before, the topics opened on the vehicle and a
+    calendar, and the list needed another click.
+  - Each row says what to do (the action text of the 4 topics, or the tool's
+    own action where there is no topic), the state, the arrival date when
+    there is one, and the supplier. In topic 2 the action names its subject:
+    «לבחון העלאת נק׳ הזמנה».
+  - Marking «טופל» keeps the place in the list; before, it jumped to the
+    top. The browser Back button from an item keeps the rows, the place and
+    the filter, and a filtered list (system, supplier, day) is a step of its
+    own.
+  - An item opened from search opens over the list, and closing it returns to
+    the same rows, place and filter. Before, search cleared the filter, and the
+    amount at the top of the item page depended on the topic behind it. The
+    arrows and «טופל» move inside the search results.
+  - A mark saved on an item outside the current filter is now shown on the
+    item page, and a second press turns it off. Before, it was saved but not
+    seen.
+  - Opening the search closes an open window of an item. Before, the «סימון
+    והחרגה» window of one item stayed open over another item opened from
+    search, and the mark was saved on that other item.
+  - A long Hebrew description is cut between words. Before, it could be cut
+    inside a number and show only its end («דגם 298» looked like «דגם 8»).
+  - Long names and large numbers, as in a real report. A long English supplier
+    name is cut at its end; before, its beginning was hidden. A number of
+    thousands has a separator and no longer runs into «טופל». As a list title,
+    a long supplier name no longer covers the buttons. The default columns of
+    the table fit the screen width. A long English item name that ends in a
+    mark of up to 3 letters is cut before it, so the side (RH or LH) is always
+    seen.
+    The full text shows on hover, only when it is cut.
+  - The sub-lists are shown in «לוח וספקים» too, and a filtered list says which
+    sub-list it is from. Going back several steps at once also restores the
+    filter of that step.
+  - In the table, «הגעה» is a default column only when the first rows have a
+    date, and «שווי החוסר» is last. The Excel columns are a fixed list and do
+    not change.
+  - No change to calculations, counts, lists, their order, classification,
+    Excel or the SAP file. `index.html` is not changed.
