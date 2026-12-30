@@ -12,12 +12,13 @@ const TT={T1:'cust',T2:'trend',T3:'short',T4:'fix'},cl=s=>String(s).replace(/\s+
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
  const errs=[];
- /* דפדפן חדש לכל מקרה: בלי ETA ואיתו */
- const open=async eta=>{const ctx=await b.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'});await ctx.route(/^https?:/,r=>r.abort());
+ /* דפדפן חדש לכל מקרה: בלי ETA ואיתו. prep: שינוי של הנתונים לפני פתיחת העיצוב החדש */
+ const open=async(eta,prep)=>{const ctx=await b.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'});await ctx.route(/^https?:/,r=>r.abort());
   const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message.slice(0,200)));await p.goto(HTML+'?nobrief=1');
   await p.setInputFiles('#f',XL);await p.waitForFunction(()=>typeof ALL!=='undefined'&&ALL.length>0&&!LOADJOB,null,{timeout:60000});
   if(eta){await p.setInputFiles('#fe',XE);await p.waitForFunction(()=>ETA&&!LOADJOB,null,{timeout:60000})}
   await p.evaluate(()=>{const t=document.getElementById('tourSkip');if(t&&t.offsetParent)t.click()});
+  if(prep)await p.evaluate(prep);
   const e0=await p.evaluate(ENG);await p.evaluate(()=>document.getElementById('vehOpen').click());await p.waitForFunction(()=>window.vehicleUI&&document.body.classList.contains('gxon'));await p.waitForTimeout(900);
   await p.evaluate(()=>{window.R0=document.getElementById('gx').shadowRoot});
   const T=s=>p.locator('#gx '+s),W=n=>p.waitForTimeout(n);
@@ -156,6 +157,52 @@ const TT={T1:'cust',T2:'trend',T3:'short',T4:'fix'},cl=s=>String(s).replace(/\s+
   ok('התפריט: אותם 14 כפתורים, בשלוש קבוצות',M[0].join()==='דוחות,תצוגה,עזרה'&&M[1]===want,M[0].join()+' · '+M[1]);
 
   ok('אף שדה מחושב לא זז',await p.evaluate(()=>{ALL.forEach(r=>{if(r.mark)setMark(r,'')});return ALL.length})>0&&await p.evaluate(ENG)===S.e0);
+  await S.ctx.close()}
+
+ /* ===== שמות ארוכים ומספרים גדולים, כמו בדוח אמיתי =====
+    בנתוני הדוגמה השמות קצרים והמספרים קטנים, ולכן תקלות כאלה לא נראו בהם.
+    הנתונים מוחלפים בשמות מומצאים, בדפדפן נפרד ורק לתצוגה. */
+ {const LONG=()=>{const A=['NORTHERN MOTORS INTERNATIONAL IMPORT CORP','SUNRISE BUS HOLDING CO.,LTD','אורן חלקי חילוף בע״מ'],E=['CONTROL ARM ASSY FR LWR RH','BUMPER ASSY REAR UPPER PAINTED','SENSOR WHEEL SPEED ABS FRONT LH'],H=['זרוע מתלה קדמית תחתונה ימין','פגוש אחורי עליון צבוע','חיישן מהירות גלגל קדמי שמאל'],M=['DEMO X7 2023-24','DEMO 03 2021-22','DEMO E-Van'];
+   ALL.forEach((r,i)=>{r.supplier=A[i%3];r.desc=H[(i*2)%3];r.desc2=E[(i*2)%3];r.model=M[(i*5+1)%3];for(const k of['cust','po','free','miss'])if(r[k]>0&&i%4==0)r[k]=r[k]*1000+537})};
+  const S=await open(true,LONG),{p,T,W,go}=S;
+  await go('T2');
+  /* בשורות: ההתחלה של שם הספק נראית, והסוף מתקצר. המספר לא עולה על הכפתור «טופל» ולא על הפעולה, ויש בו מפריד אלפים */
+  {const o={cut:[],over:[],sep:[]};let n=0,big=0,sh=0;
+   for(const v of['home','T1','T3','line','cap','catalog']){await go(v);const A=await p.evaluate(()=>{const B=e=>e.getBoundingClientRect(),X=(e,a,z)=>{const g=document.createRange();if(a==null)g.selectNodeContents(e);else{g.setStart(e.firstChild,a);g.setEnd(e.firstChild,z)}return B(g)};
+     return[...R0.querySelectorAll('.pan .ur')].map(u=>{const q=u.querySelector('.uq'),d=u.querySelector('.ud'),a=u.querySelector('.ua'),t=X(q),s=[...a.querySelectorAll('small')].filter(e=>/^[A-Z]/.test(e.textContent));
+      return{q:q.firstChild.textContent.trim(),over:!!d&&B(d).right>t.left+1||B(a).left<t.right-1,sup:s.map(e=>{const f=X(e,0,1),b=B(e);return[e.scrollWidth>e.clientWidth+1,f.left>=b.left-1&&f.right<=b.right+1]})}})});
+    for(const x of A){n++;if(/\d,\d{3}/.test(x.q))big++;if(/\d{4}/.test(x.q))o.sep.push(v+' '+x.q);if(x.over)o.over.push(v+' '+x.q);for(const[c,f]of x.sup){sh+=c;if(!f)o.cut.push(v)}}}
+   ok('שם ספק ארוך באנגלית מתקצר בסופו, וההתחלה נראית',sh>20&&!o.cut.length,`${sh} שמות מקוצרים`+(o.cut.length?`, ${o.cut.length} חתוכים בהתחלה`:''));
+   ok('מספר גדול לא עולה על «טופל» ולא על הפעולה',big>20&&!o.over.length,o.over.slice(0,2).join(' · ')||`${n} שורות, ${big} מספרים באלפים`);
+   ok('בכל מספר מעל אלף יש מפריד',!o.sep.length,o.sep.slice(0,2).join(' · '))}
+  /* שם פריט ארוך: הצד שבסוף השם, RH או LH, נראה תמיד. השם המלא במעבר עכבר, ורק כשהוא נחתך */
+  {await go('T3');const A=await p.evaluate(()=>[...R0.querySelectorAll('.pan .ur')].map(u=>{const b=u.querySelector('.ut b'),w=document.createTreeWalker(b,4),g=document.createRange();let l,x;while(x=w.nextNode())l=x;
+     g.setStart(l,l.data.search(/\S+$/));g.setEnd(l,l.data.length);const r=g.getBoundingClientRect(),q=b.getBoundingClientRect(),c=b.querySelector('data')||b;
+     return{n:b.textContent,full:ALL.find(r=>r.pn===u.querySelector('.um').dataset.r).desc2,cut:c.scrollWidth>c.clientWidth+1,end:r.left>=q.left-1&&r.right<=q.right+1}}));
+   const L=A.filter(x=>/ (RH|LH)$/.test(x.n)),d=L.filter(x=>!x.end);
+   ok('שם פריט ארוך: הצד שבסוף השם נראה, והטקסט עצמו לא השתנה',L.length>10&&L.some(x=>x.cut)&&!d.length&&A.every(x=>x.n===x.full),d.length?`${d.length} בלי הצד`:`${L.length} שמות`);
+   const tip=async q=>{const e=T(q).first();await e.hover();return e.evaluate(e=>[e.title,e.textContent])},t1=await tip('.pan .ut b.mc'),t2=await tip('.pan .ua small:has-text("אורן")');
+   ok('השם המלא מופיע במעבר עכבר רק כשהוא נחתך',t1[0]===t1[1]&&t2[0]==='',JSON.stringify([t1,t2[0]]))}
+  /* הטבלה נכנסת לרוחב המסך: שם הספק והסיווג מתקצרים, ולא העמודה האחרונה */
+  {const d=[];for(const w of[1440,1366,1280]){await p.setViewportSize({width:w,height:800});await W(200);
+    for(const v of['home','T1','T3','catalog']){await go(v);await T('.hdr [data-tb]').click();await W(250);const x=await p.evaluate(()=>{const t=R0.querySelector('.tbw');return[t.scrollWidth-t.clientWidth,R0.querySelectorAll('#TB tbody tr').length]});if(x[0]>1||!x[1])d.push(`${w} ${v}: ${x[0]} פיקסלים`);await T('.hdr [data-tb]').click();await W(120)}}
+   await p.setViewportSize({width:1440,height:900});await W(200);
+   ok('הטבלה נכנסת לרוחב המסך גם עם שמות ארוכים',!d.length,d.join(' · ')||'3 רוחבים, 4 מסכים')}
+  /* «לוח וספקים»: אותן תת-רשימות כמו ב«פריטים», ושם ספק ארוך ככותרת לא עולה על הכפתורים */
+  {const pl=()=>p.evaluate(()=>[...R0.querySelectorAll('.pan .pls [data-m]')].map(e=>e.dataset.m+(e.classList.contains('on')?'*':'')).join());
+   await go('T3');await T('.pan [data-m="T3:zero"]').click();await W(250);const a=await pl();await T('.pan [data-ht=c]').click();await W(250);const c=await pl();
+   const o2=T('.pan .pls [data-m]:not(.on)').first();if(await o2.count())await o2.click();await W(250);const c2=await pl(),still=await p.evaluate(()=>!!R0.querySelector('.pan .sup'));
+   ok('תת-הרשימות מופיעות גם ב«לוח וספקים», ומעבר ביניהן נשאר בלוח',!!a&&c===a&&c2!==a&&still,JSON.stringify([a,c,c2,still]));
+   const long=T('.pan .sup [data-su]').filter({hasText:'NORTHERN'}).first();await long.click();await W(300);
+   const h=await p.evaluate(()=>{const g=document.createRange(),l=R0.querySelector('.pan .lh'),a=R0.querySelector('.pan .la'),k=l.querySelector('[data-x]').getBoundingClientRect(),t=l.querySelector('h2');g.selectNodeContents(t);const r=g.getBoundingClientRect(),z=a.getBoundingClientRect();return{t:t.textContent,ov:Math.round(r.bottom-z.top),bk:k.width>40&&r.left>=k.right-1}});
+   ok('שם ספק ארוך ככותרת: לא עולה על הכפתורים ולא על «חזרה»',/^NORTHERN/.test(h.t)&&h.ov<=0&&h.bk,JSON.stringify(h))}
+  /* רשימה מסוננת: כתוב מאיזו תת-רשימה היא, והחזרה ממנה היא לאותה תת-רשימה */
+  {await go('T3');await T('.pan [data-ht=u]').click().catch(()=>{});await W(150);await T('.pan [data-m="T3:zero"]').click();await W(250);const nm=await p.evaluate(()=>R0.querySelector('.pan .pls .on bdi').textContent);await T('.stage .cb.w').first().click();await W(400);
+   const h=await p.evaluate(()=>[R0.querySelector('.pan .lh h2').textContent,R0.querySelector('.pan .lh .n0').textContent,R0.querySelectorAll('.pan .um').length]);
+   ok('רשימה של מערכת: כתוב מאיזו תת-רשימה היא',!!nm&&h[1].endsWith(', '+nm),JSON.stringify([nm,h]));
+   /* כמה צעדים אחורה בבת אחת (לחיצה ארוכה על «אחורה»): הסינון של אותו צעד חוזר, ולא רק הפריט נסגר */
+   await T('.pan .lh [data-x]').click();await W(300);await T('.pan .um').first().click();await W(400);const it=await p.evaluate(()=>!!R0.querySelector('.pp'));await p.evaluate(()=>history.go(-2));await W(500);
+   const z=await p.evaluate(()=>[!!R0.querySelector('.pp'),R0.querySelector('.pan .lh h2')?.textContent||'']);ok('חזרה של כמה צעדים בבת אחת מחזירה גם את הסינון',it&&!z[0]&&z[1]===h[0],JSON.stringify([it,z,h[0]]))}
   await S.ctx.close()}
 
  ok('אפס שגיאות JS',errs.length===0,errs.join(' | '));
