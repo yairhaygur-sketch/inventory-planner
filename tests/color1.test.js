@@ -94,7 +94,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  /* 7 · ניגודיות: כתום ואדום על לבן ועל הרקע שלהם, בבהיר ובכהה */
  const R=await p.evaluate(()=>{const lum=c=>{const v=c.match(/\d+(\.\d+)?/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
   const cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-  const one=()=>({org:cr(__tok('--high'),__tok('--panel')),orgBg:cr(__tok('--high'),__tok('--high-bg')),red:cr(__tok('--critical'),__tok('--panel')),ink3:cr(__tok('--ink-3'),__tok('--panel'))});
+  const one=()=>({org:cr(__tok('--high'),__tok('--surface')),orgBg:cr(__tok('--high'),__tok('--high-bg')),red:cr(__tok('--critical'),__tok('--surface')),ink3:cr(__tok('--ink-3'),__tok('--surface'))});
   const light=one();document.body.classList.add('dark');const dark=one();document.body.classList.remove('dark');return {light,dark}});
  const fx=o=>Object.entries(o).map(([k,v])=>k+' '+v.toFixed(1)).join(' · ');
  ok('ניגודיות ≥4.5 בבהיר: כתום, כתום על רקע כתום, אדום, אפור',Object.values(R.light).every(v=>v>=4.5),fx(R.light));

@@ -21,7 +21,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  await p.evaluate(()=>setMode('catalog'));await p.mouse.move(5,5);await p.waitForTimeout(300);
  const C=await p.evaluate(()=>{const bs=[...document.querySelectorAll('#tbl tbody tr[data-i] td.pnc .dn[data-done]')];
   return {n:bs.length,txt:[...new Set(bs.map(b=>b.textContent.trim()))],hidden:bs.filter(b=>getComputedStyle(b).opacity==='0').length,
-   green:bs.filter(b=>getComputedStyle(b).color===getComputedStyle(document.body).getPropertyValue('--grn')).length,
+   green:bs.filter(b=>getComputedStyle(b).color===getComputedStyle(document.body).getPropertyValue('--capital')).length,
    oldAny:!!document.querySelector('#tbl tbody .dn[data-done]')&&[...document.querySelectorAll('#tbl tbody .dn[data-done]')].some(b=>/✓/.test(b.textContent))}});
  ok('קטלוג: הכפתור אומר «סמן כטופל», בלי ✓',C.n>0&&C.txt.length===1&&C.txt[0]==='סמן כטופל'&&!C.oldAny,C.txt.join('|'));
  ok('קטלוג: בלי ריחוף — לא נראה באף שורה',C.hidden===C.n,`${C.hidden}/${C.n}`);

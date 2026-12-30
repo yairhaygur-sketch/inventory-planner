@@ -86,6 +86,7 @@ const FILES=['offline.test.js','engine.test.js','defects.test.js','bulk.test.js'
  'trend-main.test.js',
  'zd-zero.test.js',
  'figma4.test.js',
+ 'tokens.test.js',
  'vehicle-ui.test.js'];
 const SD=__dirname;const res=[];
 for(const f of FILES){

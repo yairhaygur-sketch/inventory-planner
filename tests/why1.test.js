@@ -42,7 +42,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  ok('«סיווג» ו«למה דחוף» מוצעים בבורר העמודות',A.pick.includes('cat')&&A.pick.includes('why'),'');
  /* «חוסר חזוי» — אפור בתור החריגים, אדום כמו קודם במסך אחר */
  const C=await p.evaluate(()=>{const tok=v=>{const d=document.createElement('i');d.style.color=getComputedStyle(document.documentElement).getPropertyValue(v);document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c};
-  const red=tok('--red');const col=()=>{const s=document.querySelector('#tbl tbody td[data-ck="miss"] .stake.qty:not(.nil)');return s?[getComputedStyle(s).color,getComputedStyle(s).fontWeight]:null};
+  const red=tok('--critical');const col=()=>{const s=document.querySelector('#tbl tbody td[data-ck="miss"] .stake.qty:not(.nil)');return s?[getComputedStyle(s).color,getComputedStyle(s).fontWeight]:null};
   setMode('home');const h=col();setMode('today');const o=col();setMode('home');return {red,h,o}});
  ok('«חוסר חזוי» בתור החריגים — לא אדום ולא מודגש',C.h&&C.h[0]!==C.red&&+C.h[1]<600,JSON.stringify(C));
  ok('…ובמסך «חוסרים ולקוחות» — כמו שהיה (אדום)',!C.o||C.o[0]===C.red,JSON.stringify(C.o));
