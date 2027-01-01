@@ -50,8 +50,9 @@ const PAGE_HELP=()=>{
   ok('א · הדגמה: «בוער עכשיו» המלא בסקירה — עם הקיצורים למק״טים (DEMO-1007 ראשון)',!D.home.sm&&D.home.chips.length===3&&D.home.chips[0]==='DEMO-1007'&&D.home.all,JSON.stringify(D.home.chips));
   ok('א · הדגמה: קומפקטי ב«חריגת צריכה» וב«טיוב נתונים», מלא בהזמנות לקוח ובמלאי 0',D.trend.sm&&D.fix.sm&&!D.trend.chips.length&&!D.fix.chips.length&&D.trend.all&&D.fix.all&&!D.cust.sm&&!D.short.sm&&D.cust.chips.length===3&&D.short.chips.length===3,
    JSON.stringify(Object.fromEntries(['home','cust','trend','short','fix'].map(t=>[t,D[t].sm]))));
-  ok('א · הדגמה, טיוב נתונים: הפעולה קריאה בלי הכרטיס — «לעדכן ROP ו-SS» (7) ו«להעלות פרופיל ל-ZM-C» (6), בלי חץ ובלי חיתוך',
-   D.acts.filter(a=>a==='לעדכן ROP ו-SS').length===7&&D.acts.filter(a=>a==='להעלות פרופיל ל-ZM-C').length===6&&!D.acts.some(a=>/←/.test(a))&&D.cut===0,JSON.stringify([...new Set(D.acts)])+' · חתוכים '+D.cut);
+  /* SS_FREQ (1.1.2027): 7 → 8. DEMO-1020 נצרך ב-11 מתוך 11 חודשים: ההמלצה 10/36 → 40/68, וההפרש מול ROP 25 ב-SAP כבר אינו «קטן מכדי לתקן» */
+  ok('א · הדגמה, טיוב נתונים: הפעולה קריאה בלי הכרטיס — «לעדכן ROP ו-SS» (8) ו«להעלות פרופיל ל-ZM-C» (6), בלי חץ ובלי חיתוך',
+   D.acts.filter(a=>a==='לעדכן ROP ו-SS').length===8&&D.acts.filter(a=>a==='להעלות פרופיל ל-ZM-C').length===6&&!D.acts.some(a=>/←/.test(a))&&D.cut===0,JSON.stringify([...new Set(D.acts)])+' · חתוכים '+D.cut);
   ok('א · הדגמה, 1366: אין גלילה אופקית — לא בדף ולא בטבלה',['home','cust','trend','short','fix'].every(t=>D[t].ovf<=0)&&D.tw<=1,'טבלה '+D.tw);
   await p.context().close()}
 

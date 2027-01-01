@@ -34,6 +34,7 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
  /* 1 · המנוע */
  const E=await p.evaluate(pns=>Object.fromEntries(ALL.filter(x=>pns.includes(x.pn)).map(x=>[x.pn,
   {rop:x.sugROP,ss:x.sugSS,ssMin:x.ssMin,act:x.act||[],slow:sapSlowUsable(x),dec:!!x.rateDecay,rate:x.rate,rateROP:x.rateDecay?x.rateROP:x.rate,dLT:x.dLT,ltM:x.ltM,paramFix:!!x.paramFix,cat:x.cat,
+   /* SS_FREQ (1.1.2027): מלאי הביטחון שלפני המטריצה, והמטריצה עצמה */mxOld:x.mxOldSS!=null?x.mxOldSS:null,mxM:x.mxM,mxA:x.mxA,ssSrc:x.ssSrc,
    statOnly:x.rate>0&&!x.rateFrom3y,stale:!!x.staleFloor,ssMinEff:x.ssMinEff,ssStat:x.ssStat||0,lowFloor:x.lowFloor||0,sapSS:x.ss,note:staleFloorNote(x),
    /* R3Y_NORAISE (24.11): בנתיב 3 השנים ה-ROP המוצע אינו עולה על SAP — הנוסחה נבדקת על מה שחושב */
    sap:x.rop,cut:x.rop3yCalc!=null,ropCalc:x.rop3yCalc!=null?x.rop3yCalc:x.sugROP,ssCalc:x.ss3yCalc!=null?x.ss3yCalc:x.sugSS}])),ITEMS.map(i=>i.pn));
@@ -49,10 +50,14 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
      מתיישבות — אותו מבנה; עד 5.12 שם היה SS ≥ ssMin. ssMin עצמו תמיד הערך מהדוח.
      SS לפני החיתוך של R3Y_NORAISE (ss3yCalc), ונוכחות מינימלית 1 (ROP_MIN_ACT) כשהיא ב-SAP. */
   ok(`${i.pn}: ${i.expStale?'רצפה מיושנת (נמכר בעבר, כמעט לא היום)':'לא רצפה מיושנת'} — כצפוי`,e.stale===i.expStale,`${e.stale}`);
-  const ssWant=Math.max(e.ssStat,e.lowFloor);
+  const ssWant=Math.max(e.ssStat,e.lowFloor),ss0=e.mxOld!=null?e.mxOld:e.ssCalc;
   if(e.statOnly||e.stale)ok(`${i.pn}: ssMin = הערך מהדוח; ${e.statOnly?'פריט עם צריכה':'רצפה מיושנת'} — רצפת SAP 0, SS = max(סטטיסטי, רצפת מדיניות)`,
-   e.ssMin===i.ssMin&&e.ssMinEff===0&&(e.ssCalc===ssWant||(ssWant===0&&e.sapSS===1&&e.ssCalc===1)),`ssMin ${e.ssMin} · SS ${e.ssCalc} · סטטיסטי ${e.ssStat} · רצפת מדיניות ${e.lowFloor}`);
+   e.ssMin===i.ssMin&&e.ssMinEff===0&&(ss0===ssWant||(ssWant===0&&e.sapSS===1&&ss0===1)),`ssMin ${e.ssMin} · SS ${ss0} · סטטיסטי ${e.ssStat} · רצפת מדיניות ${e.lowFloor}`);
   else ok(`${i.pn}: ssMin = הערך מהדוח, ו-SS ≥ ssMin`,e.ssMin===i.ssMin&&e.ss>=e.ssMin,`ssMin ${e.ssMin} · SS ${e.ss}`)}
+ /* SS_FREQ (1.1.2027): 2 יח׳ בכל אחד מ-11 החודשים — 3 חודשי ביטחון: SS = 3×2, ROP = 2×3 + 6. שאר הפריטים מחוץ למטריצה */
+ {const e=E['DECAY-REG'];
+  ok('DECAY-REG: נצרך כל חודש — מלאי הביטחון לפי התדירות: SS 6, ROP 12',e.ssSrc==='freq'&&e.mxM===3&&e.mxA===2&&e.ss===6&&e.rop===12,`${e.mxM} × ${e.mxA} · SS ${e.ss} · ROP ${e.rop}`);
+  ok('ושאר הפריטים מחוץ למטריצה',ITEMS.filter(i=>E[i.pn].mxOld!=null).map(i=>i.pn).join()==='DECAY-REG')}
 
  /* 2 · קובצי SAP — כל המסכים, שני הקבצים */
  const S=await p.evaluate(()=>{const res=[];

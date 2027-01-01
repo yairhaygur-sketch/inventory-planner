@@ -135,9 +135,12 @@ const SNAP=()=>{
  {const x=sp['PF-SSMIN7'].sim,mu=[3,3,3,4,3,3,3,4,3,3,3],m=mu.reduce((a,b)=>a+b,0)/11,
    sdm=Math.sqrt(mu.reduce((a,b)=>a+(b-m)**2,0)/10),r6=mu.slice(0,6).reduce((a,b)=>a+b,0)/6,L=62/30,
    want=Math.ceil(0.84*Math.sqrt(sdm*sdm*L+(r6*0.15*L)**2));
-  ok('PF-SSMIN7 — פריט עם צריכה: SS סטטיסטי (1), רצפת SAP (7) אינה קובעת',x.ss===want&&want===1&&x.ssSrc==='stat',`${x.ss} ${x.ssSrc} · אורקל ${want}`)}
+  ok('PF-SSMIN7 — פריט עם צריכה: SS סטטיסטי (1), רצפת SAP (7) אינה קובעת',x.ssStat===want&&want===1&&x.ssMinEff===0,`${x.ssStat} · רצפה ${x.ssMinEff} · אורקל ${want}`);
+  /* SS_FREQ (1.1.2027): הפריט נצרך ב-11 מתוך 11 חודשים, ולכן מלאי הביטחון הסופי הוא 3 חודשים × הממוצע */
+  ok('PF-SSMIN7 — והסופי לפי התדירות: ⌈3 × 3.17⌉ = 10',x.ss===Math.ceil(3*r6)&&x.ss===10&&x.ssSrc==='freq',`${x.ss} ${x.ssSrc}`)}
  ok('PF-ROP1 — נוכחות מינימלית: ROP=1, SS=0',sp['PF-ROP1'].sim.rop===1&&sp['PF-ROP1'].sim.ss===0);
- ok('PF-FLAT — σ=0, ולכן SS הוא סיכון הספק בלבד: ⌈0.84 × 1 × 15% × LT⌉ = 1',sp['PF-FLAT'].sim.ss===Math.ceil(0.84*1*0.15*(62/30))&&sp['PF-FLAT'].sim.ss===1,`${sp['PF-FLAT'].sim.rop}/${sp['PF-FLAT'].sim.ss}`);
+ ok('PF-FLAT — σ=0, ולכן SS סטטיסטי הוא סיכון הספק בלבד: ⌈0.84 × 1 × 15% × LT⌉ = 1',sp['PF-FLAT'].sim.ssStat===Math.ceil(0.84*1*0.15*(62/30))&&sp['PF-FLAT'].sim.ssStat===1,sp['PF-FLAT'].sim.ssStat);
+ ok('PF-FLAT — והסופי לפי התדירות: SS = 3 × 1, ROP = ⌈1 × LT + 3⌉ = 6',sp['PF-FLAT'].sim.ss===3&&sp['PF-FLAT'].sim.rop===Math.ceil(62/30+3),`${sp['PF-FLAT'].sim.rop}/${sp['PF-FLAT'].sim.ss}`);
  ok('PF-HIST — בלי צריכה ב-11 חודשים: אין סיכון ספק, ROP≥2 ו-SS=0',sp['PF-HIST'].sim.rop>=2&&sp['PF-HIST'].sim.ss===0,`${sp['PF-HIST'].sim.rop}/${sp['PF-HIST'].sim.ss}`);
  ok('כל הסימולציות על רמת שירות 80 ו-z=0.84',Object.values(sp).filter(x=>x&&x.sim).every(x=>x.sim.srv===80&&x.sim.z===0.84));
 
@@ -146,8 +149,11 @@ const SNAP=()=>{
  const sd=Math.sqrt(REG.reduce((a,b)=>a+(b-mu)**2,0)/10),rate=REG.slice(0,6).reduce((a,b)=>a+b,0)/6;
  /* SS_LTVAR: Z בתוקף 95% כשהקצב ≥5 (כאן כ-6), וסיכון הספק ב-15% מזמן האספקה
     (LTV_15, 20.11; ב-10% של #187 יצא 4/17, וב-5% של #186 — 3/16) */
- const zE=rate>=5?1.65:0.84,ssX=Math.ceil(zE*Math.sqrt(sd*sd*ltM+(rate*0.15*ltM)**2)),ropX=Math.ceil(rate*ltM+ssX);
- ok('PF-REG — SS = ⌈Z·√(LT·σ² + (קצב·p·LT)²)⌉ ו-ROP = ⌈קצב·LT + SS⌉, מחושב ידנית',reg.ss===ssX&&reg.rop===ropX&&ssX>0,`${reg.ss}/${reg.rop} מול ${ssX}/${ropX}`);
+ const zE=rate>=5?1.65:0.84,ssX=Math.ceil(zE*Math.sqrt(sd*sd*ltM+(rate*0.15*ltM)**2));
+ ok('PF-REG — SS סטטיסטי = ⌈Z·√(LT·σ² + (קצב·p·LT)²)⌉, מחושב ידנית',reg.ssStat===ssX&&ssX===4,`${reg.ssStat} מול ${ssX}`);
+ /* SS_FREQ (1.1.2027): 11 מתוך 11 חודשים — SS = 3 × הגבוה מבין ממוצע 6 ו-3 החודשים (37/6 מול 18/3), ו-ROP מאותו ממוצע */
+ const avg=Math.max(rate,REG.slice(0,3).reduce((a,b)=>a+b,0)/3),ssF=Math.ceil(3*avg),ropX=Math.ceil(avg*ltM+ssF);
+ ok('PF-REG — SS = ⌈3 × ממוצע⌉ ו-ROP = ⌈ממוצע·LT + SS⌉, מחושב ידנית',reg.ss===ssF&&reg.rop===ropX&&ssF>ssX,`${reg.ss}/${reg.rop} מול ${ssF}/${ropX}`);
  /* ואותו build() על אותה שורה, כשמשנים את שלושת התאים ביד */
  const same=await p.evaluate(()=>{const m=mapCols(ALL_RAW.hdr);const r0=Object.assign({},ROWS),d0=DIAG;
   try{const rows=ALL_RAW.rows.filter(row=>PFSIM.map.has(CLEAN(row[m.pn]))&&CLEAN(row[m.pn])!=='PF-DUP').map(row=>{const c=row.slice();c[m.mrp]='ZM';c[m.srv]=80;c[m.abc]='C';return c});

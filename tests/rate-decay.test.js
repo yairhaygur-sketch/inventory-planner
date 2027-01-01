@@ -129,13 +129,19 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
  /* 3 · הדוח הסינתטי עצמו: אין בו פריט בנתיב הדעיכה, ולכן אף פריט לא זז */
  const D=await p.evaluate(()=>({n:ALL.length,dec:ALL.filter(x=>x.rateDecay).length,
   /* 18.11: גם קצב משוקלל (RATE_W) וירידה חדה (SHARP_DROP) בונים את ה-ROP על קצב אחר — נבדקים בקבצים שלהם */
-  diff:ALL.filter(x=>!x.rateDecay&&x.rateW==null&&!x.sharpDrop&&Math.abs(x.dLT-x.rate*x.ltM)>1e-9).length}));
- ok('בכל פריט שאינו בדעיכה: ביקוש בזמן אספקה = rate × LT, כמו קודם',D.diff===0,`${D.n} פריטים · ${D.dec} בדעיכה`);
+  diff:ALL.filter(x=>x.mxA==null&&!x.rateDecay&&x.rateW==null&&!x.sharpDrop&&Math.abs(x.dLT-x.rate*x.ltM)>1e-9).length,
+  /* 1.1.2027: בפריטי המטריצה (SS_FREQ) ה-ROP נבנה על הממוצע שלה — אותו כלל, על mxA */
+  reg:ALL.filter(x=>x.mxA==null&&!x.rateDecay&&x.rateW==null&&!x.sharpDrop&&x.rate>0).length,
+  mx:ALL.filter(x=>x.mxA!=null).length,mxDiff:ALL.filter(x=>x.mxA!=null&&(x.rateDecay||Math.abs(x.dLT-x.mxA*x.ltM)>1e-9)).length}));
+ ok('בכל פריט שאינו בדעיכה: ביקוש בזמן אספקה = rate × LT, כמו קודם',D.diff===0&&D.reg>0,`${D.n} פריטים · ${D.reg} עם קצב, מחוץ למטריצה · ${D.dec} בדעיכה`);
+ ok('בפריטי המטריצה (SS_FREQ): ביקוש בזמן אספקה = הממוצע שלה × LT, ואף אחד מהם אינו בדעיכה',D.mxDiff===0&&D.mx>0,`${D.mx} פריטים · ${D.mxDiff} שונים`);
  const FP=await p.evaluate(()=>({why:ALL.filter(x=>(x.why||[]).some(w=>/רצפה מיושנת|פוטנציאל הפחתה/.test(String(w[1])))).length,
    none:ALL.filter(x=>!x.staleFloor&&staleFloorNote(x)).length,old:typeof floorPotential}));
  ok('רצפה מיושנת: השורה אינה בנימוקי המנוע (לכן לא בייצוא), ואינה מופיעה בפריט שאינו מסומן; «פוטנציאל הפחתה» הוסר',FP.why===0&&FP.none===0&&FP.old==='undefined',JSON.stringify(FP));
- const G=await p.evaluate(()=>{const sc=ALL.filter(ropScope);return {n:sc.length,diff:sc.filter(x=>!x.rateDecay&&x.rateW==null&&!x.sharpDrop&&!(Math.abs(ropDry(x)-(x.ltM-((x.rop||0)/x.rate)))<1e-9)).length}});
- ok('ROP קצר: בכל פריט בתחום שאינו בדעיכה — «בלי מלאי» כמו קודם',G.diff===0&&G.n>0,`${G.n} בתחום · ${G.diff} שונים`);
+ const G=await p.evaluate(()=>{const sc=ALL.filter(ropScope),is=(x,q)=>Math.abs(ropDry(x)-(x.ltM-((x.rop||0)/q)))<1e-9,reg=sc.filter(x=>x.mxA==null&&!x.rateDecay&&x.rateW==null&&!x.sharpDrop),mx=sc.filter(x=>x.mxA!=null);
+  return {n:reg.length,diff:reg.filter(x=>!is(x,x.rate)).length,mx:mx.length,mxDiff:mx.filter(x=>!is(x,x.mxA)).length}});
+ ok('ROP קצר: בכל פריט בתחום שאינו בדעיכה — «בלי מלאי» כמו קודם',G.diff===0&&G.n>0,`${G.n} בתחום, מחוץ למטריצה · ${G.diff} שונים`);
+ ok('ROP קצר: בפריטי המטריצה — אותה בדיקה על הממוצע שממנו יצא ה-ROP המוצע',G.mxDiff===0&&G.mx>0,`${G.mx} בתחום · ${G.mxDiff} שונים`);
  ok('אין שגיאות JS',!errs.length,errs.slice(0,2).join(' | '));
  await b.close();
  console.log(out.join('\n'));console.log(`\n${out.length-bad} עברו · ${bad} נכשלו`);

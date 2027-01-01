@@ -35,8 +35,10 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
   const one=o=>build([mk('S-'+Math.random().toString(36).slice(2,7),o)],hdr)[0];
   const sum=a=>a.reduce((x,y)=>x+y,0),An=Math.min(ANCHOR.getMonth()+1,11);
   const yrs=(mo,y1,y2)=>[sum(mo.slice(0,An)),y1,y2];
-  const reg=Array(11).fill(6),silent=[0,0,0,0,0,0,6,6,6,6,6],sparse=[0,0,0,0,1,0,0,0,0,1,0];
+  const reg=Array(11).fill(6),few=[12,0,12,0,12,0,12,0,12,0,0],silent=[0,0,0,0,0,0,6,6,6,6,6],sparse=[0,0,0,0,1,0,0,0,0,1,0];
   const pick=x=>({rate:x.rate,from3y:!!x.rateFrom3y,ssStat:x.ssStat||0,ssMin:x.ssMin,ssMinEff:x.ssMinEff,lowFloor:x.lowFloor||0,
+   /* SS_FREQ (1.1.2027): old — מלאי הביטחון שלפני המטריצה, כלומר הכלל שנבדק כאן */
+   old:x.mxOldSS!=null?x.mxOldSS:x.sugSS,mx:x.mxA!=null,
    sugSS:x.sugSS,sugROP:x.sugROP,dLT:x.dLT,ssSrc:x.ssSrc,statOnly:!!x.ssStatOnly,stale:!!x.staleFloor,fileMin:sapSsMin(x),
    /* build() לבדו אינו מסווג (אין paramFix) — השורה נבדקת כמו בפריט שסווג «עדכון פרמטרים» */
    usable:sapUsableBase({...x,paramFix:true}),cm:x.curMonth});
@@ -49,17 +51,22 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
    from3yBad:pick(one({m:sparse,y:[y3c[0]+4,60,60],ssMin:9,ss:9,rop:12})),
    reg:pick(one({m:reg,y:yrs(reg,72,72),ssMin:40,ss:40,rop:60,free:30})),     /* צריכה סדירה, רצפה 40 */
    regLow:pick(one({m:reg,y:yrs(reg,72,72),ssMin:1,ss:1,rop:20,free:30})),      /* רצפה נמוכה מהסטטיסטי */
+   few:pick(one({m:few,y:yrs(few,72,72),ssMin:40,ss:40,rop:60,free:30})),      /* נצרך ב-5 מתוך 11 — מחוץ למטריצה, רצפה 40 */
    silent:pick(one({m:silent,y:yrs(silent,72,72),ssMin:40,ss:40,rop:60})),      /* שקט 6 חודשים */
    from3y:pick(s3),                                                             /* קצב מ-3 השנים */
    st04:pick(one({m:reg,y:yrs(reg,72,72),ssMin:40,st:'04'})),
    cheap:pick(one({m:[0,1,0,1,0,1,0,1,0,1,0],y:yrs([0,1,0,1,0,1,0,1,0,1,0],6,6),ssMin:8,ss:8,rop:10,price:3,free:4}))}});
- const {reg,regLow,silent,from3y,from3yCur,from3yBad,st04,cheap}=B;
- ok('צריכה סדירה, ssMin=40: SS = הסטטיסטי, הרצפה מ-SAP אינה קובעת',reg.rate>0&&reg.statOnly&&reg.ssMinEff===0&&reg.sugSS===Math.max(reg.ssStat,reg.lowFloor)&&reg.sugSS<40&&reg.ssSrc!=='sap',
-   `SS ${reg.sugSS} · סטטיסטי ${reg.ssStat} · מקור ${reg.ssSrc}`);
+ const {reg,regLow,few,silent,from3y,from3yCur,from3yBad,st04,cheap}=B;
+ ok('צריכה סדירה, ssMin=40: SS = הסטטיסטי, הרצפה מ-SAP אינה קובעת',reg.rate>0&&reg.statOnly&&reg.ssMinEff===0&&reg.old===Math.max(reg.ssStat,reg.lowFloor)&&reg.sugSS<40&&reg.ssSrc!=='sap',
+   `SS ${reg.old} · סטטיסטי ${reg.ssStat} · מקור ${reg.ssSrc}`);
+ /* SS_FREQ (1.1.2027): 6 יח׳ בכל אחד מ-11 החודשים — מעל הסטטיסטי באים 3 חודשי ביטחון, וגם אז רצפת SAP (40) אינה קובעת */
+ ok('ומעליו חודשי הביטחון לפי התדירות: SS = 3 × 6 = 18, ועדיין מתחת לרצפה מ-SAP',reg.mx&&reg.sugSS===18&&reg.ssSrc==='freq'&&reg.sugSS>reg.old,`SS ${reg.sugSS} · ${reg.ssSrc}`);
+ ok('מחוץ למטריצה (נצרך ב-5 מתוך 11), ssMin=40: ה-SS הסופי הוא הסטטיסטי, והרצפה מ-SAP אינה קובעת',few.rate>0&&!few.mx&&few.statOnly&&few.ssMinEff===0&&few.ssStat>0&&few.sugSS===Math.max(few.ssStat,few.lowFloor)&&few.sugSS<40&&few.ssSrc==='stat'&&few.fileMin===few.sugSS,
+   `SS ${few.sugSS} · סטטיסטי ${few.ssStat} · מקור ${few.ssSrc}`);
  ok('ROP = ⌈ביקוש_LT + SS⌉ על ה-SS הסטטיסטי',reg.sugROP===Math.max(reg.sugSS,Math.ceil(reg.dLT+reg.sugSS)),`ROP ${reg.sugROP}`);
  ok('ssMin עצמו נשאר הערך מהדוח (40)',reg.ssMin===40);
  ok('קובץ SAP: המינימום המוצע = ה-SS המוצע כשהוא נמוך מ-ssMin',reg.fileMin===reg.sugSS,`${reg.fileMin}`);
- ok('רצפה נמוכה מהסטטיסטי: אותו SS, והמינימום בקובץ נשאר הערך מ-SAP',regLow.sugSS===regLow.ssStat&&regLow.fileMin===1,`SS ${regLow.sugSS} · מינימום ${regLow.fileMin}`);
+ ok('רצפה נמוכה מהסטטיסטי: אותו SS, והמינימום בקובץ נשאר הערך מ-SAP',regLow.old===regLow.ssStat&&regLow.sugSS===reg.sugSS&&regLow.fileMin===1,`SS ${regLow.old} · עם התדירות ${regLow.sugSS} · מינימום ${regLow.fileMin}`);
  ok('שקט 6 חודשים (קצב 0): רצפת SAP נשארת — SS ≥ 40',silent.rate===0&&!silent.statOnly&&silent.ssMinEff===40&&silent.sugSS>=40&&silent.ssSrc==='sap',`SS ${silent.sugSS} · ${silent.ssSrc}`);
  /* STALE_FLOOR (5.12): היה «קצב מהיסטוריית 3 השנים: רצפת SAP נשארת» — ההחלטה הוחלפה */
  ok('קצב מהיסטוריית 3 השנים (נמכר בעבר, כמעט לא היום): רצפה מיושנת — SS = max(סטטיסטי, רצפת מדיניות), רצפת SAP אינה קובעת',

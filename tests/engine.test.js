@@ -344,7 +344,8 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
    if(r.trendF>1)everUp++;                                  /* אסור להגביר קצב */
    if(r.trendF<1){damped++;
     if(r.trendF<0.6-1e-9)floorHit++;
-    if(!(r.rateT<r.rate))monotone++;
+    /* SS_FREQ (1.1.2027): בפריט מטריצה הבסיס הוא הממוצע שממנו נגזרה נקודת ההזמנה (advRate) */
+    if(!(r.rateT<advRate(r))||Math.abs(r.rateT-advRate(r)*r.trendF)>1e-9)monotone++;
     if(r.isOD)odLeak++;
     /* הריסון הוא בדיוק חצי מהירידה, עם רצפה */
     const want=Math.max(0.6,1+(r.tRatio-1)*0.5);
@@ -384,7 +385,7 @@ const out=[];const ok=(n,c,x)=>out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
       &&r.rop!==1&&r.ss!==1)touched++;
    if(r.riseF>1){boosted++;
     if(r.riseF>1.4+1e-9)ceilBroke++;
-    if(!(r.rateU>r.rate))monotone++;
+    if(!(r.rateU>advRate(r))||Math.abs(r.rateU-advRate(r)*r.riseF)>1e-9)monotone++;   /* SS_FREQ: כנ״ל */
     if(r.isOD)odLeak++;
     if(r.tPre<3)thinLeak++;
     const want=Math.min(1.4,1+(r.tRatio-1)*0.5);

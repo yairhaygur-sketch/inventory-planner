@@ -80,11 +80,12 @@ const rows=[
     שהמעתד הגיע איתו לחוסר. בקובץ הזה לא היה **אף** פריט «מעקב
     אספקה», כלומר הבדיקה הייתה רצה על רשימה ריקה.
     קצב 2 · LT 120 יום (ltM=4) · מדף 5 (כיסוי 2.5 < 4) · בדרך 10
-    (כיסוי כולל 7.5 ≥ 4) → הענף נתפס. ssMin 2 → sugSS 2, ולכן
-    sugROP = ⌈2×4 + 2⌉ = 10 מול rop=3: פער 7, ו-2.5 חודשים יבשים.
-    והבקרה השלילית: אותו מצב בדיוק עם rop=12, שאין בו פער. */
+    (כיסוי כולל 7.5 ≥ 4) → הענף נתפס. נצרך ב-11 מתוך 11 חודשים, ולכן
+    sugSS = 3×2 = 6 (SS_FREQ, 1.1.2027; עד אז 2) ו-sugROP = ⌈2×4.07 + 6⌉
+    = 15 מול rop=3: פער 12, ו-2.5 חודשים יבשים.
+    והבקרה השלילית: אותו מצב בדיוק עם rop=15 ו-ss=6, שאין בו פער. */
  mk('FOLLOW-ROP-GAP',{months:[2,2,2,2,2,2,2,2,2,2,2],free:5,po:10,rop:3,ss:2,ssMin:2,price:150,lt:120,saleAgo:20,entAgo:60}),
- mk('FOLLOW-ROP-OK',{months:[2,2,2,2,2,2,2,2,2,2,2],free:5,po:10,rop:12,ss:2,ssMin:2,price:150,lt:120,saleAgo:20,entAgo:60})];
+ mk('FOLLOW-ROP-OK',{months:[2,2,2,2,2,2,2,2,2,2,2],free:5,po:10,rop:15,ss:6,ssMin:2,price:150,lt:120,saleAgo:20,entAgo:60})];
 XLSX.writeFile((()=>{const wb=XLSX.utils.book_new();
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([FIXTURE_HEAD(),[],hdr,...rows]),'ZMRP');return wb})(),
  SD+'/routes.xlsx');
