@@ -2120,3 +2120,28 @@ BZ is the single financial source of truth.
   - **Together with it, display only:** the arrow in the big line of the item
     card was reversed (the suggested value stood on the right); now today's
     value is on the right and the suggested one on the left.
+
+- **2027-01-01 · A report produced in January (JAN_WINDOW) and new items in
+  the slow-stock rule (SLOW_NEW), approved by the planner: «כן».** The question
+  was: «לתקן את שתי התקלות יחד, ינואר ופריטים חדשים, בבקשת מיזוג אחת אחרי
+  המטריצה?». Both are faults in the number of months the sales are divided by.
+  - **January:** the «this year» column belongs to the year of the current
+    month. In a report produced in January it is already the new year, so the
+    report holds 24 full months, and the tool divided by 36. Healthy items came
+    out as «מלאי איטי». Fixed also in the decay check, in the one-time-order
+    mark of PD items, and in the years shown in the item card of the 4-topics
+    view. Reports of the other months do not change.
+  - **New items:** an item sold only in the last months was divided by almost 3
+    years and came out as «מלאי איטי», and so stayed out of the SAP update file.
+    It is now measured from its first sale, with the rule approved for the
+    matrix (SS_FREQ, rule 4): no sales before the 11 months, at least 3 months
+    since the first sale and at least 3 months with sales.
+  - **Measured on the real report (31.12):** «מלאי איטי» 1,286 → 1,246 items,
+    SAP update file 292 → 317 rows, slow-stock file 474 → 463. No order point
+    and no safety stock changes. The same report converted to early January:
+    1,179 → 900, 352 → 434, 480 → 394; the order point changes in 45 items and
+    the safety stock in 30.
+  - **Details not raised one by one with the planner:** the higher of the two
+    rates decides, because the current month is counted only in the 3 years;
+    for a new item that stays slow, the excess and the reason use the same
+    rate; the weighted rate (RATE_W, 70/20/10) was left as it is in January.
