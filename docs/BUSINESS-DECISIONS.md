@@ -2076,11 +2076,11 @@ BZ is the single financial source of truth.
 
 - **2027-01-01 · Safety stock by consumption frequency (SS_FREQ) and manual
   months (SS_MAN), approved by the planner: «יאללה בוא נצא לדרך».** The
-  planner asked for it in his own words: «כל פריט מתנהג שונה […] פילטרים,
+  planner asked for it in their own words: «כל פריט מתנהג שונה […] פילטרים,
   פלאגים וכו' שנצרכים באופן תדיר ובכמויות גדולות. המלאי ביטחון שלהם צריך
   להיות לפחות חודשיים, לפחות אפילו 3 חודשים. מחיר לא אמור להיות פה שיקול»,
   and «פריטים נדירים להשאיר כמו היום». Availability before money; the worry
-  he raised is excess stock, less so for items consumed every month.
+  they raised is excess stock, less so for items consumed every month.
   - **The five rules, as approved:** (1) an item consumed in all 11 months
     holds 3 months of safety stock; each month without consumption takes off a
     quarter of a month (11 → 3, 10 → 2.75, 9 → 2.5, 8 → 2.25, 7 → 2, 6 → 1.75);
@@ -2104,14 +2104,19 @@ BZ is the single financial source of truth.
     month. Backtest at three dates, items that ran out within the lead time:
     90 → 46, 101 → 48, 127 → 59; the price is stock above one year in 52 items
     instead of 33 on average.
-  - **Details decided while building, to be confirmed by the planner in the
-    PR:** manual months are kept by part number, in quarters from 0 to 12, and
-    also apply to rare items; the rules «הפרש קטן מכדי לתקן» and «לא מעלים
-    כשהמלאי מכסה שנה» still apply to automatic items; the suggested purchase
-    quantity completes to the new order point (7 items, 41 units); the SAP
-    button on screens that had almost no file now gives a file with the matrix
-    items shown there; «N לעדכון ב-SAP» in the tooltip is still the number of
-    rows in the file, so it is now higher than the count of the list.
+  - **Accepted by the planner on 2027-01-01, after a summary of the result on
+    the real report, with approval to change the site:** «השינוי של המטריצה
+    מבחינתי מקובל, ואפשר לעבוד עם זה מעכשיו». Details decided while building
+    that were in that summary: manual months from 0 to 12, kept for the next
+    report and overriding everything; items whose gap is under a month of
+    consumption stay out of the file; the suggested purchase quantity completes
+    to the new order point (7 items, 41 units); the SAP button on screens that
+    had almost no file now gives a file with the matrix items shown there.
+  - **Details not raised one by one with the planner:** manual months go in
+    quarters, are kept by part number and also apply to rare items; «לא מעלים
+    כשהמלאי מכסה שנה» still applies to automatic items; «N לעדכון ב-SAP» in the
+    tooltip is still the number of rows in the file, so it is now higher than
+    the count of the list.
   - **Together with it, display only:** the arrow in the big line of the item
     card was reversed (the suggested value stood on the right); now today's
     value is on the right and the suggested one on the left.
