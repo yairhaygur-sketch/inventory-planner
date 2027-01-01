@@ -1,6 +1,8 @@
 /* ============ TERMS שלב 2 — רשימה אחת = קובץ SAP, זירוז ספקים, נתון חסר באמת (אושר 21.11) ============
    ההחלטה (docs/BUSINESS-DECISIONS.md, docs/DECISION-RULES.md 5ת5):
-   · «המלצות לעדכון פרמטרים» = בדיוק השורות של קובץ SAP (sapMassUsable).
+   · «המלצות לעדכון פרמטרים» = הפריטים של sapMassUsable, וכל אחד מהם בקובץ SAP.
+     מ-1.1.2027 (SS_FREQ) הקובץ כולל גם פריטי מטריצה מרשימות אחרות (sapAddRows);
+     הרשימה והמונה שלה לא השתנו, ו«N לעדכון ב-SAP» הוא השורות בקובץ.
    · «ROP קצרה מזמן האספקה», «ROP נמוכה מהמומלץ» ו«פרמטר מעל מכירות 3 שנים»
      אינם דלתות: כפתורי סינון מעל הרשימה (MREASONS), עם מונה לכל אחד.
    · «מעקב אספקה» (תור follow) — דלת «זירוז ספקים» במעקב הזמנות רכש, ולא
@@ -21,7 +23,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
  await p.waitForFunction(()=>QF&&QF.all&&QF.all.length&&!LOADJOB,null,{timeout:120000});
  const R=await p.evaluate(()=>{
   const all=QF.all,fol=new Set(QF.follow||[]);
-  setMode('month');const list=currentRows(),file=sapPlan(undefined,list,list).rows;
+  setMode('month');const list=currentRows(),file=sapPlan(undefined,list,list).rows,whole=sapViewRows(),fileAll=sapPlan(undefined,whole,whole).rows;
   const fileSet=all.filter(sapMassUsable);
   const qualRows=(()=>{setMode('qual');return currentRows()})();
   const followRows=(()=>{setMode('follow');return {rows:currentRows(),lt:document.getElementById('lt').textContent,
@@ -42,7 +44,7 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
   /* הקישור הוותיק «נקודת הזמנה נמוכה מהנדרש» (UX4) פותח את אותו סינון */
   setMode('month','ropUp');const viaSub={mr:MREASON,n:currentRows().length,on:!!document.querySelector('#mrRow [data-mr="ropUp"].on')};
   setMode('line');const rowHidden=document.getElementById('mrRow').hidden;
-  return {n:list.length,file,fileSet:fileSet.length,
+  return {n:list.length,file,fileAll,fileSet:fileSet.length,
    notInFile:list.filter(r=>!sapMassUsable(r)).length,missing:fileSet.filter(r=>!list.includes(r)).length,
    followInList:list.filter(r=>fol.has(r)&&!sapMassUsable(r)).length,folN:fol.size,
    follow:{n:followRows.rows.length,same:followRows.rows.length===fol.size&&followRows.rows.every(r=>fol.has(r)),lt:followRows.lt,view:followRows.view,trs:followRows.trs,exp:followRows.exp},
@@ -54,8 +56,8 @@ const out=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')
    nav:{month:navCount('month').n,follow:navCount('follow').n,qual:navCount('qual').n},
    sapDue:sapDueN()}});
  ok('יש פריטים ברשימת הפרמטרים',R.n>0,R.n);
- ok('הרשימה = בדיוק קובץ SAP: כל שורה בקובץ, ואין פריט בלי שורה',R.notInFile===0&&R.missing===0&&R.file===R.n&&R.fileSet===R.n,`רשימה ${R.n} · קובץ ${R.file} · sapMassUsable ${R.fileSet}`);
- ok('המונה במסילה ומספר «לעדכון ב-SAP» = הרשימה',R.nav.month===R.n&&R.sapDue===R.n,JSON.stringify(R.nav)+' · '+R.sapDue);
+ ok('כל שורה ברשימה נכנסת לקובץ SAP, ואין פריט לעדכון שחסר ברשימה',R.notInFile===0&&R.missing===0&&R.file===R.n&&R.fileSet===R.n,`רשימה ${R.n} · קובץ ${R.file} · sapMassUsable ${R.fileSet}`);
+ ok('המונה במסילה = הרשימה, ו«N לעדכון ב-SAP» = השורות בקובץ',R.nav.month===R.n&&R.sapDue===R.fileAll&&R.fileAll>=R.n,JSON.stringify(R.nav)+` · ${R.sapDue} מול ${R.fileAll}`);
  ok('יש פריטי «מעקב אספקה» בפיקסצ׳ר',R.folN>0,R.folN);
  ok('אין ברשימת הפרמטרים פריט מעקב אספקה שאין לו שורה בקובץ',R.followInList===0,R.followInList);
  ok('«זירוז ספקים» = תור follow של המנוע, ומונה המסילה זהה',R.follow.same&&R.nav.follow===R.folN,`${R.follow.n} · ${R.folN}`);

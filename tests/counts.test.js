@@ -52,7 +52,9 @@ const snap=p=>p.evaluate(()=>{
   let n;try{n=m==='moves'?movRows().length:currentRows().length}catch(_){n=null}
   scr[m]={n,pgL:T('#pgL'),pgR:T('#pgR'),movpg:T('#movpg'),
    act:m==='prof'?profRows().filter(profActive).length:null}}
- setMode('month');const v=currentRows();
+ /* SS_FREQ (1.1.2027): הקובץ ממסך הפרמטרים כולל גם פריטי מטריצה מרשימות אחרות (sapViewRows) —
+    ולכן הוא נספר כאן כמו שהוא באמת יורד, ולא לפי הרשימה */
+ setMode('month');const v=sapViewRows();
  const monthFile=sapPlan(undefined,v,v).rows;
  const monthSub=T('[data-nav-level="main"][data-nav="month"] .m.stat');
  setMode('home');

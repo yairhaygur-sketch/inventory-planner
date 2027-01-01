@@ -85,8 +85,10 @@ const rows=[
  mk('SSF-CHEAP',{months:[0,0,0,0,0,1,0,0,0,0,0],y0:1,y1:1,y2:1,free:0,rop:0,ss:0,ssMin:5,price:5,lt:120}),
  // 3 · קצב מחושב אפס לחלוטין, רצפת ssMin חיובית
  mk('SSF-ZERO-RATE',{months:[0,0,0,0,0,0,0,0,0,0,0],y0:0,y1:0,y2:0,free:0,rop:0,ss:0,ssMin:4,price:200,lt:120}),
- // 4 · SS סטטיסטי גבוה משתי הרצפות
- mk('SSF-STAT-WINS',{months:[30,2,28,3,25,4,30,2,27,3,26],free:50,rop:0,ss:0,ssMin:2,price:200,lt:120,srv:95}),
+ // 4 · SS סטטיסטי גבוה משתי הרצפות — נצרך ב-5 מתוך 11, ולכן מחוץ למטריצה (SS_FREQ)
+ mk('SSF-STAT-WINS',{months:[30,0,28,0,25,0,30,0,27,0,0],free:50,rop:0,ss:0,ssMin:2,price:200,lt:120,srv:95}),
+ // 4ב · נצרך כל חודש: 3 חודשי ביטחון גבוהים מכל שלושת המרכיבים (SS_FREQ, 1.1.2027)
+ mk('SSF-FREQ-WINS',{months:[30,2,28,3,25,4,30,2,27,3,26],free:50,rop:0,ss:0,ssMin:2,price:200,lt:120,srv:95}),
  // 5 · רצפת מדיניות גבוהה משני המרכיבים האחרים
  mk('SSF-POLICY-WINS',{months:[0,0,1,0,0,0,1,0,0,0,1],y0:3,y1:3,y2:3,free:0,rop:0,ss:0,ssMin:1,price:5,lt:120}),
  // 6 · שלוש ההחרגות — ssMin זהה, והרצפה אינה חלה על אף אחת מהן
@@ -143,7 +145,7 @@ XLSX.writeFile((()=>{const wb=XLSX.utils.book_new();
  await p.evaluate(()=>{try{setMode('today')}catch(_){}});await p.waitForTimeout(500);
  const o=await p.evaluate(()=>{const g=pn=>{const r=ALL.find(x=>x.pn===pn);if(!r)return null;
    const q=Object.keys(Q).find(k=>Q[k].includes(r))||'—';
-   return {cat:r.cat,sd:+r.A.sd.toFixed(2),drops:r.A.drops.length,sugSS:r.sugSS,supSS:Math.ceil((r.zEff??r.z)*(r.sdSup||0)),sugROP:r.sugROP,rop:r.rop,ss:r.ss,lowFloor:r.lowFloor,
+   return {cat:r.cat,sd:+r.A.sd.toFixed(2),drops:r.A.drops.length,sugSS:r.sugSS,mxOld:r.mxOldSS??null,mxSS:r.mxA!=null?Math.ceil(+(r.mxM*r.mxA).toFixed(6)):null,supSS:Math.ceil((r.zEff??r.z)*(r.sdSup||0)),sugROP:r.sugROP,rop:r.rop,ss:r.ss,lowFloor:r.lowFloor,
      act:(r.act||[])[0]||'',acts:(r.act||[]).join(' | '),actN:(r.act||[]).length,paramFix:r.paramFix,tierFloor:!!r.tierFloor,why:(r.why||[]).map(w=>w[1]).join(' | '),q,sev:r.sev,cov:r.covA,trend:r.A.trend.pct}};
   return {clean:g('FLAT-CLEAN'),so:g('FLAT-STOCKOUT'),run:g('RUN-STOCKOUT'),
           runOpen:g('RUN-STOCKOUT-OPEN'),eta:g('PO-NO-ETA'),etaWet:g('PO-SOME-STOCK'),fok:g('FOLLOW-OK'),low:g('LOW-DEMAND'),slowBad:g('SLOW-BAD-ROP'),slowOk:g('SLOW-OK-ROP'),cheap:g('LOW-CHEAP'),cheap0:g('LOW-CHEAP-ZERO'),ils150:g('LOW-150-ILS'),usd150:g('LOW-150-USD'),
@@ -162,8 +164,10 @@ XLSX.writeFile((()=>{const wb=XLSX.utils.book_new();
             return {peak:r.A.peak,pattern:r.A.pattern,spikes:r.A.spikes.length,
               ssStat:r.ssStat,ssMin:r.ssMin,sugSS:r.sugSS,halfPeak:Math.ceil(0.5*r.A.peak),
               formula:Math.ceil((r.zEff??r.z)*Math.sqrt(r.sdLT*r.sdLT+(r.sdSup||0)**2))}})(),
-          noThirdSource:ALL.filter(x=>x.sugSS>Math.max(x.ssStat||0,x.ssMin||0,x.lowFloor||0,x.ss||0))
-            .map(x=>`${x.pn}: SS=${x.sugSS} מול max(${x.ssStat},${x.ssMin},${x.lowFloor},${x.ss})`),
+          /* SS_FREQ (1.1.2027): מקור רביעי אחד ויחיד — המטריצה. לפניו (mxOldSS) — שלושת המקורות בלבד, כמו קודם */
+          noThirdSource:ALL.filter(x=>{const m3=Math.max(x.ssStat||0,x.ssMin||0,x.lowFloor||0,x.ss||0),mx=x.mxA!=null?Math.ceil(+(x.mxM*x.mxA).toFixed(6)):0;
+              return (x.mxOldSS??x.sugSS)>m3||x.sugSS>Math.max(m3,mx)})
+            .map(x=>`${x.pn}: SS=${x.sugSS} (לפני המטריצה ${x.mxOldSS}) מול max(${x.ssStat},${x.ssMin},${x.lowFloor},${x.ss})`),
           guard:g('SSROP-GUARD'),
           /* ============ מלאי ביטחון ידני ============
              כל מקרה נאסף פעם אחת ומשרת את שלושת הפלטים: המנוע (sugSS),
@@ -179,7 +183,7 @@ XLSX.writeFile((()=>{const wb=XLSX.utils.book_new();
                xSS:at('SS מוצע'),xROP:at('ROP מוצע'),xStat:at('SS סטטיסטי'),
                xSap:at('רצפת ssMin בתוקף'),xPol:at('רצפת מדיניות'),xSrc:at('מקור SS'),xDlt:at('ביקוש בזמן האספקה')}};
             const o={};
-            for(const pn of ['SSF-EXPENSIVE','SSF-CHEAP','SSF-ZERO-RATE','SSF-STAT-WINS',
+            for(const pn of ['SSF-EXPENSIVE','SSF-CHEAP','SSF-ZERO-RATE','SSF-STAT-WINS','SSF-FREQ-WINS',
                              'SSF-POLICY-WINS','SSF-PD','SSF-ONDEMAND','SSF-NOSTOCK'])o[pn]=pick(pn);
             document.getElementById('modalwrap').classList.remove('open');
             o.violations=ALL.filter(x=>!x.isOD&&!x.noStock&&x.ssMin>0&&x.sugSS<x.ssMin).map(x=>x.pn);
@@ -273,10 +277,14 @@ XLSX.writeFile((()=>{const wb=XLSX.utils.book_new();
  /* SS_LTVAR (12.11): גם ביקוש שטוח נושא את סיכון הספק, ולכן SS אינו 0 — הוא
     בדיוק ⌈Z × קצב·p·LT⌉, בלי שום תרומה מתנודת הביקוש. חודש אזילה שהיה
     מנפח את σ (3.02 לפני התיקון) היה מעלה את SS מעל החלק הזה, והבדיקה תיפול. */
- ok('ביקוש שטוח → סטיית תקן 0, ו-SS הוא סיכון הספק בלבד',o.clean.sd===0&&o.clean.sugSS===o.clean.supSS,
-    `sd=${o.clean.sd} SS=${o.clean.sugSS} · סיכון ספק בלבד ${o.clean.supSS}`);
- ok('חודש אזילה אינו מנפח את סטיית התקן',o.so.sd===0&&o.so.sugSS===o.so.supSS,
-    `sd=${o.so.sd} SS=${o.so.sugSS} · סיכון ספק בלבד ${o.so.supSS} (לפני התיקון: σ 3.02 / SS 6)`);
+ /* SS_FREQ (1.1.2027): שני הפריטים נצרכים כמעט כל חודש, ולכן ההמלצה היא 3 ו-2.75 חודשי ביטחון.
+    הטענה על הנוסחה הסטטיסטית נבדקת כמו קודם, על החישוב שלפני המטריצה (mxOldSS). */
+ ok('ביקוש שטוח → סטיית תקן 0, וה-SS הסטטיסטי הוא סיכון הספק בלבד',o.clean.sd===0&&o.clean.mxOld===o.clean.supSS,
+    `sd=${o.clean.sd} SS=${o.clean.mxOld} · סיכון ספק בלבד ${o.clean.supSS}`);
+ ok('חודש אזילה אינו מנפח את סטיית התקן',o.so.sd===0&&o.so.mxOld===o.so.supSS,
+    `sd=${o.so.sd} SS=${o.so.mxOld} · סיכון ספק בלבד ${o.so.supSS} (לפני התיקון: σ 3.02 / SS 6)`);
+ ok('ובשניהם ההמלצה היא חודשי הביטחון לפי התדירות: 11 ו-10 מתוך 11',o.clean.sugSS===30&&o.clean.mxSS===30&&o.so.sugSS===28&&o.so.mxSS===28,
+    `${o.clean.sugSS} · ${o.so.sugSS}`);
  // TODAY_RULE — מי נכנס לרשימת הבוקר ומי לא
  ok('מלאי שמכסה את החודש אינו ברשימת הבוקר, גם מתחת לנקודת ההזמנה',
     !o.today.aIn,
@@ -481,6 +489,10 @@ XLSX.writeFile((()=>{const wb=XLSX.utils.book_new();
   ok('4 · SS סטטיסטי גבוה משתי הרצפות — הוא שקובע',
      S.ssSrc==='stat'&&S.sugSS===S.ssStat&&S.sugSS>S.ssMinEff&&S.sugSS>S.lowFloor,
      `ssStat=${S.ssStat} ssMin=${S.ssMinEff} מדיניות=${S.lowFloor} → SS=${S.sugSS}`);
+  const FR=F['SSF-FREQ-WINS'];
+  ok('4ב · נצרך כל חודש — 3 חודשי ביטחון גבוהים מהסטטיסטי ומשתי הרצפות, והם שקובעים',
+     FR.ssSrc==='freq'&&FR.sugSS===60&&FR.sugSS>FR.ssStat&&FR.sugSS>FR.ssMinEff&&FR.sugSS>FR.lowFloor&&FR.xSS===60&&FR.xSrc==='חודשי ביטחון לפי תדירות'&&/קבע: חודשי ביטחון לפי תדירות/.test(FR.card),
+     `ssStat=${FR.ssStat} ssMin=${FR.ssMinEff} מדיניות=${FR.lowFloor} → SS=${FR.sugSS} · ${FR.xSrc} · ${(FR.card.match(/קבע: [^ ]+( [^ ]+){0,4}/)||[''])[0]}`);
   const P=F['SSF-POLICY-WINS'];
   ok('5 · רצפת מדיניות גבוהה משני המרכיבים האחרים — היא שקובעת',
      P.ssSrc==='policy'&&P.sugSS===P.lowFloor&&P.lowFloor>P.ssMinEff&&P.lowFloor>P.ssStat,

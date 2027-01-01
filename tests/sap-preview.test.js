@@ -38,13 +38,17 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
    for(const kind of [undefined,'slow']){
     /* «תנועות» אינו רשימת פריטים — currentRows זורק שם. עד SAP_NO_LIST
        גם doSapMass זרק; עכשיו הוא אומר למה ולא כותב קובץ. */
-    let view;try{view=currentRows()}catch(e){window.__cap.length=0;let t=false;try{doSapMass(kind)}catch(_){t=true}
+    /* SS_FREQ (1.1.2027): ב«פרמטרי תכנון» הקובץ כולל גם פריטי מטריצה מרשימות אחרות, ולכן
+       השורות הן sapViewRows — אותה קריאה של התצוגה המקדימה ושל doSapMass. */
+    let view,list;try{list=currentRows();view=sapViewRows(kind)}catch(e){window.__cap.length=0;let t=false;try{doSapMass(kind)}catch(_){t=true}
      res.push({m,kind:kind||'params',throws:true,both:!t&&window.__cap.length===0});continue}
     const P=sapPlan(kind,view,view);
     window.__cap.length=0;doSapMass(kind);
     const file=window.__cap.length?window.__cap[0].rows:0;
     res.push({m,kind:kind||'params',shown:P.rows,file,total:P.total,out:P.out,
-     sumWhy:Object.values(P.why).reduce((a,b)=>a+b,0),other:P.why.other||0,view:view.length})}}
+     sumWhy:Object.values(P.why).reduce((a,b)=>a+b,0),other:P.why.other||0,view:view.length,
+     add:view.length-list.length,same:list.every((r,i)=>view[i]===r),
+     addOk:view.slice(list.length).every(r=>sapMxExtra(r)&&sapMassFile(r)&&!list.includes(r)),uniq:new Set(view).size===view.length})}}
   return res});
  const screens=new Set(R.map(r=>r.m)).size;
  /* TERMS שלב 2 (21.11): 25 מסכים — ropGap/ropThin/over3y הפכו לסינון, נוספה «זירוז ספקים». PEAKNOW (6.12): 26 — «פיק החודש» */
@@ -59,6 +63,10 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x?'  ['+x+']
  const sum=RR.filter(r=>r.shown+r.out!==r.view||r.total!==r.view||r.sumWhy!==r.out);
  ok('«ייכללו» + «לא ייכללו» = כל הפריטים בתצוגה',!sum.length,
    sum.slice(0,3).map(r=>`${r.m}/${r.kind}: ${r.shown}+${r.out}≠${r.view}`).join(' · '));
+ /* SS_FREQ: התוספת רק בקובץ העדכון של «פרמטרי תכנון», ורק פריטי מטריצה שאינם ברשימה */
+ const addBad=RR.filter(r=>!r.same||!r.uniq||(r.m==='month'&&r.kind==='params'?!(r.add>0&&r.addOk):r.add!==0));
+ ok('התוספת לקובץ — רק ב«פרמטרי תכנון», ורק פריטי מטריצה שאינם ברשימה; בכל מסך אחר הקובץ הוא התצוגה',!addBad.length,
+   addBad.slice(0,3).map(r=>`${r.m}/${r.kind}: +${r.add}`).join(' · ')||`+${(RR.find(r=>r.m==='month'&&r.kind==='params')||{}).add}`);
  const oth=RR.filter(r=>r.other);
  ok('כל פריט שלא ייכלל — עם סיבה מזוהה',!oth.length,oth.slice(0,3).map(r=>`${r.m}/${r.kind}: ${r.other}`).join(' · '));
  const kinds=await p.evaluate(()=>{const s=new Set();for(const m of Object.keys(MODESET)){try{setMode(m)}catch(_){continue}

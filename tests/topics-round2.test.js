@@ -214,18 +214,19 @@ const sheetjs=fs.readFileSync(require.resolve('xlsx/dist/xlsx.full.min.js'),'utf
   await P.close()}
 
  /* ---- 7. חריגת צריכה: ההמלצה מול המספר המייעץ (17.11) ----
-    «ההמלצה לקובץ SAP» רק לפריט שבאמת בקובץ העדכון (tpInFix). לשאר — «ב-SAP היום» ו«לא בקובץ העדכון» */
+    «ההמלצה לקובץ SAP» רק לפריט שבאמת בקובץ העדכון (sapMassFile — הרשימה, ומ-1.1.2027 גם פריטי
+    המטריצה שנוספו לקובץ). לשאר — «ב-SAP היום» ו«לא בקובץ העדכון» */
  {const P=await open('?topics');await P.waitForSelector('#lite table');await P.evaluate(()=>{if(TP.view==='home'){TP.view='';tpRender()}});   /* TP_HOME (29.11): הכלי נוחת ב«סקירה» — לנושא הראשון, כמו קודם */
   /* 18.11: פריטי «צריכה ראשונה» בלבד אינם נושאים מספר מייעץ — נבדקים ב-topics-arrivals */
   const t=await P.evaluate(()=>{const rows=TOPICS.trend.rows().filter(r=>!tpRec(r).na&&(riseGap(r)>0||trendGap(r)>0)),act=r=>tpTopicAct('trend',r),adv=r=>riseGap(r)>0?r.sugROPU:r.sugROPT;
-   const inF=rows.filter(tpInFix),out=rows.filter(r=>!tpInFix(r));
-   return {ni:inF.length,no:out.length,
+   const inF=rows.filter(sapMassFile),out=rows.filter(r=>!sapMassFile(r));
+   return {ni:inF.length,no:out.length,nl:rows.filter(tpInFix).length,
     /* TREND_SAP (12.12): בשני המקרים «לבחון העלאת/הורדת נק׳ הזמנה ל-N» (הכיוון מול SAP) ו«ב-SAP היום»;
        כשהמספר המייעץ שווה לערך ב-SAP — «נק׳ הזמנה ב-SAP מתאימה» */
     inOk:inF.every(r=>(act(r).includes(`ל-${tpN(adv(r))} אם ה`)||adv(r)===r.rop)&&act(r).includes(`ב-SAP היום: ${tpN(r.rop)}`)&&act(r).includes(`ההמלצה לקובץ SAP: ${tpN(tpRec(r).rop)}`)),
     outOk:out.every(r=>(act(r).includes(`ל-${tpN(adv(r))} אם ה`)||adv(r)===r.rop)&&act(r).includes(`ב-SAP היום: ${tpN(r.rop)}`)&&act(r).includes('לא בקובץ העדכון')&&!act(r).includes('ההמלצה לקובץ SAP')),
     pin:inF.find(r=>trendGap(r)>0),pout:out.find(r=>trendGap(r)>0)}});
-  ok(`פעולה בחריגת צריכה: «ההמלצה לקובץ SAP» רק לפריט שבקובץ (${t.ni}); לשאר «ב-SAP היום» ו«לא בקובץ העדכון» (${t.no})`,t.ni>0&&t.no>0&&t.inOk&&t.outOk);
+  ok(`פעולה בחריגת צריכה: «ההמלצה לקובץ SAP» רק לפריט שבקובץ (${t.ni}); לשאר «ב-SAP היום» ו«לא בקובץ העדכון» (${t.no})`,t.ni>0&&t.no>0&&t.nl>0&&t.ni>t.nl&&t.inOk&&t.outOk,`${t.nl} מהרשימה, ${t.ni-t.nl} שנוספו`);
   const drawer=async r=>{await P.evaluate(pn=>{TP.tab='trend';TP.cat={};TP.q=pn;tpRender()},r.pn);await P.click('#lite tr.r td:nth-child(2)');
    const d=await P.evaluate(()=>[...document.querySelectorAll('#tpd .imp > div')].map(x=>x.textContent.replace(/\s+/g,' ').trim()));await P.evaluate(()=>tpdClose());return d};
   const din=await drawer(t.pin);

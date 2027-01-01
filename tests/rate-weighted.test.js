@@ -67,8 +67,12 @@ const ok=(n,c,x)=>{if(!c)bad++;out.push((c?'PASS':'FAIL')+' · '+n+(x!=null&&x!=
  /* בדוח הסינתטי: כל פריט בלי rateW / דעיכה / ירידה חדה — dLT = rate × LT; לכל פריט עם rateW — הדפוס גושי/ספורדי */
  const D=await p.evaluate(()=>({n:ALL.length,w:ALL.filter(x=>x.rateW!=null).length,
   patOk:ALL.filter(x=>x.rateW!=null).every(x=>RATE_W_PAT.includes(x.A.pattern)&&x.has3y&&!x.sharpDrop&&!x.rateFrom3y),
-  diff:ALL.filter(x=>x.rateW==null&&!x.rateDecay&&!x.sharpDrop&&Math.abs(x.dLT-x.rate*x.ltM)>1e-9).length}));
+  diff:ALL.filter(x=>x.mxA==null&&x.rateW==null&&!x.rateDecay&&!x.sharpDrop&&Math.abs(x.dLT-x.rate*x.ltM)>1e-9).length,
+  /* 1.1.2027: מחוץ למטריצה (SS_FREQ) ה-ROP של פריט עם rateW נבנה עליו; בתוכה — על הממוצע שלה, גם כשיש rateW */
+  wOut:ALL.filter(x=>x.mxA==null&&x.rateW!=null).length,wDiff:ALL.filter(x=>x.mxA==null&&x.rateW!=null&&Math.abs(x.dLT-x.rateW*x.ltM)>1e-9).length,
+  mx:ALL.filter(x=>x.mxA!=null).length,mxDiff:ALL.filter(x=>x.mxA!=null&&Math.abs(x.dLT-x.mxA*x.ltM)>1e-9).length}));
  ok('בדוח הסינתטי: rateW רק בגושי/ספורדי עם 3 שנים; בכל השאר dLT = rate × LT',D.w>0&&D.patOk&&D.diff===0,`${D.n} פריטים · ${D.w} עם קצב משוקלל`);
+ ok('מחוץ למטריצה: dLT = rateW × LT; בפריטי המטריצה: הממוצע שלה × LT',D.wOut>0&&D.wDiff===0&&D.mx>0&&D.mxDiff===0,`${D.wOut} עם קצב משוקלל מחוץ למטריצה · ${D.mx} במטריצה`);
 
  ok('אין שגיאות JS',errs.length===0,errs.slice(0,2).join(' | '));
  await b.close();

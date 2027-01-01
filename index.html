@@ -1711,6 +1711,15 @@ body.home-on #w_queue .phd #gseg,body.home-on .pager{display:none}
 .pstrip .ps.pf{font-size:12px;font-weight:700;color:var(--ink-3);
  padding:1px 7px;border-radius:999px;border:1px solid var(--line-soft)}
 .pstrip .ps.pf.in{color:var(--ink);border-color:var(--accent)}
+/* SS_MAN — «נצרך ב-11 מתוך 11 חודשים · חודשי ביטחון [3]», שורה אחת בשני הכלים */
+.mxl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--ink-2)}
+.mxl b{font-weight:700;color:var(--ink)}
+.mxl label{display:inline-flex;align-items:center;gap:6px}
+.mxl input{width:52px;height:26px;padding:0;text-align:center;font:inherit;font-weight:700;font-size:14px;
+ color:var(--ink);background:var(--surface);border:1px solid var(--ink-3);border-radius:var(--r-ctl)}
+.mxl .mxn{color:var(--ink-3)}
+.mxl button,#tpd .mxl button{padding:0;border:0;background:none;font:inherit;color:var(--accent-ink);text-decoration:underline;cursor:pointer}
+#tpd .mxl{margin:0 0 8px;font-size:var(--f-md)}
 .dcb{display:flex;gap:8px;margin-top:14px}
 /* ============ אזור ההחלטה המאוחד ============ */
 .dcql{font-family:inherit;font-size:13px;font-weight:600;color:var(--ink-2);
@@ -4580,6 +4589,72 @@ const SHARP_MIN_PRE=6;
 const RATE_W=[0.7,0.2,0.1],RATE_W_PAT=['גושי','ספורדי'];
 function sdSample(a){const n=a.length;if(n<2)return 0;const m=a.reduce((x,y)=>x+y,0)/n;
  return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(n-1))}
+/* ============ SS_FREQ — מלאי ביטחון לפי תדירות (אושר 1.1.2027) ============
+   החלטת המעתד: פריט שנצרך כל חודש מחזיק 3 חודשי צריכה כמלאי ביטחון, וככל שהוא
+   נצרך בפחות חודשים — פחות. זמינות לפני כסף: המחיר אינו שיקול. חמשת הכללים:
+   1 · כמה חודשים מתוך 11 הפריט נצרך קובע את חודשי הביטחון (MX_MON). 5 ומטה — כמו קודם.
+   2 · הממוצע: הגבוה מבין 6 החודשים האחרונים ו-3 האחרונים, מהצריכה כפי שהיא —
+       בלי לחתוך חודש גבוה. החזרות (מינוס) הן 0, וחודש כזה אינו חודש צריכה.
+   3 · לעולם לא פחות ממה שהחישוב הרגיל נותן: SS ו-ROP הם הגבוה מהשניים.
+   4 · פריט חדש (בלי צריכה לפני החלון) נמדד מהמכירה הראשונה: 5 מתוך 5 הם 11 מתוך 11.
+       פחות מ-3 חודשים, או בלי שלוש עמודות השנים — נמדד על כל ה-11.
+   5 · חודשים שנרשמו ידנית לפריט גוברים על הכול (SS_MAN, כאן למטה).
+   ROP = ממוצע × זמן אספקה + מלאי הביטחון, ומאותו ממוצע גם «אם המגמה תימשך».
+   מחוץ לכלל: בלי המלצה (PD · לפי דרישה · 04/14), בלי זמן אספקה, 3 יח׳ או פחות בשנה,
+   קצב מ-3 השנים, וירידה חדה (SHARP_DROP קובע שם). `rate` — ואיתו הכיסוי, הסיווג
+   והמלאי האיטי — לא זז. השדות mx* קיימים רק בפריט שהכלל חל עליו.
+   נמדד על הדוח האמיתי: 390 פריטים במטריצה. בדיקה לאחור בשלושה תאריכים — פריטים
+   שנגמרו בתוך זמן האספקה: 90→46 · 101→48 · 127→59. המחיר: עודף מעל שנה אצל 52
+   פריטים במקום 33 בממוצע. */
+const MX_MON={11:3,10:2.75,9:2.5,8:2.25,7:2,6:1.75},MX_STEP=.25,MX_MAX=12;
+/* צריכה שלפני 11 החודשים, מהעמודות השנתיות. null — אי אפשר לדעת */
+function mxPrior(has3y,cons3y,months,curMonth){
+ return has3y?cons3y-months.reduce((a,v)=>a+(+v||0),0)-(+curMonth||0):null}
+/* c — חודשים עם צריכה · n — חודשים שנמדדו · t — המדרגה מתוך 11 · a — הממוצע */
+function mxBase(months,prior){
+ const q=months.map(v=>Math.max(0,+v||0)),sum=a=>a.reduce((x,y)=>x+y,0),c=q.filter(v=>v>0).length;
+ let n=q.length;
+ if(prior!=null&&prior<.5){let k=n;while(k>0&&!q[k-1])k--;if(k>=3&&c>=3)n=k}
+ const w=Math.min(6,n);
+ return {c,n,t:Math.min(11,Math.floor(11*c/n+.5)),a:Math.max(sum(q.slice(0,w))/w,sum(q.slice(0,3))/3)}}
+const mxOf=r=>mxBase(r.months,mxPrior(r.has3y,r.cons3y,r.months,r.curMonth));
+/* עיגול כלפי מעלה בלי שארית של נקודה צפה (2.75 × 4 = 11, לא 12) */
+const mxUp=v=>Math.ceil(+v.toFixed(6));
+/* ============ SS_MAN — חודשי ביטחון שנרשמו ידנית (אושר 1.1.2027) ============
+   המעתד רושם בכרטיס הפריט כמה חודשי ביטחון להחזיק: SS = חודשים × ממוצע,
+   ROP = ממוצע × זמן אספקה + SS. הרישום גובר על הכול — גם כלפי מטה, וגם על הרצפות,
+   על «הפרש קטן» (PARAM_BAND) ועל השהיית עודף (HOLD_EXCESS) — עד ביטול ידני.
+   נשמר לפי המק״ט ולא לפי markKey: שינוי מעתד ב-SAP אינו מוחק את ההחלטה. משותף
+   ללשוניות (statePersist) ובגיבוי (STATE_KEYS); בהדגמה — בזיכרון בלבד.
+   mxRaw שומר את השדות שהוחלפו, וביטול הרישום מחזיר אותם בדיוק כפי שהיו. */
+const SSMON_KEY='planner_ssmon_v1';
+let SSMON={};try{const v=JSON.parse(localStorage.getItem(SSMON_KEY));if(v&&typeof v==='object')SSMON=v}catch(_){}
+function ssMonLoad(track=true){try{const v=JSON.parse(stateRaw(SSMON_KEY,track));SSMON=(v&&typeof v==='object')?v:{}}catch(_){SSMON={}}}
+function ssMonAvg(r){const a=mxOf(r).a;return a>0?a:(r.rate||0)}
+function ssMonCan(r){return !!r&&!r.isOD&&!r.isODStatic&&!r.noStock&&!r.ltBad&&ssMonAvg(r)>0}
+const MX_RAW=['sugSS','sugROP','sugSSBase','sugROPBase','ssSrc','ssSrcBase','ssMinEff','ssMinEffBase','lowFloor','lowFloorBase','dLT','rateROP','mxA',
+ 'rateDecay','rateRecent','sharpDrop','rateDrop','sd3','rateW','rop3yCalc','ss3yCalc','staleFloor','ssStatOnly','rateT','rateU','sugROPT','sugROPU','mxMan'];
+function mxManual(it){
+ const e=SSMON[exclKey(it.pn)],on=!!e&&isFinite(e.m)&&!it.isODStatic&&!it.noStock&&!it.ltBad&&ssMonAvg(it)>0;
+ if(!it.mxRaw&&!on)return;
+ if(it.holdRaw){const h=it.holdRaw;it.sugROP=h.rop;it.sugSS=h.ss;it.sugROPT=h.ropT;it.sugROPU=h.ropU;delete it.holdRaw}
+ if(it.mxRaw){for(const f of MX_RAW){if(f in it.mxRaw)it[f]=it.mxRaw[f];else delete it[f]}delete it.mxRaw}
+ if(!on)return;
+ const raw={},a=ssMonAvg(it),ss=mxUp(e.m*a),rop=Math.max(ss,mxUp(a*it.ltM+ss));
+ for(const f of MX_RAW)if(f in it){raw[f]=it[f];delete it[f]}
+ const rateT=a*it.trendF,rateU=a*it.riseF;
+ Object.assign(it,{mxRaw:raw,mxMan:e.m,mxA:a,rateROP:a,dLT:a*it.ltM,sugSS:ss,sugROP:rop,sugSSBase:ss,sugROPBase:rop,
+  ssSrc:'man',ssSrcBase:'man',ssMinEff:0,ssMinEffBase:0,lowFloor:0,lowFloorBase:0,rateT,rateU,
+  sugROPT:it.trendF<1?Math.min(rop,mxUp(rateT*it.ltM+ss)):rop,sugROPU:it.riseF>1?Math.max(rop,mxUp(rateU*it.ltM+ss)):rop})}
+/* m=null — ביטול הרישום. מחזיר false כשאי אפשר לרשום לפריט הזה חודשים */
+function setSsMon(r,m){if(!ssMonCan(r))return false;
+ const k=exclKey(r.pn),v=m==null||m===''||!isFinite(m)?null:Math.min(MX_MAX,Math.max(0,Math.round(+m/MX_STEP)*MX_STEP));
+ const edit=()=>{if(v==null)delete SSMON[k];else SSMON[k]={m:v,ts:Date.now(),pn:r.pn}};
+ if(DEMO)edit();
+ else{if(stateChanged(SSMON_KEY))ssMonLoad();edit();
+  statePersist(SSMON_KEY,()=>storeSet(SSMON_KEY,JSON.stringify(SSMON),'חודשי ביטחון ידניים'),()=>{ssMonLoad();edit()})}
+ ssMonApply();return true}
+function ssMonApply(){if(!ALL||!ALL.length)return;ALL.forEach(mxManual);PFSIM=null;DL_CACHE={};apply()}
 /* ============ RATE_DECAY — מתי אסור לקבוע דעיכה ============
    λ נבנה מהחודשים המלאים ומהעמודה השנתית. «אפס» שבא מנתון חסר או סותר
    אינו אפס ביקוש, ולכן לפני שקובעים דעיכה:
@@ -6212,13 +6287,13 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
        rateROP, dLT ו-sugROP נגזרים כולם מאותו קצב. */
     const ropDecay=(decayed&&!noRec)?Math.ceil(rateRecent*ltM+sugSS):null;
     const rateDecay=ropDecay!==null&&ropDecay!==Math.ceil(dLT+sugSS);
-    const rateROP=rateDecay?rateRecent:sharpDrop?rateDrop:rateW!=null?rateW:rate;
+    let rateROP=rateDecay?rateRecent:sharpDrop?rateDrop:rateW!=null?rateW:rate;
     if(rateDecay)dLT=rateRecent*ltM;
     if(sharpDrop)dLT=rateDrop*ltM;
     if(rateW!=null)dLT=rateW*ltM;
     let sugROP=noRec?0:Math.ceil(dLT+sugSS);
     /* מי קבע את הרצפה — לשקיפות בכרטיס, בטבלה ובייצוא. */
-    const ssSrc=isODStatic?'od':noStock?'nostock':ltBad?'nolt':sugSS<=0?'none'
+    let ssSrc=isODStatic?'od':noStock?'nostock':ltBad?'nolt':sugSS<=0?'none'
       :(ssStat>=sugSS?'stat':(ssMinEff>=sugSS?'sap':'policy'));
     /* היחס נמדד על אותו מערך clean שמייצר את הקצב — שלושת החודשים
        האחרונים מול השלושה שלפניהם — כדי שמה שמרוסן יהיה בדיוק מה
@@ -6311,6 +6386,13 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
     const rop3yCalc=(!R3Y_OFF&&rateFrom3y&&!noRec&&!isODStatic&&sugROP>ropSAP)?sugROP:null;
     let ss3yCalc=null;
     if(rop3yCalc!=null){sugROP=ropSAP;if(sugSS>sugROP){ss3yCalc=sugSS;sugSS=sugROP}}
+    /* SS_FREQ — ראה MX_MON. אחרי כל הכללים שמעל: התוצאה לעולם אינה מתחתיהם */
+    let mxF=null;
+    if(!noRec&&!ltBad&&!rateFrom3y&&!sharpDrop&&d12>3&&rate>0){
+      const x=mxBase(months,mxPrior(has3y,cons3y,months,curMonth)),mm=MX_MON[x.t];
+      if(mm){mxF={mxT:x.t,mxM:mm,mxA:x.a,mxOldSS:sugSS,mxOldROP:sugROP};
+        const s=mxUp(mm*x.a);if(s>sugSS){sugSS=s;ssSrc='freq'}
+        rateROP=x.a;dLT=x.a*ltM;sugROP=Math.max(sugROP,mxUp(dLT+sugSS))}}
     /* ============ LT_PLANNED — אין המלצת SS/ROP בלי זמן אספקה ============
        בלי זמן אספקה מתוכנן אין ביקוש בזמן אספקה ואין מרכיב סטטיסטי —
        מה שנשאר הוא רצפות בלבד, וזו אינה המלצה. ההמלצה מנוטרלת: השדות
@@ -6322,7 +6404,9 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
        חישוב המלאי האיטי — כאומדן, עם אזהרה גלויה (החלטת המעתד, שלב 2). */
     const sugSSCalc=sugSS;
     if(ltBad&&!noRec){sugSS=NUM(r[m.ss]);sugROP=NUM(r[m.rop])}
-    const rateT=rate*trendF;
+    /* SS_FREQ: «אם המגמה תימשך» — מאותו ממוצע שממנו נגזרה נקודת ההזמנה */
+    const rateAdv=mxF?mxF.mxA:rate;
+    const rateT=rateAdv*trendF;
     /* המייעץ «אם הירידה תימשך» לעולם לא מעל ההמלצה, ו«אם העלייה תימשך» לעולם לא מתחתיה.
        עד RATE_W/SHARP_DROP זה נבע מהנוסחה (אותו קצב); כשה-ROP נבנה על קצב אחר
        (משוקלל / 3 החודשים) — זו תקרה/רצפה מפורשת. */
@@ -6330,7 +6414,7 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
     /* ראה RISE_ASYM. riseF אינו נוגע ב-rate, ב-trendF ולא ב-sugROP. */
     const riseF=(rate>0&&!noRec&&!ltBad&&tRatio!=null&&tRatio>TREND_RISE&&tPre>=TREND_BASE)
       ?Math.min(TREND_CEIL,1+(tRatio-1)*TREND_DAMP):1;
-    const rateU=rate*riseF;
+    const rateU=rateAdv*riseF;
     const sugROPU=riseF>1?Math.max(sugROP,sugSS,Math.ceil(rateU*ltM+sugSS)):sugROP;
     /* BASE_MONTH: הגיל נספר מתאריך הייחוס של הדוח, לא מיום הטעינה. תנועה
        שאחרי תאריך הייחוס (למשל מכירה באוקטובר בדוח שחודש הבסיס שלו
@@ -6382,6 +6466,7 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
       ...(rateDecay?{rateROP,rateDecay,rateRecent}:{}),
       ...(sharpDrop?{rateROP,sharpDrop,rateDrop,sd3:sdSample(sdR3)}:{}),
       ...(rateW!=null?{rateROP,rateW}:{}),
+      ...(mxF?{rateROP,...mxF}:{}),
       ...(ssStatOnly&&ssMin>0?{ssStatOnly:true}:{}),
       /* STALE_FLOOR: רק בפריט שיש לו רצפה ב-SAP, כמו ssStatOnly */
       ...(staleFloor&&ssMin>0?{staleFloor:true}:{}),
@@ -6392,7 +6477,8 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
       ...(ltBad?{ltBad:true,ltRaw}:{}),...(ltPlanned!==ltD?{ltPlanned}:{}),
       ...(isPDItem?{net12}:{}),...(sugSSCalc!==sugSS?{sugSSCalc}:{}),
       ssMin,ltD,ltM,free,stock,po,transfer,transferKnown,avail,covA,lowFloor,lowBand,cust,custRaw,...(openDel?{openDel}:{}),...(rop3yCalc!=null?{rop3yCalc}:{}),...(oneMonth?{oneMonth}:{}),...(ss3yCalc!=null?{ss3yCalc}:{}),blockedCust,custBlockedKnown,warranty:NUM(r[m.warranty]),warrantyKnown,price,currency,matType,isOD:isODStatic,isODStatic,sugSSBase:sugSS,sugROPBase:sugROP,priceMissing,srvMissing,d12,d6,c3,r3,months,curMonth,sales,entries,rate,rateFrom3y,rawRate,cov,sugSS,sugROP,dLT,z,sdLT:sdLTEff,ltvP,rateSS,sdSup,sdTot,zEff,srvAct,ssStat,ssSrc,ssMinEff,ssSrcBase:ssSrc,ssMinEffBase:ssMinEff,lowFloorBase:lowFloor,noStock,isPDItem,
-      tRatio,tRec,tPre,trendF,rateT,sugROPT,riseF,rateU,sugROPU,silent,A})}
+      tRatio,tRec,tPre,trendF,rateT,sugROPT,riseF,rateU,sugROPU,silent,A});
+    mxManual(out[out.length-1])}
   return out}
 /* ============ CLEAN_SERIES — הסדרה המנוקה, מקור אחד ============
    חודש שבו כנראה אזל המלאי (drop) → החציון · קפיצה (spike) → עד פעמיים
@@ -6545,7 +6631,8 @@ function paramGapQ(r){return Math.max(Math.abs((r.sugROP||0)-(r.rop||0)),
 /* «זניח» מוגדר רק במקום שבו יש ביקוש לחלק בו. בלי קצב אין חודשי
    ביקוש, ולכן פריט תנועה-נדירה לעולם אינו נופל לכאן — הוא מסווג
    לפי הבסיס שלו ולא לפי סף. */
-function paramThin(r){return r.rate>0&&paramGapQ(r)/r.rate<PB_MONTHS}
+/* SS_MAN: מספר שהמעתד רשם אינו «הפרש קטן מכדי לתקן» */
+function paramThin(r){return r.mxMan==null&&r.rate>0&&paramGapQ(r)/r.rate<PB_MONTHS}
 /* ============ FOLLOW_ROP — הרכש מכסה מחזור אחד, ה-ROP מנהל את כולם ============
    שוחזר מ-PN-06, פריט שהמעתד הגיע איתו לחוסר. שני צילומים של
    אותו מק״ט — ספטמבר ו-5.10 — מספרים את הסיפור במלואו:
@@ -6584,7 +6671,7 @@ function ropGapWhy(it){
     rop/rate חודשים, והמשלוח מגיע אחרי ltM. נאמר רק כשהוא חיובי
     ורק כשיש קצב מדיד — בלי קצב אין מה לחשב. */
  /* ROP_GAP × RATE_DECAY — אותו קצב כמו הדלת והעמודות (ropRate) */
- const q=it.rateDecay?it.rateRecent:it.sharpDrop?it.rateDrop:it.rateW!=null?it.rateW:it.rate;
+ const q=ropRate(it);
  const dry=(q>0&&it.ltM>0)?(it.ltM-(it.rop/q)):null;
  return ['warn',`נקודת הזמנה ${it.rop} נמוכה מהנדרש ${it.sugROP} — הרכש הפתוח מכסה את המחזור הזה, ה-ROP מנהל את הבא`
   +((dry!==null&&dry>0)
@@ -6632,12 +6719,14 @@ function twoClocks(it){
  if(!(it.rop>ROP_MIN_ACT))return null;
  if(!((it.sugROP||0)>=(it.rop||0)&&(it.sugSS||0)>=(it.ss||0)))return null;
  const up=(it.sugROP||0)>(it.rop||0);
- if(it.rate>0&&it.cov!=null)
+ /* SS_FREQ/SS_MAN: הממוצע שממנו יצא ה-ROP המוצע, ולא הקצב שממנו נמדד הכיסוי */
+ const mx=it.mxA!=null,a=mx?it.mxA:it.rate,cov=it.cov!=null?it.cov:mx?it.cov3y:null;
+ if(a>0&&cov!=null)
   return ['info',`שני שעונים: ROP מוצע ${it.sugROP} = ביקוש בזמן אספקה `
-   +`${(it.rate*it.ltM).toFixed(1)} יח׳ (קצב ${it.rate.toFixed(2)} לחודש`
-   +`${it.rateFrom3y?' מחלון 3 השנים':''} · זמן אספקה ${it.ltD} ימים) `
+   +`${(a*it.ltM).toFixed(1)} יח׳ (${mx?'ממוצע':'קצב'} ${a.toFixed(2)} לחודש`
+   +`${it.rateFrom3y&&!mx?' מחלון 3 השנים':''} · זמן אספקה ${it.ltD} ימים) `
    +`ועוד מלאי ביטחון ${it.sugSS} — ועל ${it.rateFrom3y?'המלאי הפנוי':'המדף'} `
-   +`${it.cov.toFixed(0)} ${mon(+it.cov.toFixed(0))} כיסוי. `
+   +`${cov.toFixed(0)} ${mon(+cov.toFixed(0))} כיסוי. `
    +(up?`לכן הכלי מציע להעלות ${it.rop}→${it.sugROP} ובאותה נשימה מדווח שווי עודף: `
       :`לכן אין מה להקטין, ושווי העודף נשאר: `)
    +`הפרמטר נכון, הכמות אינה. הידית כאן אינה ROP`];
@@ -7065,6 +7154,7 @@ function classify(items){const Q={waiting:[],immediate:[],follow:[],prevent:[],e
        שאומרת «לשקול העלאת נקודת הזמנה» סותרת את עצמה — החישוב שמעל ROP
        של SAP עדיין נושא את החודשים שלפני הירידה. ההוראה היא להשאיר. */
     it.act=[it.sugROP===it.rop?'נקודת ההזמנה תקינה'
+            :it.mxMan!=null?`לעדכן נקודת הזמנה מ-${it.rop} ל-${it.sugROP}, לפי חודשי הביטחון שנרשמו`
             :it.sugROP<it.rop?`לשקול הקטנת נקודת הזמנה מ-${it.rop} ל-${it.sugROP}`
             :`להשאיר את נקודת ההזמנה ב-SAP (${it.rop}) — לא מעלים בזמן ירידה בביקוש (החישוב, ${it.sugROP}, עדיין כולל את החודשים שלפני הירידה)`,
       'לבדוק אם הדגם יצא מהשוק או שיש חלק חלופי','לבדוק רכש פתוח'];
@@ -7076,7 +7166,7 @@ function classify(items){const Q={waiting:[],immediate:[],follow:[],prevent:[],e
             ['err',`זמין היום ${it.avail} יח׳${it.po>0?` (כולל ${it.po} בדרך)`:''} — חסרות ${A.spikes[0].q-it.avail} יח׳ אם הפיק חוזר`]];
     it.act=['לבדוק אם הפיק חד-פעמי או תחילת מגמה',`אם מגמה: מלאי ביטחון ל-${it.sugSS}, נקודת הזמנה ל-${it.sugROP}`];
     Q.prevent.push(it);continue}
-  if(it.rate>0&&(it.rop!==it.sugROP||it.ss!==it.sugSS)){it.sev=1;it.cat='עדכון פרמטרים';
+  if((it.rate>0||it.mxMan!=null)&&(it.rop!==it.sugROP||it.ss!==it.sugSS)){it.sev=1;it.cat='עדכון פרמטרים';
     const dR=it.sugROP-it.rop, dS=it.sugSS-it.ss;
     const fmt=(cur,sug,d)=>`${cur}→${sug}${d>0?` (▲${d})`:d<0?` (▼${-d})`:''}`;
     it.why=[['warn',`פרמטרים בסטייה מהמומלץ · ROP ${fmt(it.rop,it.sugROP,dR)} · SS ${fmt(it.ss,it.sugSS,dS)}`],
@@ -7258,10 +7348,11 @@ function classify(items){const Q={waiting:[],immediate:[],follow:[],prevent:[],e
    it.act=(it.act||[]).filter(a=>a!=='אין פעולה נדרשת');
    Q.quality.push(it)}
   it.paramFix=true;
-  it.why.push(['warn',`${it.ssSrc==='policy'?'רצפת המדיניות לביקוש זעום':'רצפת ssMin שהוגדרה ב-SAP'} `+
-    `אומרת ${it.sugSS} יח׳, וב-SAP יושבים מלאי ביטחון ${it.ss} ונקודת הזמנה ${it.rop}`]);
+  it.why.push(['warn',(it.mxMan!=null?`לפי חודשי הביטחון שנרשמו ידנית מלאי הביטחון הוא ${it.sugSS} יח׳`
+    :`${it.ssSrc==='policy'?'רצפת המדיניות לביקוש זעום':'רצפת ssMin שהוגדרה ב-SAP'} אומרת ${it.sugSS} יח׳`)+
+    `, וב-SAP יושבים מלאי ביטחון ${it.ss} ונקודת הזמנה ${it.rop}`]);
   if(Q.excess.includes(it))
-   it.why.push(['idea',`ההקטנה נעצרת ברצפה ולא באפס — ${it.sugSS} יח׳ נשארות על המדף`]);
+   it.why.push(['idea',`ההקטנה נעצרת ${it.mxMan!=null?'במלאי הביטחון':'ברצפה'} ולא באפס — ${it.sugSS} יח׳ נשארות על המדף`]);
   else if(it.free<=0&&ropGap)
    it.why.push(['err',`מלאי פנוי אפס ונקודת הזמנה ${it.rop}`+
     (it.rop<=0?' — SAP לא יזמין את הפריט מעצמו כלל'
@@ -7376,6 +7467,7 @@ function classify(items){const Q={waiting:[],immediate:[],follow:[],prevent:[],e
  /* HOLD_EXCESS — ראה בראש classify */
  for(const it of items){
   if(it.cat!=='עודף מלאי'&&it.cat!=='מלאי איטי')continue;
+  if(it.mxMan!=null)continue;   /* SS_MAN — החלטת המעתד אינה מושהית */
   const upR=(it.sugROP||0)>(it.rop||0),upS=(it.sugSS||0)>(it.ss||0);
   if((!upR&&!upS)||!(it.rate>0))continue;
   const cov=((it.free||0)+(it.po||0)-(it.sugROP||0))/it.rate;
@@ -7547,6 +7639,7 @@ function statePersist(key,write,redo){
   if(raw!==STATE_SEEN[key])redo();write();try{STATE_SEEN[key]=localStorage.getItem(key)}catch(_){}})}
 STATE_SYNC[PROF_KEY]=()=>{if(!DEMO)profLoad(false)};
 STATE_SYNC[PROFOFF_KEY]=()=>{if(!DEMO)profOffLoad(false)};
+STATE_SYNC[SSMON_KEY]=()=>{if(DEMO)return;ssMonLoad(false);ssMonApply()};
 function markKey(it){return [it.planner||'ללא שיוך',it.brand||'ללא שיוך',it.pn||''].join('|')}
 function markItem(ref){if(ref&&typeof ref==='object')return ref;return ALL.find(x=>markKey(x)===ref)||ALL.find(x=>x.pn===ref)||null}
 /* סימון קבוצתי — פעולה על הרשימה המסוננת כולה.
@@ -7952,7 +8045,7 @@ const SUBNAV={
     ביטחון מינימלי והמגמות מייעצות בלבד. */
  /* שדה שלישי, כשקיים: השם המלא לכותרת המסך ולבועית; השני הוא הקצר שבמסילה. */
  /* TERMS שלב 2 — «ROP קצרה», «ROP נמוכה» ו«פרמטר מעל מכירות 3 שנים» אינם
-    דלתות: הם כפתורי סינון בתוך הרשימה האחת (MREASONS), שהיא קובץ SAP. */
+    דלתות: הם כפתורי סינון בתוך הרשימה האחת (MREASONS), שכל שורה בה נכנסת לקובץ SAP. */
  month:[['month','המלצות לעדכון פרמטרים'],
    ['tier','חלק זול ללא נק׳ הזמנה','חלק זול ללא נקודת הזמנה (ROP)'],
    /* UX6 — בקרה תקופתית (בערך פעם בחודש), בקבוצה נפרדת בתחום התכנון. היה תחת «איכות נתונים». */
@@ -7974,7 +8067,7 @@ const NAV_WHAT={
  home:'מה דורש החלטה עכשיו — לקוח ממתין וחוסר צפוי',
  today:'הזמנות לקוח שאינן מכוסות, וחוסר צפוי החודש',
  line:'כל הזמנות הרכש הפתוחות, לפי ספק — כמות, הגעה, מדף ולקוח; איחורים וזירוז',
- month:'נקודת הזמנה (ROP) ומלאי ביטחון (SS) לעדכון — בדיוק השורות שבקובץ SAP',
+ month:'נקודת הזמנה (ROP) ומלאי ביטחון (SS) לעדכון',
  follow:'לקוח ממתין והמדף ריק, אבל יש רכש שמכסה — לבדוק Back Order, לבקש ETA ולזרז ספק',
  qual:'זמן אספקה או רמת שירות חסרים ב-SAP — בלעדיהם אין חישוב ואין שורה בקובץ SAP',
  cap:'מלאי עודף, איטי תנועה ומת — שווי לפי מטבע',
@@ -9065,9 +9158,10 @@ function decisionList(tr){if(DL_CACHE[tr])return DL_CACHE[tr];
     מהר יותר להתעלם מרשימה מאשר רשימה שהכפתור שלה אינו מסכים איתה.
     אותו בורר בדיוק בשני המקומות. */
  const capCat=r=>SAP_CAP_CATS.has(r.cat)||!!r.tierFloor;
- /* TERMS שלב 2 (אושר 21.11) — הרשימה היא בדיוק קובץ SAP (sapMassUsable): בלי
+ /* TERMS שלב 2 (אושר 21.11) — כל שורה ברשימה נכנסת לקובץ SAP (sapMassUsable): בלי
     «מעקב אספקה» (עבר ל«זירוז ספקים»), ובלי פריט שאין לו שורה בקובץ — נתון
-    אב חסר נמצא בתחום שלו. capCat נשאר לתיעוד: sapMassUsable מחריג אותם. */
+    אב חסר נמצא בתחום שלו. capCat נשאר לתיעוד: sapMassUsable מחריג אותם.
+    SS_FREQ: בקובץ יש גם פריטי מטריצה מרשימות אחרות (sapAddRows) — הרשימה לא השתנתה. */
  const out=(tr==='fix'||tr==='month')
     ?base.filter(sapMassUsable)
     .sort((a,b)=>(b.sev-a.sev)||((b.rate||0)-(a.rate||0)))
@@ -9592,7 +9686,7 @@ function shortSet(Qs){const s=new Set();
    תור להעביר. בלי הברירה הזאת היא זורקת, ו«מצב החוסר» פשוט יוצא 0 —
    מה שנכון, כי בלי תור אין מה למדוד. */
 function paramSnap(items,SQ){const it={},Sq=SQ||new Set();
- for(const x of items){if(!x.paramFix)continue;
+ for(const x of items){if(!x.paramFix&&!sapMxExtra(x))continue;   /* SS_FREQ: גם מה שנכנס לקובץ מרשימה אחרת */
   /* בלי זמן אספקה אין המלצה — ולכן גם אין מה «ליישם» (שלב 2) */
   if(x.ltBad)continue;
   if(x.rop===x.sugROP&&x.ss===x.sugSS)continue;
@@ -9757,7 +9851,7 @@ function paramsReset(){PARAMS={runs:[]};saveParams()}
    אמינות ספק אינה העדפה אישית — היא עובדה שעמית צריך לרשת, וכי ניקוי
    עוגיות אחד מוחק חודשי תצפיות שאי אפשר לשחזר משום דוח. */
 /* TP_TOPIC_DONE (4.12): «טופל» לפי נושא בתצוגת 4 הנושאים — החלטה של המעתד, ולכן בגיבוי, כמו «ללא שינוי פרופיל» */
-const STATE_KEYS=['planner_marks_v1','planner_history_v1','planner_params_v1','planner_ledger_v1','planner_profile_v1','planner_profoff_v1','planner_tpmarks_v1'];
+const STATE_KEYS=['planner_marks_v1','planner_history_v1','planner_params_v1','planner_ledger_v1','planner_profile_v1','planner_profoff_v1','planner_tpmarks_v1','planner_ssmon_v1'];
 const STATE_V=1;
 function stateBlob(){const keys={};
  for(const k of STATE_KEYS){const v=localStorage.getItem(k);if(v!=null)keys[k]=v}
@@ -9887,7 +9981,8 @@ function greetSync(){
 /* «לעדכון ב-SAP» ספר paramFix — 45 בדוח האמיתי — וקובץ «עדכון ל-SAP» מאותו
    מסך יצא עם 33: שישה כבר במספר המוצע, ארבעה בלי זמן אספקה, שניים עם
    המלצה 0 (התצוגה המקדימה של S2 מראה את זה). המספר הוא עכשיו מספר
-   השורות בקובץ, באותו מסנן שבונה אותו. */
+   השורות בקובץ, באותו מסנן שבונה אותו — ומ-SS_FREQ כולל פריטי המטריצה
+   שנוספים לקובץ מרשימות אחרות (sapAddRows). המונה של הרשימה לא השתנה. */
 /* «מוצג 1-0 מתוך 0» הופיע בכל מסך ריק, והקטלוג כתב «7990» בלי מפריד. */
 /* CRIT-5 (2.12): מסך ריק אמר את הסיבה בלי דרך החוצה. כאן הפעולה שפותרת אותה — אותו קלט
    «ETA» שבתפריט הקובץ, ואותו «נקה פילטרים». */
@@ -9898,7 +9993,7 @@ const EMPTY_ETA='<label class="btn emptyact" for="fe">טען דוח ETA</label>'
 const FOLLOW_EMPTY=()=>'<b class="fe1">אין פריטים לזירוז</b>'+(ETA?'':`<span class="fe2">לא ניתן לבדוק איחורים בלי דוח ETA ${EMPTY_ETA}</span>`);
 const EMPTY_CLR='<button type="button" class="btn emptyact" onclick="document.getElementById(\'fclr\').click()">נקה סינון</button>';
 function pgTxt(shown,total){return total?`מוצג 1-${shown.toLocaleString('he-IL')} מתוך ${total.toLocaleString('he-IL')}`:'אין פריטים'}
-function sapDueN(){return modeRows('month').filter(sapMassUsable).length}
+function sapDueN(){return modeRows('month').filter(sapMassFile).length+sapAddRows('').length}
 function navSub(k){
   if(k==='today'){const l=modeRows('today');
    const c=l.reduce((x,r)=>x+(isT1(r)?(r.cust||0):0),0);
@@ -10528,7 +10623,7 @@ function actQty(r){const a=(r.act||[])[0]||'';
    בלתי נראה — הוא החלטה שעולה כסף, ומגיע לו להיות גלוי. */
 /* מי קבע את SS הסופי — אותו מילון משרת את הכרטיס ואת הייצוא, כדי
    ששניהם יאמרו בדיוק את אותו דבר. */
-const SS_SRC={stat:'המרכיב הסטטיסטי',sap:'רצפת ssMin מ-SAP',policy:'רצפת מדיניות נוספת',od:'לפי דרישה — ללא מלאי ביטחון',nostock:'סטטוס שאינו לחידוש מלאי — ללא המלצה',none:'—'};
+const SS_SRC={stat:'המרכיב הסטטיסטי',sap:'רצפת ssMin מ-SAP',policy:'רצפת מדיניות נוספת',od:'לפי דרישה — ללא מלאי ביטחון',nostock:'סטטוס שאינו לחידוש מלאי — ללא המלצה',freq:'חודשי ביטחון לפי תדירות',man:'חודשי ביטחון שנרשמו ידנית',none:'—'};
 /* ============ מי נכנס לדלת ============
    הדלת מנתה רק פריטים עם קצב חיובי, ולכן הראתה 409 מתוך 2,287. שתי
    השאלות אינן זהות — כשיש קצב הפער הוא שיקול דעת על מספר מחושב,
@@ -10617,7 +10712,7 @@ function ropScope(r){return !!r&&r.rate>0&&r.ltM>0&&!r.ltBad&&!r.isOD&&!r.noStoc
    בדוח האמיתי נכתב «בלי הרצפה ה-ROP היה 3», ובפועל 4. כאן המספרים הם
    ההמלצה עצמה.
    הקובץ ל-SAP: השורה מבטיחה מינימום בקובץ רק כשהפריט באמת נכנס אליו
-   (sapUsableBase — כמו השבב «בקובץ העדכון» ב-paramStrip), ואחרת אומרת שאינו
+   (sapInFile — כמו השבב «בקובץ העדכון» ב-paramStrip), ואחרת אומרת שאינו
    בקובץ ולמה (sapOutTxt). נמדד על הדוח האמיתי (5.12): בגרסה הראשונה של השורה
    כל 38 אמרו «יוצע גם מינימום», ורק 16 מהן היו בקובץ — 21 «מלאי איטי» שכלל
    המלאי האיטי לא סימן לעדכון, ואחת שההמלצה בה 0/0. אחרי «ותכניס גם את ה-21
@@ -10627,14 +10722,14 @@ function staleFloorNote(r){
  const fl=r.ssMin||0;if(!(fl>(r.sugSS||0)))return '';
  const N=v=>(v||0).toLocaleString('he-IL');
  return `רצפה מיושנת: הפריט נמכר בעבר (${N(r.cons3y)} יח׳ ב-3 שנים) וכמעט לא היום (${N(r.d12)} יח׳ ב-11 החודשים האחרונים), ולכן מלאי הביטחון המינימלי ב-SAP (${N(fl)}) כבר אינו מחזיק את ההמלצה: מלאי ביטחון מוצע ${N(r.sugSS)}`
-  +(sapUsableBase(r)?`, ובקובץ העדכון ל-SAP יוצע גם מינימום ${N(sapSsMin(r))}.`:`. ${sapOutTxt(r)}.`)}
+  +(sapInFile(r)?`, ובקובץ העדכון ל-SAP יוצע גם מינימום ${N(sapSsMin(r))}.`:`. ${sapOutTxt(r)}.`)}
 /* למה פריט אינו בקובץ העדכון ל-SAP — הסיבה מ-sapWhyOut, באותו סדר בדיקות של
    sapUsableBase. בנוסח של משפט בכרטיס, ולא כשורה בטבלת הסיבות (SAP_WHY). */
 function sapOutTxt(r){
  const why={nofix:'הכלי לא סימן אותו לעדכון פרמטרים',nolt:'אין זמן אספקה בדוח',
   zero:'המלצה של אפס גם במלאי הביטחון וגם בנקודת ההזמנה אינה נכתבת לקובץ'}[sapWhyOut(r)];
  return 'הפריט אינו בקובץ העדכון ל-SAP'+(why?`: ${why}`:'')}
-function ropRate(r){return r&&r.rateDecay?r.rateRecent:r&&r.sharpDrop?r.rateDrop:r&&r.rateW!=null?r.rateW:r.rate}
+function ropRate(r){return r&&r.mxA!=null?r.mxA:r&&r.rateDecay?r.rateRecent:r&&r.sharpDrop?r.rateDrop:r&&r.rateW!=null?r.rateW:r.rate}
 function ropDry(r){if(!ropScope(r))return null;const q=ropRate(r);return q>0?(r.ltM-((r.rop||0)/q)):null}
 function ropAll(){return (QF&&QF.all?QF.all:[]).filter(ropScope)}
 function ropPick(list,k){return k==='ropThin'
@@ -10804,6 +10899,8 @@ function floorTotals(rows){const cur={};let units=0;
    הפער בין נקודת ההזמנה שנגזרת מהממוצע השטוח לבין זו שנגזרת מהקצב
    המרוסן. הוא *לא* מוחל אוטומטית: sugROP נשאר מה שהיה, והמסלול הוא
    רשימת בדיקה — הפריטים שבהם הממוצע יושב מעל הרמה הנוכחית. */
+/* הממוצע שממנו נגזרת נקודת ההזמנה, ולכן גם «אם המגמה תימשך» */
+const advRate=r=>r.mxA!=null?r.mxA:(r.rate||0);
 function trendPct(r){return r.tRatio==null?null:Math.round((r.tRatio-1)*100)}
 function trendGap(r){return (!r.isOD&&r.trendF<1&&r.sugROP>r.sugROPT)?r.sugROP-r.sugROPT:0}
 function trendRows(){return (QF&&QF.all?QF.all:[]).filter(r=>trendGap(r)>0)}
@@ -11044,7 +11141,7 @@ function sapFresh(){if(!QF||!ALL||!ALL.length||!SAPSEL.size)return;
  const co=CURORDER;try{classify(hid)}finally{CURORDER=co}
  SAPFRESH={key,qf:QF}}
 function sapSelAll(){sapFresh();return (ALL||[]).filter(r=>SAPSEL.has(r.pn))}
-function sapSelRows(){return sapSelAll().filter(sapUsableBase)}
+function sapSelRows(){return sapSelAll().filter(sapInFile)}
 /* נבחרים שהסינון הנוכחי מסתיר (מגירה, עמודה, חיפוש או דלת אחרת) */
 function sapHidden(){const F=new Set(sapFiltered().map(r=>r.pn));return sapSelRows().filter(r=>!F.has(r.pn))}
 /* הפס מופיע רק במסך התכנון וכשיש בחירה. בחירה של פריט שכבר לא קיים
@@ -11054,18 +11151,18 @@ function sapHidden(){const F=new Set(sapFiltered().map(r=>r.pn));return sapSelRo
    מתוך כמה. מאז D2A רק החלון מצויר, ולכן «הכול» צריך להיות מפורש:
      · התיבה שבכותרת — השורות שעל המסך (sapVisible), כמו בכל רשימה ארוכה.
      · פס הבחירה — «בחר את כל N שבסינון»: כל פריט בסינון הנוכחי שיש לו
-       תיבה (sapFiltered — sapUsableBase, אותו כלל שמציג את התיבה), גם
+       תיבה (sapFiltered — sapInFile, אותו כלל שמציג את התיבה), גם
        כאלה שלא נגללו אליהם.
    הפס אומר כמה נבחרו מתוך כמה שבסינון, כמה ייכללו בקובץ ו-כמה לא — אותו
    sapPlan שהתצוגה לפני הייצוא (S2) והקובץ עצמו משתמשים בו — ואם יש נבחרים
    מחוץ לסינון הנוכחי (נבחרו במסך אחר או לפני שינוי סינון) — כמה, עם ביטול
    שלהם בלבד. הבחירה הידנית, «נקה בחירה» והקובץ לנבחרים — כמו שהיו. */
 function sapFiltered(){const s=VL.tbl;
- return s&&s.tb.isConnected&&colViewKey()==='fix'?s.view.filter(sapUsableBase):[]}
+ return s&&s.tb.isConnected&&colViewKey()==='fix'?s.view.filter(sapInFile):[]}
 function sapVisible(){const s=VL.tbl;if(!s||!s.tb.isConnected)return [];
  const b=s.box.getBoundingClientRect(),th=(s.tb.parentNode.tHead||{}).offsetHeight||0;
  return [...s.tb.querySelectorAll('tr[data-i]')].filter(tr=>{const r=tr.getBoundingClientRect();
-  return r.bottom>b.top+th+1&&r.top<b.bottom-1}).map(tr=>s.view[+tr.dataset.i]).filter(sapUsableBase)}
+  return r.bottom>b.top+th+1&&r.top<b.bottom-1}).map(tr=>s.view[+tr.dataset.i]).filter(sapInFile)}
 function sapBoxSync(){document.querySelectorAll('#tbl tbody .sapsel').forEach(b=>b.checked=SAPSEL.has(b.dataset.pn))}
 function sapHeadSync(){const all=document.querySelector('#tbl thead .sapall');if(!all)return;
  const v=sapVisible(),c=v.filter(r=>SAPSEL.has(r.pn)).length;
@@ -11180,10 +11277,10 @@ const SCOL={
   cell:r=>profSimCell(r,'ss')},
  /* ============ בחירה לקובץ SAP — עיצוב שלב 6ב ============
     במסך התכנון בלבד. תיבה רק בשורה שיש לה שינוי פרמטר שנכנס לקובץ
-    (sapUsableBase) — בשורה אחרת סימון לא היה מוסיף לקובץ כלום. אין val,
+    (sapInFile) — בשורה אחרת סימון לא היה מוסיף לקובץ כלום. אין val,
     ולכן העמודה אינה ממוינת, אינה מסוננת ואינה מיוצאת. */
  sel:{t:'',ttl:'בחירה לקובץ SAP',head:()=>`<input type="checkbox" class="sapall" aria-label="בחר את השורות שעל המסך — «בחר את כל» הרשימה נמצא בפס הבחירה" title="השורות שעל המסך · לכל הרשימה — «בחר את כל» בפס הבחירה">`,
-  cell:r=>sapUsableBase(r)
+  cell:r=>sapInFile(r)
    ?`<td class="selc"><input type="checkbox" class="sapsel" data-bulk="pick" data-pn="${esc(r.pn)}"${SAPSEL.has(r.pn)?' checked':''} aria-label="בחר ${esc(r.pn)} לקובץ SAP"></td>`
    :'<td class="selc"></td>'},
  /* ============ פס הכיסוי — עיצוב שלב 5 ============
@@ -11315,9 +11412,9 @@ const SCOL={
  tpct:{t:'מגמה',ttl:'שלושת החודשים האחרונים מול השלושה שלפניהם, בתוך חלון הקצב עצמו',
   val:r=>trendPct(r),xval:r=>trendPct(r),
   cell:r=>`<td class="num tdn">↓${Math.abs(trendPct(r))}%</td>`},
- trate:{t:'קצב חודשי',ttl:'ממוצע 6 חודשים ← אותו ממוצע מרוסן בחצי מהירידה שנמדדה',
-  val:r=>r.rate||0,xval:r=>+(r.rate||0).toFixed(2),
-  cell:r=>`<td class="num">${fmt1(r.rate)}<span class="sug">←${fmt1(r.rateT)}</span></td>`},
+ trate:{t:'קצב חודשי',ttl:'הממוצע שממנו נגזרת נקודת ההזמנה ← אותו ממוצע מרוסן בחצי מהירידה שנמדדה',
+  val:advRate,xval:r=>+advRate(r).toFixed(2),
+  cell:r=>`<td class="num">${fmt1(advRate(r))}<span class="sug">←${fmt1(r.rateT)}</span></td>`},
  trop:{t:'ROP מוצע',ttl:'נקודת ההזמנה כפי שהיא מוצעת היום ← לפי הקצב המרוסן',
   val:r=>r.sugROP||0,xval:r=>r.sugROP||0,
   cell:r=>`<td class="num">${(r.sugROP||0).toLocaleString('he-IL')}<span class="sug">←${(r.sugROPT||0).toLocaleString('he-IL')}</span></td>`},
@@ -11331,9 +11428,9 @@ const SCOL={
   val:r=>risePct(r),xval:r=>risePct(r),
   cell:r=>`<td class="num tup">↑${risePct(r)}%`
    +(r.riseF>=TREND_CEIL?`<span class="cap" title="העלייה שנמדדה גדולה מהתקרה — ההגברה נחתכה ב-1.4, בדיוק כמו שהריסון נעצר ב-0.6. עמודת הקצב מראה את מה שהוחל בפועל.">⊤</span>`:'')+'</td>'},
- urate:{t:'קצב חודשי',ttl:'ממוצע 6 חודשים ← אותו ממוצע מוגבר בחצי מהעלייה שנמדדה, עד תקרה של 1.4',
-  val:r=>r.rate||0,xval:r=>+(r.rate||0).toFixed(2),
-  cell:r=>`<td class="num">${fmt1(r.rate)}<span class="sug">←${fmt1(r.rateU)}</span></td>`},
+ urate:{t:'קצב חודשי',ttl:'הממוצע שממנו נגזרת נקודת ההזמנה ← אותו ממוצע מוגבר בחצי מהעלייה שנמדדה, עד תקרה של 1.4',
+  val:advRate,xval:r=>+advRate(r).toFixed(2),
+  cell:r=>`<td class="num">${fmt1(advRate(r))}<span class="sug">←${fmt1(r.rateU)}</span></td>`},
  urop:{t:'ROP מוצע',ttl:'נקודת ההזמנה כפי שהיא מוצעת היום ← לפי הקצב המוגבר. מספר מייעץ — הכלי אינו מרים את ההמלצה לבד',
   val:r=>r.sugROP||0,xval:r=>r.sugROP||0,
   cell:r=>`<td class="num">${(r.sugROP||0).toLocaleString('he-IL')}<span class="sug">←${(r.sugROPU||0).toLocaleString('he-IL')}</span></td>`},
@@ -12549,9 +12646,10 @@ function renderDecisions(rows){
      של «בריאות המלאי». הנוסח מתוך ההסבר שלה במצב הסבר (XP['nav-qual']). */
   :track==='qual'
   ?'זמן אספקה או רמת שירות חסרים ב-SAP — בלי הנתון אין חישוב ואין שורה בקובץ SAP'
-  /* TERMS שלב 2: רשימת הפרמטרים היא קובץ SAP, ומעקב האספקה עבר ל«זירוז ספקים» */
+  /* TERMS שלב 2: כל שורה ברשימת הפרמטרים נכנסת לקובץ SAP, ומעקב האספקה עבר ל«זירוז ספקים».
+     SS_FREQ: «בדיוק השורות» → «כל השורות כאן» — בקובץ יש גם פריטי מטריצה מרשימות אחרות */
   :FIXLIKE()
-  ?(track==='month'?'בדיוק השורות שבקובץ SAP · סינון לפי סיבה מעל הטבלה':'נקודת הזמנה (ROP) ומלאי ביטחון (SS) לעדכון ב-SAP')
+  ?(track==='month'?'כל השורות כאן בקובץ SAP · סינון לפי סיבה מעל הטבלה':'נקודת הזמנה (ROP) ומלאי ביטחון (SS) לעדכון ב-SAP')
   :track==='m1'?`ZM בלבד · צריכה ${M1_MIN3}+ יח׳ ברבעון מול מלאי פנוי · רכש בדרך אינו נספר (אין ETA)`
   :linePo()?'כל הזמנות הרכש הפתוחות, לפי ספק · בראש כל ספק: לקוח ממתין וחוסר'
   :(SHORTLIKE()?'כמה חסר · מה מגיע עד סוף החודש · מה נשאר · הפעולה הבאה'
@@ -13067,6 +13165,9 @@ function decisionQty(r){
  if(!r.isOD&&r.sugROP!==r.rop)return 'ROP '+r.rop+' ← '+r.sugROP;
  if(!r.isOD&&r.sugSS!==r.ss)return 'SS '+r.ss+' ← '+r.sugSS;
  return '—'}
+/* «ROP» הוא טקסט לטיני, והחץ והמספר שאחריו נמשכים אחריו משמאל לימין: «500 ← 700» הוצג
+   כשהמוצע מימין. כל צד בתוך bdi משלו — הערך היום מימין, והמוצע משמאל. */
+function dcqHtml(t){const i=t.indexOf(' ← ');return i<0?esc(t):`<bdi>${esc(t.slice(0,i))}</bdi> ← <bdi>${esc(t.slice(i+3))}</bdi>`}
 /* ============ אזור החלטה אחד ============
    אותה המלצה הופיעה בשלושה מקומות בכרטיס: «הפעולה» בראש, «ההחלטה»
    בבלוק, ו«מה לעשות» בטאב. נמדד על פריט אמיתי — מחרוזת הפעולה
@@ -13133,8 +13234,8 @@ function coverStrip(r){
    גלוי. הבלוק המפורט ב«נתונים», עם delta() וההסבר הסטטיסטי, נשאר.
 
    השבב «בקובץ העדכון»: הכרטיס מרנדר את זוג הפרמטרים לכל פריט, אבל
-   הקובץ ל-SAP לוקח רק את מי שעובר sapUsableBase (שדורש paramFix וגם
-   ltD>0). נמדד על הפיקסצ׳ר: 694 פריטים נושאים פער פרמטר, paramFix
+   הקובץ ל-SAP לוקח רק את מי שעובר sapInFile (paramFix וגם ltD>0; ומ-SS_FREQ
+   גם פריט מטריצה שבטיפול אחר, sapMxExtra). נמדד על הפיקסצ׳ר: 694 פריטים נושאים פער פרמטר, paramFix
    דלוק ב-44, בקובץ 43 — 31 בשוטף ו-12 במלאי איטי. מי שמקליד ל-SAP
    מהקובץ צריך לדעת מהכרטיס אם המספר יגיע לשם. רוב 651 הנותרים
    מוחרגים *בצדק* (מת, PD, איטי — יש להם קובץ נפרד או שאין להם
@@ -13148,7 +13249,7 @@ function paramStrip(r){
  if(r.sugROP!==r.rop)cells.push(['נק׳ הזמנה',`${N(r.rop)} ← <b>${N(r.sugROP)}</b>`]);
  if(r.sugSS!==r.ss)cells.push(['מלאי ביטחון',`${N(r.ss)} ← <b>${N(r.sugSS)}</b>`]);
  if(!cells.length)return '';
- const inFile=sapMassUsable(r)||sapSlowUsable(r)||sapTierUsable(r);
+ const inFile=sapInFile(r);
  /* שורה אחת ולא שלוש קוביות. הקוביות (בסגנון cstrip) עלו 44px, והן
     צרכו את כל המרווח שבדיקת «מסע הכרטיס» ב-ui.test.js משאירה — על
     פריט שה-act שלו אינו נושא את זוג המספרים אין כפילות לקצץ, ושם
@@ -13161,6 +13262,37 @@ function paramStrip(r){
      ?'הפריט נכנס לקובץ «עדכון ל-SAP» בתצוגה הנוכחית'
      :'הפריט אינו נכנס לקובץ העדכון — ההחלטה עליו היא אחרת'}">`
   +`${inFile?'⇪ בקובץ העדכון':'אינו בקובץ העדכון'}</span></div>`}
+/* ============ השורה של SS_FREQ ו-SS_MAN בכרטיס, בשני הכלים ============
+   כמה חודשים הפריט נצרך, וחודשי הביטחון — שדה שאפשר לשנות: Enter או יציאה מהשדה
+   רושמים, שדה ריק מחזיר לאוטומטי. בפריט שאינו במטריצה השדה ריק והחישוב הרגיל קובע. */
+const mxN=v=>String(+(+v).toFixed(2));
+function mxLine(r){if(!ssMonCan(r))return '';
+ const x=mxOf(r),man=r.mxMan!=null,ss=r.holdRaw?r.holdRaw.ss:r.sugSS;
+ const note=man?'נרשם ידנית':r.mxM==null?'לפי החישוב הרגיל':ss>mxUp(r.mxM*r.mxA)?`בפועל ${fmt1(ss/r.mxA)}: החישוב הרגיל גבוה יותר`:'';
+ return `<div class="mxl"><span>נצרך ב-<b>${x.c} מתוך ${x.n}</b> חודשים${x.n<11?' (פריט חדש)':''}</span> `
+  +`<label>חודשי ביטחון <input type="text" inputmode="decimal" autocomplete="off" data-mxin value="${man?mxN(r.mxMan):r.mxM!=null?mxN(r.mxM):''}" placeholder="—" title="כמה חודשי צריכה להחזיק כמלאי ביטחון. אפשר לשנות; שדה ריק — אוטומטי"></label>`
+  +(note?` <span class="mxn">${note}</span>`:'')
+  +(man?` <button type="button" data-mxauto>חזרה לאוטומטי${r.mxM!=null?` (${mxN(r.mxM)})`:''}</button>`:'')+'</div>'}
+/* הרשימה והכרטיס מצוירים מחדש אחרי הרישום. כשהיציאה מהשדה היא לחיצה על כפתור, ציור
+   באמצע הלחיצה מוחק את הכפתור והלחיצה אובדת — לכן ממתינים עד שהעכבר משתחרר. */
+let MX_DOWN=false;
+document.addEventListener('pointerdown',()=>{MX_DOWN=true},true);
+for(const k of ['pointerup','pointercancel'])document.addEventListener(k,()=>setTimeout(()=>{MX_DOWN=false},0),true);
+function mxSave(el,m){const tp=!!el.closest('#tpd'),r=tp?TP.open:CURRENT_DETAIL,N=v=>(v||0).toLocaleString('he-IL');if(!r)return;
+ const go=()=>{if(MX_DOWN){setTimeout(go,30);return}
+  const foc=document.activeElement===el,box=()=>document.querySelector(tp?'#tpd .db':'#w_detail .wbody'),y=(box()||{}).scrollTop;
+  if(!setSsMon(r,m))return;
+  toast(`${r.pn}: ${m==null?'חזרה לאוטומטי':`${mxN(r.mxMan)} חודשי ביטחון`} — מלאי ביטחון ${N(r.sugSS)}, נקודת הזמנה ${N(r.sugROP)}`);
+  if((tp?TP.open:CURRENT_DETAIL)!==r)return;
+  if(tp)tpdShow(r,true);else detail(r);
+  if(box())box().scrollTop=y;
+  const i=foc&&document.querySelector(tp?'#tpd [data-mxin]':'#detail [data-mxin]');if(i){i.focus({preventScroll:true});i.select()}};
+ go()}
+document.addEventListener('change',e=>{const i=e.target;if(!i.matches||!i.matches('[data-mxin]'))return;
+ const t=i.value.trim().replace(',','.'),m=t===''?null:+t;
+ if(m!=null&&!(m>=0&&m<=MX_MAX)){i.value=i.defaultValue;toast(`חודשי ביטחון: מספר בין 0 ל-${MX_MAX}`);return}
+ mxSave(i,m)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mxauto]');if(b)mxSave(b,null)});
 /* ============ LT_BLOCK — זמן אספקה חסר ואומדן, בבלוק ההחלטה (שלב 2) ============
    שתי הודעות נפרדות: המלצת הפרופיל (אם יש) ואזהרת זמן האספקה, ותחתן
    ערכי SAP הקיימים — מתויגים «קיים», לא המלצה. */
@@ -13204,10 +13336,11 @@ function decisionBlock(r){
  return `<div class="dcs">
   <div class="dcl">ההחלטה</div>
   <div class="dca">${esc(act)}</div>
-  <div class="dcq">${esc(decisionQty(r))}${qlbl?`<span class="dcql">${esc(qlbl)}</span>`:''}</div>
+  <div class="dcq">${dcqHtml(decisionQty(r))}${qlbl?`<span class="dcql">${esc(qlbl)}</span>`:''}</div>
   ${sub?`<div class="dcs2">${sub}</div>`:''}
   ${coverStrip(r)}
   ${paramStrip(r)}
+  ${mxLine(r)}
   ${ltBlock(r)}
   ${(()=>{
    /* DESIGN-B (21.11, ביקורת העיצוב): לפני הגרף ישבו שבע שכבות. למעלה נשארות
@@ -13452,7 +13585,15 @@ function explain(r){const A=r.A;
     אין טבלת מרכיבים — יש משפט אחד שאומר למה. */
  const noSS=!!r.isOD||!!r.noStock;
  const ssStatV=r.ssStat||0,ssMinEffV=r.ssMinEff||0,lowFloorV=r.lowFloor||0;
- const ssMax=Math.max(ssStatV,ssMinEffV,lowFloorV);
+ /* SS_FREQ / SS_MAN: הממוצע, חודשי הביטחון, וכמה יחידות הם נותנים */
+ const mx=r.mxA!=null&&!noSS,man=mx&&r.mxMan!=null,mxC=mx?mxOf(r):null,mxM=man?r.mxMan:r.mxM,mxSS=mx?mxUp(mxM*r.mxA):0,avg=mx?+r.mxA.toFixed(2):0;
+ const mxCnt=mx?`נצרך ב-${mxC.c} מתוך ${mxC.n} חודשים${mxC.n<11?' (פריט חדש)':''}`:'';
+ const mxEq=mx?(Math.abs(mxM*r.mxA-mxSS)<1e-6?`${mxN(mxM)} × ${avg} = ${mxSS}`:`⌈${mxN(mxM)} × ${avg}⌉ = ${mxSS}`):'';
+ const mxAvgL=mx?(mxC.a>0?`ממוצע לחודש · הגבוה מבין ${Math.min(6,mxC.n)} החודשים האחרונים ו-3 האחרונים`:'קצב חודשי · אין צריכה ב-6 החודשים האחרונים'):'';
+ /* HOLD_EXCESS: השורות מראות את מה שחושב, ושורה אחרונה אומרת שלא מעלים לעת עתה */
+ const hr=r.holdRaw,ssV=hr?hr.ss:r.sugSS,ropV=hr?hr.rop:r.sugROP;
+ const held=(a,b,l)=>hr&&a!==b?`<tr class="total"><td>לא מעלים לעת עתה · המלאי מכסה כ-${Math.round(hr.cov)} חודשים מעל נקודת ההזמנה</td><td>${l} מוצע = ${b}</td></tr>`:'';
+ const ssMax=Math.max(ssStatV,ssMinEffV,lowFloorV,mxSS);
  /* ============ שורה ③ אומרת איזה משלושת המצבים זה ============
     lowDemBand מחזירה null בשני מצבים שונים לחלוטין — «אין מחיר FOB»
     ו«המחיר מעל כל המדרגות» — ו-lowDemFloor הופכת את שתיהן ל-0.
@@ -13482,21 +13623,24 @@ function explain(r){const A=r.A;
  let flags='';
  if(isPDItem)flags+=`<div class="flag info">🛈 <b>פריט PD — לפי הזמנה בלבד.</b> פריטי PD מנוהלים ידנית, ולכן <u>אין המלצת מלאי ביטחון או נקודת הזמנה</u> (מוצע 0).${(r.ssMin>0||r.ss>0)?` שים לב: ב-SAP יושבת רצפת ssMin=${r.ssMin}${r.ss>0?` / SS=${r.ss}`:''} על פריט בעל צריכה ${r.d12} יח׳ ב-11 חודשים — הרצפה אינה מוחלת על פריט PD בכלי — זה מידע לבחינה ב-SAP, לא המלצה.`:''}</div>`;
  if(!isPDItem&&!rateZero&&r.ltD<=0)flags+=`<div class="flag crit">🛑 <b>זמן אספקה = ${r.ltD} (חסר/0) — הסיבה השורשית.</b> LT=0 מאפס גם את ביקוש-בזמן-האספקה וגם את מרכיב הביטחון, ולכן <u>גם ROP וגם SS נופלים</u>. הזן זמן אספקה אמיתי ב-"אספ.מתוכנ." ויחושבו מחדש.</div>`;
- if(!isPDItem&&z===0&&!rateZero&&r.ltD>0)flags+=`<div class="flag crit">⚠️ <b>רמת השירות ${r.srv} → Z=0.</b> Z=0 מאפס את מרכיב הביטחון הסטטיסטי — נשארת רק רצפת ssMin${r.ssMin>0?` (${r.ssMin})`:' , והיא 0'}. העלה "רמת שרות" ל-90/95 וה-SS יעלה.</div>`;
- if(!zeroBuf&&A.pAct<0.5)flags+=`<div class="flag info">🛈 <b>ביקוש מקוטע — ${active} חודשים מתוך 11.</b> בזמן אספקה של ${ltM} חודשים אתה מצפה שישאלו אותך <b>${fmt1(A.pAct*Math.max(r.ltM,0))}</b> פעמים, ובכל פעם בערך ${fmt1(A.muEv)} יח׳. σ=${sd} כבר מכיל את שניהם — פריט שנדרש לעתים רחוקות ובכמות גדולה מקבל ביטחון גבוה יותר לאותה צריכה שנתית, וזה מכוון: כשהוא נדרש, הוא נדרש בבת אחת.</div>`;
+ if(!isPDItem&&!mx&&z===0&&!rateZero&&r.ltD>0)flags+=`<div class="flag crit">⚠️ <b>רמת השירות ${r.srv} → Z=0.</b> Z=0 מאפס את מרכיב הביטחון הסטטיסטי — נשארת רק רצפת ssMin${r.ssMin>0?` (${r.ssMin})`:' , והיא 0'}. העלה "רמת שרות" ל-90/95 וה-SS יעלה.</div>`;
+ if(!zeroBuf&&!mx&&A.pAct<0.5)flags+=`<div class="flag info">🛈 <b>ביקוש מקוטע — ${active} חודשים מתוך 11.</b> בזמן אספקה של ${ltM} חודשים אתה מצפה שישאלו אותך <b>${fmt1(A.pAct*Math.max(r.ltM,0))}</b> פעמים, ובכל פעם בערך ${fmt1(A.muEv)} יח׳. σ=${sd} כבר מכיל את שניהם — פריט שנדרש לעתים רחוקות ובכמות גדולה מקבל ביטחון גבוה יותר לאותה צריכה שנתית, וזה מכוון: כשהוא נדרש, הוא נדרש בבת אחת.</div>`;
  if(!noSS&&rateZero&&floorTop>0)flags+=`<div class="flag info">🛈 <b>קצב חודשי = 0 — המרכיב הסטטיסטי מתאפס, הרצפה נשמרת.</b> אין צריכה מדודה בחלון ולכן ⌈Z×σ_LT⌉ = 0. ${r.ssSrc==='policy'?`רצפת המדיניות (${lowFloorV})`:`רצפת ssMin מ-SAP (${ssMinEffV})`} אינה תלויה בקצב — היא כרית מעבר לצריכה הצפויה בזמן האספקה, ולכן SS מוצע = ${r.sugSS}. הפער מול המרכיב הסטטיסטי (0) הוא מידע לבחינה, לא המלצה.</div>`;
  if(floorDecided)flags+=`<div class="flag info">🛈 <b>הרצפה היא שקבעה.</b> המרכיב הסטטיסטי (${ssStatV}) נמוך מ${r.ssSrc==='sap'?`רצפת ssMin מ-SAP (${ssMinEffV})`:`רצפת המדיניות (${lowFloorV})`}, ולכן SS נקבע לפי הרצפה: ${r.sugSS}. הפער — <b>${ssMax-ssStatV} יח׳</b> — מוצג כמידע לבחינה: הרצפה היא החלטת מדיניות, לא תוצאה סטטיסטית.</div>`;
  if(floorGapShown&&ssMinEffV>0&&r.d12>0&&ssMinEffV>r.d12)flags+=`<div class="flag">ℹ רצפת ssMin (${ssMinEffV}) גבוהה מהצריכה ב-11 חודשים (${r.d12} יח׳) — כרית של כ-${fmt1(ssMinEffV/(r.d12/11))} חודשי צריכה. אם זו החלטה מכוונת, זה המצב הנכון; אם זו שארית ישנה ב-SAP, זה המקום לבדוק. הכלי אינו מכריע ביניהן.</div>`;
  /* STALE_FLOOR: ההסבר בשורת דגל ולא בתא — תא הערך בטבלה אינו נשבר לשורות (td: nowrap), וטקסט ארוך
     בו דוחף את עמודת הערכים אל מחוץ לחלון. בתא — רק «X ב-SAP → 0 · רצפה מיושנת». */
- if(r.staleFloor&&r.ssMin>0)flags+=`<div class="flag info">🛈 <b>רצפה מיושנת — הרצפה מ-SAP אינה קובעת.</b> הפריט נמכר בעבר וכמעט לא היום (קצב מהיסטוריית 3 השנים, בלי מכירה בחודש הנוכחי), ולכן רצפת ssMin (${r.ssMin}) אינה מחזיקה את מלאי הביטחון: הוא הגבוה מבין המרכיב הסטטיסטי ורצפת המדיניות.${r.sugSS<r.ssMin?(sapUsableBase(r)?` בקובץ העדכון ל-SAP יוצע מינימום ${r.sugSS}.`:` ${sapOutTxt(r)}.`):''}</div>`;
+ if(r.staleFloor&&r.ssMin>0)flags+=`<div class="flag info">🛈 <b>רצפה מיושנת — הרצפה מ-SAP אינה קובעת.</b> הפריט נמכר בעבר וכמעט לא היום (קצב מהיסטוריית 3 השנים, בלי מכירה בחודש הנוכחי), ולכן רצפת ssMin (${r.ssMin}) אינה מחזיקה את מלאי הביטחון: הוא הגבוה מבין המרכיב הסטטיסטי ורצפת המדיניות.${r.sugSS<r.ssMin?(sapInFile(r)?` בקובץ העדכון ל-SAP יוצע מינימום ${r.sugSS}.`:` ${sapOutTxt(r)}.`):''}</div>`;
  if(r.noStock)flags+=`<div class="flag info">🛈 <b>סטטוס שאינו מיועד לחידוש מלאי</b> (לא פעיל / גמר המלאי) — הכלי אינו מציע כאן מלאי ביטחון ולא נקודת הזמנה${r.ssMin>0?`, ורצפת ssMin=${r.ssMin} שב-SAP אינה מוחלת`:''}. פריט שמיועד להיגמר אינו מקבל המלצת רכש או הגדלת מלאי. המלאי עצמו נשאר גלוי לבקרה ולבחינת חיסול.</div>`;
  /* מגמה — מוצגת בשני הכיוונים, אבל רק אחד מהם משנה מספר. */
- if(trendGap(r)>0)flags+=`<div class="flag">↘️ <b>הביקוש ירד ב-${Math.abs(trendPct(r))}% בתוך חלון הקצב</b> — ${fmt1(r.tRec)} יח׳ בשלושת החודשים האחרונים מול ${fmt1(r.tPre)} בשלושה שלפניהם. הממוצע השטוח (${fmt1(r.rate)} יח׳/חודש) יושב מעל הרמה הנוכחית; קצב מרוסן ${fmt1(r.rateT)} נותן נקודת הזמנה <b>${r.sugROPT}</b> במקום ${r.sugROP} — <u>${trendGap(r)} יח׳ פחות</u> (${money(trendGap(r)*(r.price||0),r.currency)}). ההמלצה שבטבלה לא שונתה — זו בדיקה, לא החלטה.</div>`;
+ if(trendGap(r)>0)flags+=`<div class="flag">↘️ <b>הביקוש ירד ב-${Math.abs(trendPct(r))}% בתוך חלון הקצב</b> — ${fmt1(r.tRec)} יח׳ בשלושת החודשים האחרונים מול ${fmt1(r.tPre)} בשלושה שלפניהם. הממוצע השטוח (${fmt1(advRate(r))} יח׳/חודש) יושב מעל הרמה הנוכחית; קצב מרוסן ${fmt1(r.rateT)} נותן נקודת הזמנה <b>${r.sugROPT}</b> במקום ${r.sugROP} — <u>${trendGap(r)} יח׳ פחות</u> (${money(trendGap(r)*(r.price||0),r.currency)}). ההמלצה שבטבלה לא שונתה — זו בדיקה, לא החלטה.</div>`;
  /* בסיס זעיר מייצר יחסים חסרי משמעות (1 יח׳ → 60 יח׳ = "6000%"),
     ולכן הדגל דורש בסיס אמיתי ומנוסח בכפולות כשהיחס גדול. */
  else if(r.tRatio!=null&&r.tRatio>=1.6&&r.tPre>=3&&r.rate>0&&!r.isOD)flags+=`<div class="flag info">🛈 <b>${r.tRatio>=4?`הביקוש גדל פי ${fmt1(r.tRatio)}`:`זינוק של ${Math.round((r.tRatio-1)*100)}%`} בשלושת החודשים האחרונים</b> (${fmt1(r.tRec)} יח׳ מול ${fmt1(r.tPre)}) — הקצב <u>לא</u> הוגבר בעקבותיו. נמדד על הדוח שלך: פריטים שזינקו כך חזרו אחר כך, בממוצע, לכ-58% מרמת השיא, והגברת הקצב לפי הזינוק הרעה את דיוק התחזית ב-18%-25%. אם הזינוק אמיתי ונמשך — זו החלטה אנושית, לא אוטומטית.</div>`;
  const ssRows=noSS?`<tr class="step"><td>${r.noStock?'סטטוס שאינו לחידוש מלאי (04 / 14) — ללא מלאי ביטחון':isPDItem?'PD — לפי הזמנה, ללא מלאי ביטחון':'לפי דרישה — ללא מלאי ביטחון'}</td><td>SS=0</td></tr><tr class="total"><td>מלאי ביטחון מוצע</td><td>0</td></tr>`
+  :man?`<tr><td>${mxAvgL}</td><td>${avg}</td></tr>
+    <tr class="total"><td>חודשי ביטחון שנרשמו ידנית × ממוצע</td><td>${mxEq}</td></tr>
+    <tr><td>בלי הרישום הידני — מלאי ביטחון / נקודת הזמנה</td><td>${r.mxRaw.sugSS} / ${r.mxRaw.sugROP}</td></tr>`
   :`<tr><td>רמת שירות</td><td>${r.srvAct?`${r.srv}% ב-SAP → <b>${SS_ACT_SRV}%</b> · פריט פעיל (${SS_ACT_RATE} יח׳ בחודש ומעלה)`:`${r.srv}%${r.srv===50?' (ברירת מחדל!)':''}`}</td></tr><tr><td>מקדם Z</td><td>${z}</td></tr>
     <tr><td>${r.sharpDrop?'σ (3 החודשים האחרונים בלבד — ירידה חדה)':'σ (11 חודשים, כולל אפסים)'}</td><td>${sd}</td></tr>
     <tr><td>LT בחודשים</td><td>${r.ltD}÷30 = ${ltM}</td></tr>
@@ -13505,17 +13649,19 @@ function explain(r){const A=r.A;
     <tr><td>סיכון כולל = √( תנודת הביקוש² + סיכון הספק² )</td><td>√(${sdLT}² + ${sdSup}²) = ${sdTot}</td></tr>
     <tr class="step"><td>① SS סטטיסטי = ⌈ Z × סיכון כולל ⌉</td><td>${rateZero?`0 — קצב חודשי = 0`:`⌈${z} × ${sdTot}⌉ = ${ssStatV}`}</td></tr>
     <tr class="step"><td>② רצפת ssMin מ-SAP</td><td>${(r.noStock&&r.ssMin>0)?`${r.ssMin} → 0 · סטטוס שאינו לחידוש מלאי`
-     :r.ssStatOnly?`${r.ssMin} ב-SAP → 0 · פריט עם צריכה: מלאי הביטחון סטטיסטי, הרצפה מ-SAP אינה קובעת${r.sugSS<r.ssMin?(sapUsableBase(r)?` · בקובץ העדכון יוצע מינימום ${r.sugSS}`:` · ${sapOutTxt(r)}`):''}`
+     :r.ssStatOnly?`${r.ssMin} ב-SAP → 0 · פריט עם צריכה: ${mx?'':'מלאי הביטחון סטטיסטי, '}הרצפה מ-SAP אינה קובעת${r.sugSS<r.ssMin?(sapInFile(r)?` · בקובץ העדכון יוצע מינימום ${r.sugSS}`:` · ${sapOutTxt(r)}`):''}`
      :r.staleFloor?`${r.ssMin} ב-SAP → 0 · רצפה מיושנת`
      :ssMinEffV}</td></tr>
     <tr class="step"><td>③ רצפת מדיניות נוספת</td><td>${tierNote}</td></tr>
-    <tr class="total"><td>SS סופי = max( ① , ② , ③ )</td><td>max(${ssStatV}, ${ssMinEffV}, ${lowFloorV}) = ${ssMax}${r.ssSrc!=='none'?` · קבע: ${SS_SRC[r.ssSrc]}`:''}</td></tr>
-    ${r.sugSS!==ssMax?`<tr class="total"><td>נוכחות מינימלית — SS ב-SAP = ${ROP_MIN_ACT}, לא מורידים</td><td>SS מוצע = ${r.sugSS}</td></tr>`:''}`;
+    ${mx?`<tr><td>${mxAvgL}</td><td>${avg}</td></tr>
+    <tr class="step"><td>④ חודשי ביטחון לפי תדירות · ${mxCnt}</td><td>${mxEq}</td></tr>`:''}
+    <tr class="total"><td>SS סופי = max( ① , ② , ③ ${mx?', ④ ':''})</td><td>max(${ssStatV}, ${ssMinEffV}, ${lowFloorV}${mx?`, ${mxSS}`:''}) = ${ssMax}${r.ssSrc!=='none'?` · קבע: ${SS_SRC[r.ssSrc]}`:''}</td></tr>
+    ${ssV!==ssMax?`<tr class="total"><td>נוכחות מינימלית — SS ב-SAP = ${ROP_MIN_ACT}, לא מורידים</td><td>SS מוצע = ${ssV}</td></tr>`:''}${held(ssV,r.sugSS,'SS')}`;
  /* ROP נגזר מה-SS הסופי, ולכן הטבלה מראה את אותו מספר שהשורה מעל
     הסתיימה בו. שתי המדיניות שיכולות לדרוס אותו — נוכחות מינימלית
     וכלל SS ≤ ROP — מקבלות שורה משלהן במקום להיעלם בתוצאה. */
- const ssCalc=r.ss3yCalc!=null?r.ss3yCalc:r.sugSS;   /* R3Y_NORAISE: ה-SS שבו השתמש החישוב, לפני החיתוך ל-ROP של SAP */
- const ropCalc=Math.ceil(r.dLT+ssCalc);
+ const ssCalc=r.ss3yCalc!=null?r.ss3yCalc:ssV;   /* R3Y_NORAISE: ה-SS שבו השתמש החישוב, לפני החיתוך ל-ROP של SAP */
+ const ropCalc=mx?mxUp(r.dLT+ssCalc):Math.ceil(r.dLT+ssCalc);
  const ropRows=noSS?`<tr class="step"><td>${r.noStock?'סטטוס שאינו לחידוש מלאי (04 / 14) — ללא נקודת הזמנה':isPDItem?'PD — לפי הזמנה, ללא נקודת הזמנה':'לפי דרישה — ללא נקודת הזמנה'}</td><td>0</td></tr><tr class="total"><td>ROP מוצע</td><td>0</td></tr>`
   /* ============ RATE_3Y — «מתוקן מול גולמי» אינו מה שקרה כאן ============
      «מתוקן» בכלי הזה פירושו תיקון אזילה: המדף היה ריק, הצריכה
@@ -13524,23 +13670,29 @@ function explain(r){const A=r.A;
      הזה אינו מדידה שתוקנה — `rawRate=d12<=3?0:d6/6` מחזיר אותו
      בהגדרה. השורה הייתה מזכה את מכונת תיקון האזילה בקצב שלא היא
      ייצרה, ומסתירה את המקור האמיתי. */
+  :mx?`<tr><td>ממוצע לחודש</td><td>${avg}</td></tr>
+    <tr><td>LT בחודשים</td><td>${ltM}</td></tr>
+    <tr class="step"><td>ביקוש צפוי בזמן האספקה = ממוצע × LT</td><td>${avg} × ${ltM} = ${dLT}</td></tr>
+    <tr><td>+ SS סופי</td><td>${ssCalc}</td></tr>
+    <tr class="total"><td>ROP סופי = ⌈ ביקוש_LT + SS ⌉</td><td>⌈${dLT} + ${ssCalc}⌉ = ${ropCalc}</td></tr>
+    ${ropV!==ropCalc?`<tr class="total"><td>לא פחות מהחישוב הרגיל</td><td>ROP מוצע = ${ropV}</td></tr>`:''}${held(ropV,r.sugROP,'ROP')}`
   :`<tr><td>${r.rateFrom3y?'קצב חודשי · חלון 3 שנים':'קצב חודשי מתוקן'}</td><td>${r.rate.toFixed(2)}${r.rateFrom3y?` <span style="color:#7c3aed">(${r.cons3y} יח׳ ב-3 שנים · החלון הקצר ${r.d12} יח׳ ב-11 חודשים)</span>`:(r.rate!==r.rawRate?` <span style="color:#7c3aed">(גולמי ${r.rawRate.toFixed(2)})</span>`:'')}</td></tr>
     ${r.rateDecay?`<tr><td>קצב ל-ROP · קצב עדכני</td><td>${r.rateROP.toFixed(2)} <span style="color:#7c3aed">(הביקוש דעך: הקצב העדכני הוא ${Math.round(100*r.rateROP/r.rate3y)}% מקצב 3 השנים, פחות מ-${Math.round(100*RATE_DECAY)}% — ROP ו-SS מחושבים עליו. הסיווג והכיסוי נשארים על קצב 3 השנים)</span></td></tr>`:''}
     ${r.sharpDrop?`<tr><td>קצב ל-ROP · 3 החודשים האחרונים</td><td>${r.rateROP.toFixed(2)} <span style="color:#7c3aed">(ירידה חדה: ${fmt1(r.tRec)} יח׳ בשלושת החודשים האחרונים מול ${fmt1(r.tPre)} בשלושה שלפניהם — ROP ו-SS מחושבים על הקצב והתנודה שאחרי הירידה; רצפת ssMin נשמרת)</span></td></tr>`:''}
     ${r.rateW!=null?`<tr><td>קצב ל-ROP · משוקלל</td><td>${r.rateW.toFixed(2)} <span style="color:#7c3aed">(ביקוש ${esc(r.A.pattern)}: 70% קצב 6 החודשים (${r.rate.toFixed(2)}) · 20% השנה הקודמת · 10% לפני שנתיים — ROP וסיכון הספק על הקצב הזה; σ מהחודשים, רצפת ssMin נשמרת)</span></td></tr>`:''}
     <tr><td>LT בחודשים</td><td>${ltM}</td></tr>
     <tr class="step"><td>ביקוש צפוי בזמן האספקה = ${r.rateDecay?'קצב עדכני':r.sharpDrop?'קצב 3 החודשים האחרונים':r.rateW!=null?'קצב משוקלל':'קצב'} × LT</td><td>${(r.rateDecay||r.sharpDrop||r.rateW!=null?r.rateROP:r.rate).toFixed(2)} × ${ltM} = ${dLT}</td></tr>
-    <tr><td>+ SS סופי</td><td>${ssCalc}${r.ss3yCalc!=null?` <span class="note">(הוצע ${r.sugSS} — SS ≤ ROP)</span>`:''}</td></tr>
+    <tr><td>+ SS סופי</td><td>${ssCalc}${r.ss3yCalc!=null?` <span class="note">(הוצע ${ssV} — SS ≤ ROP)</span>`:''}</td></tr>
     <tr class="total"><td>ROP סופי = ⌈ ביקוש_LT + SS ⌉</td><td>⌈${dLT} + ${ssCalc}⌉ = ${ropCalc}</td></tr>
-    ${r.rop3yCalc!=null?`<tr class="total"><td>קצב 3 שנים אינו מעלה נקודת הזמנה (R3Y_NORAISE) — לפי החישוב ${r.rop3yCalc}, נשאר כמו ב-SAP</td><td>ROP מוצע = ${r.sugROP}</td></tr>`
-     :r.sugROP!==ropCalc?`<tr class="total"><td>${(ropCalc===0&&r.sugROP===ROP_MIN_ACT)?`נוכחות מינימלית — ROP ב-SAP = ${ROP_MIN_ACT}, לא מורידים`:'כלל SS ≤ ROP'}</td><td>ROP מוצע = ${r.sugROP}</td></tr>`:''}`;
+    ${r.rop3yCalc!=null?`<tr class="total"><td>קצב 3 שנים אינו מעלה נקודת הזמנה (R3Y_NORAISE) — לפי החישוב ${r.rop3yCalc}, נשאר כמו ב-SAP</td><td>ROP מוצע = ${ropV}</td></tr>`
+     :ropV!==ropCalc?`<tr class="total"><td>${(ropCalc===0&&ropV===ROP_MIN_ACT)?`נוכחות מינימלית — ROP ב-SAP = ${ROP_MIN_ACT}, לא מורידים`:'כלל SS ≤ ROP'}</td><td>ROP מוצע = ${ropV}</td></tr>`:''}${held(ropV,r.sugROP,'ROP')}`;
  /* הכלל מוצג רק כשהוא באמת דרס את הנוסחה. אחרת ROP=SS הוא פשוט
     התוצאה (ביקוש בזמן אספקה = 0), ולא כלל שהתערב. */
- const guard=(r.sugSS>0&&r.sugROP!==ropCalc&&r.sugROP===r.sugSS&&r.rop3yCalc==null)?`<div class="flag">ℹ כלל הברזל: SS מוצע ≤ ROP מוצע — לכן ROP הועלה ל-${r.sugROP}.</div>`:'';
+ const guard=(!mx&&ssV>0&&ropV!==ropCalc&&ropV===ssV&&r.rop3yCalc==null)?`<div class="flag">ℹ כלל הברזל: SS מוצע ≤ ROP מוצע — לכן ROP הועלה ל-${ropV}.</div>`:'';
  const mvRow=(r.sales!=null||r.entries!=null)?`<tr><td>תנועה אחרונה — מכירה/כניסה</td><td>${movText(r.sales)} / ${movText(r.entries)}</td></tr>`:'';
  document.getElementById('mtitle').textContent=`מאחורי החישוב — ${r.pn}`;
  document.getElementById('mbody').innerHTML=`${flags||''}
-  <div class="calc"><div class="ch">מלאי ביטחון (SS)<span class="res">${r.sugSS}</span></div><div class="formula">SS = max( ⌈ Z × √(LT·σ² + (קצב·σ_LT)²) ⌉ , רצפת ssMin , רצפת מדיניות )</div><table>${ssRows}</table></div>
+  <div class="calc"><div class="ch">מלאי ביטחון (SS)<span class="res">${r.sugSS}</span></div><div class="formula">${man?'SS = ⌈ ממוצע × חודשי ביטחון ⌉':`SS = max( ⌈ Z × √(LT·σ² + (קצב·σ_LT)²) ⌉ , רצפת ssMin , רצפת מדיניות ${mx?', ממוצע × חודשי ביטחון ':''})`}</div><table>${ssRows}</table></div>
   <div class="calc"><div class="ch">נקודת הזמנה (ROP)<span class="res">${r.sugROP}</span></div><div class="formula">ROP = ⌈ ביקוש בזמן האספקה + SS סופי ⌉</div><table>${ropRows}</table></div>${guard}
   <div class="calc"><div class="ch">בסיס הנתונים</div><table>
     <tr><td>חודשים פעילים</td><td>${active}/11</td></tr><tr><td>חציון צריכה (חודשים עם מכירה)</td><td>${med}</td></tr><tr><td>צריכה 11 חו׳</td><td>${r.d12}</td></tr>
@@ -13835,8 +13987,28 @@ function sapUsableBase(r){
  if(!(ss>0)&&!(rop>0))return false;
  return ss!==r.ss||rop!==r.rop||sapSsMin(r)!==(r.ssMin||0)}
 function sapMassUsable(r){return sapUsableBase(r)&&!SAP_CAP_CATS.has(r.cat)&&!r.tierFloor}
-function sapSlowUsable(r){return sapUsableBase(r)&&SAP_CAP_CATS.has(r.cat)}
 function sapTierUsable(r){return sapUsableBase(r)&&!!r.tierFloor}
+/* ============ SS_FREQ · הקובץ כולל גם פריטי מטריצה שכבר בטיפול אחר (אושר 1.1.2027) ============
+   הרשימה של «פרמטרי תכנון» לא השתנתה (sapMassUsable): פריט שממתין למשלוח או שאוזל החודש נמצא
+   ברשימה של הטיפול הזה. אבל גם נקודת ההזמנה שלו חייבת לעלות, אחרת אחרי המשלוח הוא חוזר לאותו
+   מצב — ולכן הוא נכנס לקובץ. מי נוסף: פריט שהמטריצה חלה עליו, שלא סומן ולא הוחרג, ונקודת
+   ההזמנה המוצעת שלו גבוהה מזו שב-SAP בחודש צריכה לפחות (paramThin). לא נוסף: מה ששייך לקובץ
+   «מלאי איטי» (SAP_CAP_CATS). מספר שנרשם ידנית (SS_MAN) נכנס תמיד כשהוא שונה, ולקובץ שמתאים
+   לסיווג שלו. במסך «פרמטרי תכנון» הם מתווספים לשורות שברשימה, באותו סינון (sapAddRows); בכל
+   מסך אחר הם בקובץ כשהם בתצוגה. */
+function sapMxExtra(r){
+ if(!r||r.paramFix||r.mxA==null||r.mark||r.isOD||r.noStock||r.ltBad||!(r.ltD>0)||!(r.sugSS>0||r.sugROP>0))return false;
+ if(r.mxMan!=null)return r.sugSS!==r.ss||r.sugROP!==r.rop;
+ return !SAP_CAP_CATS.has(r.cat)&&r.sugROP>r.rop&&!paramThin(r)}
+/* לפריט יש שורה באחד הקבצים */
+function sapInFile(r){return sapUsableBase(r)||sapMxExtra(r)}
+function sapMassFile(r){return sapInFile(r)&&!SAP_CAP_CATS.has(r.cat)&&!r.tierFloor}
+function sapSlowUsable(r){return sapInFile(r)&&SAP_CAP_CATS.has(r.cat)}
+/* כפתור הסיבה (MREASONS) שואל גם על הפריטים שנוספו, כאילו הם ברשימה */
+function sapAddRows(why){const f=why?mreasonFn(why):null;
+ return ((QF&&QF.all)||[]).filter(r=>sapMxExtra(r)&&sapMassFile(r)&&passColFilters(r)&&(!f||f(Object.assign(Object.create(r),{paramFix:true}))))}
+/* השורות שהקובץ נבנה מהן */
+function sapViewRows(kind){const L=currentRows();return kind!=='slow'&&cur==='today'&&track==='month'?L.concat(sapAddRows(MREASON)):L}
 /* SS_STAT (19.11): «מלאי ביטחון מינימלי» בקובץ — הערך ב-SAP, אלא אם ה-SS המוצע נמוך
    ממנו: אז ה-SS המוצע, כדי ש-SAP לא יחזיק את הרצפה הישנה. בכל שורה SS ≥ המינימום שבה. */
 function sapSsMin(r){const m=r.ssMin||0;return (r.sugSS!=null&&r.sugSS<m)?r.sugSS:m}
@@ -13851,11 +14023,11 @@ function sapRowsBy(list,pred){
   out.push([String(r.pn||''), r.site||'', r.sugSS, sapSsMin(r),
             r.sugROP, r.pGroup||'', '', ltPlan(r)]);
  return out}
-function sapMassRows(list){return sapRowsBy(list,sapMassUsable)}
+function sapMassRows(list){return sapRowsBy(list,sapMassFile)}
 function sapSlowRows(list){return sapRowsBy(list,sapSlowUsable)}
 /* איזה מסנן בונה את הקובץ. doSapMass והתצוגה המקדימה קוראים שניהם לכאן,
    ולכן המספר שמוצג לפני ההורדה הוא מספר השורות בקובץ — לא הערכה. */
-function sapPred(kind){return kind==='slow'?sapSlowUsable:(track==='tier'?sapTierUsable:sapMassUsable)}
+function sapPred(kind){return kind==='slow'?sapSlowUsable:(track==='tier'?sapTierUsable:sapMassFile)}
 /* ============ SAP_NO_LIST — אין קובץ SAP ממסך שאינו רשימת פריטים ============
    ב«תנועות אחרונות» currentRows() נופל (QF['moves'] אינו קיים), ושני כפתורי
    ה-SAP זרקו שגיאת JS בלי שום הודעה. הכפתורים מסומנים כלא זמינים — מראה
@@ -13902,7 +14074,9 @@ const EXP_EMPTY_TXT='אין פריטים במסך הזה — אין מה ליי�
 function expEmptyBtn(){const b=document.getElementById('exportXls');if(!b)return;
  if(b.dataset.t0==null)b.dataset.t0=b.title;
  b.classList.toggle('na',EXP_EMPTY);b.setAttribute('aria-disabled',EXP_EMPTY?'true':'false');b.title=EXP_EMPTY?EXP_EMPTY_TXT:b.dataset.t0}
-function sapBtnSync(){expSync();expEmptyBtn();const why=sapNoList()?SAP_NO_LIST:(sapNoBase()?SAP_NO_BASE:(EXP_EMPTY?EXP_EMPTY_TXT:''));const off=!!why;
+/* SS_FREQ: הרשימה ריקה, אבל יש פריטים מרשימות אחרות לקובץ */
+function sapEmptyOk(){return cur==='today'&&track==='month'&&!!QF&&sapAddRows(MREASON).length>0}
+function sapBtnSync(){expSync();expEmptyBtn();const why=sapNoList()?SAP_NO_LIST:(sapNoBase()?SAP_NO_BASE:(EXP_EMPTY&&!sapEmptyOk()?EXP_EMPTY_TXT:''));const off=!!why;
  for(const id of ['sapXls','sapSlowXls']){const b=document.getElementById(id);if(!b)continue;
   if(b.dataset.t0==null)b.dataset.t0=b.title;
   b.classList.toggle('na',off);b.setAttribute('aria-disabled',off?'true':'false');
@@ -13916,7 +14090,7 @@ function doSapMass(kind,onlyRows){
     הרינדור. נמדד על הדוח האמיתי: בקטלוג המסונן יש 785 פריטים עם
     המלצה, והקובץ יצא עם 178 — 607 שורות נעלמו בשקט, בקובץ שנכתב
     ל-SAP. סדר השורות בקובץ העלאה אינו משנה; שלמותו כן. */
- const view=onlyRows||currentRows();
+ const view=onlyRows||sapViewRows(kind);
  /* עומדים על דלת «רצפת מדרגה» → הקובץ הוא שלה. בכל דלת אחרת זהו
     קובץ הפרמטרים השוטף, בלי רצפות ובלי מלאי איטי. */
  const aoa=sapRowsBy(view,sapPred(kind));
@@ -13943,7 +14117,7 @@ function doSapMass(kind,onlyRows){
    אין כאן חוק ייצוא שני. «ייכללו» הוא sapRowsBy(view,sapPred(kind)) —
    הקריאה ש-doSapMass עושה — ו«הורד» קורא ל-doSapMass עצמו. הסיבות
    הן רק תיאור של מה שהמסנן פסל, באותו סדר בדיקות שלו
-   (sapUsableBase ואז מסנן הקובץ). פריט שנפסל בלי שאף סיבה מתאימה
+   (sapInFile ואז מסנן הקובץ). פריט שנפסל בלי שאף סיבה מתאימה
    נספר כ«לא מזוהה» — וזה סימן שהתיאור והמסנן נפרדו (הבדיקה דורשת 0). */
 const SAP_WHY={
  nofix:  'אין המלצת פרמטר',
@@ -13956,7 +14130,7 @@ const SAP_WHY={
  notier: 'אין רצפת מדרגה',
  other:  'סיבה לא מזוהה'};
 function sapWhyOut(r,kind){
- if(!r||!r.paramFix)return 'nofix';
+ if(!r||!r.paramFix&&!sapMxExtra(r))return 'nofix';
  if(r.ltBad||!(r.ltD>0))return 'nolt';
  if(!(r.sugSS>0)&&!(r.sugROP>0))return 'zero';
  if(r.sugSS===r.ss&&r.sugROP===r.rop)return 'same';
@@ -13982,8 +14156,9 @@ function sapPreview(kind,sel){
  if(sapNoList()&&!sel){toast(SAP_NO_LIST);return}
  if(sapNoBase()){toast(SAP_NO_BASE);return}
  if(!QF||!QF.all||!QF.all.length){toast('אין נתונים לייצוא');return}
- const view=sel?sapSelRows():currentRows();
+ const view=sel?sapSelRows():sapViewRows(kind);
  const pool=sel?sapSelAll():view;
+ const addN=sel?0:view.length-currentRows().length;
  const hidN=sel?sapHidden().length:0;
  const P=sapPlan(kind,view,pool);
  const N=n=>n.toLocaleString('he-IL');
@@ -13991,7 +14166,7 @@ function sapPreview(kind,sel){
     סימון — נאמר במפורש שהקובץ נבנה מכל התצוגה, ולא רק ממה שסומן. */
  const selN=(typeof SAPSEL!=='undefined'&&SAPSEL)?SAPSEL.size:0;
  const src=sel?`נבחרו ידנית: ${N(P.total)} פריטים${hidN?` · מתוכם ${N(hidN)} מוסתרים בסינון הנוכחי — הם בחישוב שלמטה`:''}`
-  :`בתצוגה הנוכחית («${esc(screenName())}»${track==='tier'?' · רצפת מדרגה':''}): ${N(P.total)} פריטים · ${selN?`${N(selN)} מסומנים, אבל הקובץ הזה נבנה מכל התצוגה — לקובץ של המסומנים בלבד: «קובץ SAP לנבחרים» בפס הבחירה`:'לא סומנו פריטים — הקובץ נבנה מכל התצוגה'}`;
+  :`בתצוגה הנוכחית («${esc(screenName())}»${track==='tier'?' · רצפת מדרגה':''}): ${N(P.total-addN)} פריטים · ${selN?`${N(selN)} מסומנים, אבל הקובץ הזה נבנה מכל התצוגה — לקובץ של המסומנים בלבד: «קובץ SAP לנבחרים» בפס הבחירה`:'לא סומנו פריטים — הקובץ נבנה מכל התצוגה'}${addN?`<br>${addN===1?'ועוד פריט אחד מרשימה אחרת (למשל מעקב אספקה) שגם הפרמטרים שלו לעדכון':`ועוד ${N(addN)} פריטים מרשימות אחרות (למשל מעקב אספקה) שגם הפרמטרים שלהם לעדכון`}`:''}`;
  const arrow=(o,k)=>[['up','↑ עולה'],['down','↓ יורד'],['same','ללא שינוי']].filter(([d])=>o[d]).map(([d,t])=>`${t} ${N(o[d])}`).join(' · ');
  const chgHtml=P.rows?`<div class="calc" id="sapChg"><div class="ch">מה הקובץ משנה</div>
    <table><tr><td>נקודת הזמנה (ROP)</td><td>${arrow(P.chg.rop)}</td></tr><tr><td>מלאי ביטחון (SS)</td><td>${arrow(P.chg.ss)}</td></tr></table>
@@ -14523,7 +14698,7 @@ document.getElementById('expXls').onclick=()=>doExpedite();
 /* EMPTY_EXP — החסימה בלחיצה על הכפתור בלבד: הפונקציות עצמן (doExport, sapPreview) ותוכן הקבצים לא השתנו */
 const expGuard=f=>()=>{if(EXP_EMPTY){toast(EXP_EMPTY_TXT);return}f()};
 document.getElementById('exportXls').onclick=expGuard(()=>doExport());
-{const sb=document.getElementById('sapXls');if(sb)sb.onclick=expGuard(()=>sapPreview());}
+{const sb=document.getElementById('sapXls'),go=expGuard(()=>sapPreview());if(sb)sb.onclick=()=>sapEmptyOk()?sapPreview():go();}
 {const sb=document.getElementById('sapSlowXls');if(sb)sb.onclick=expGuard(()=>sapPreview('slow'));}
 {const g=document.getElementById('sapbarGo');if(g)g.onclick=()=>sapPreview(undefined,true);
  const c=document.getElementById('sapbarClr');if(c)c.onclick=()=>{SAPSEL.clear();
@@ -15158,6 +15333,7 @@ function demoExit(){
  {const l=j(LEDG_KEY,null);LEDGER=(l&&l.days&&l.etas)?l:{v:1,days:{},etas:{}}}
  {const o=j(ETA_KEY,null);ETA=(o&&o.byPn&&typeof o.byPn==='object')?o:null}
  tpMkLoad();   /* TP_TOPIC_DONE */
+ ssMonLoad();  /* SS_MAN */
  const bar=document.getElementById('demobar');if(bar)bar.hidden=true;
  document.body.classList.remove('demo');
  etaChip();return true}
@@ -15169,6 +15345,7 @@ function demoStart(){
  Object.keys(MARKS).forEach(k=>delete MARKS[k]);
  HIST={runs:[],items:{}};PARAMS={runs:[]};LEDGER={v:1,days:{},etas:{}};
  TPMK={};   /* TP_TOPIC_DONE — «טופל» לפי נושא, בזיכרון בלבד בהדגמה */
+ SSMON={};  /* SS_MAN — חודשי ביטחון שנרשמו ידנית, כנ״ל */
  /* דוח ה-ETA האמיתי נשאר בזיכרון והוחל על פריטי ההדגמה. גרוע מזה:
     «הסר דוח ETA» מתוך ההדגמה היה מוחק אותו מהאחסון. הוא יורד כאן,
     וחוזר ב-demoExit מהאחסון שלא נגענו בו. */
@@ -15204,7 +15381,7 @@ const TOUR=[
  {t:'4 · מבינים את ההמלצה',sel:'#detail',
   /* S3: «מה קרה» ו«מה לעשות» אינם בכרטיס. יש שלושה טאבים, והכפתור
      יושב ב«נתונים» — ורק לפריט עם המלצת פרמטר. */
-  x:'בטאב «החלטה» כתוב למה הפריט ברשימה ומה מומלץ לעשות. בטאב «נתונים» — המספרים הגולמיים, ולפריט עם המלצת פרמטר גם כפתור «מאחורי החישוב» שמראה את הנוסחה עצמה: מלאי הביטחון מפורק לשלושה מרכיבים, ולידם מי מהם קבע. אם ההמלצה נראית לך שגויה — שם רואים למה היא יצאה כך.'},
+  x:'בטאב «החלטה» כתוב למה הפריט ברשימה ומה מומלץ לעשות. בטאב «נתונים» — המספרים הגולמיים, ולפריט עם המלצת פרמטר גם כפתור «מאחורי החישוב» שמראה את הנוסחה עצמה: מלאי הביטחון מפורק למרכיבים, ולידם מי מהם קבע. אם ההמלצה נראית לך שגויה — שם רואים למה היא יצאה כך.'},
  {t:'5 · מסמנים טיפול',sel:'#detail',
   x:'«✓ טופל» (או המקש D) מוציא את הפריט מהתור, ו«בטל» בהודעה מחזיר אותו בתוך 6 שניות. חשוב: הסימון נשמר בכלי בלבד ואינו מעדכן את SAP. הוא מסתיר את הפריט לשבוע, ואז הוא חוזר לסיווג האמיתי שלו — כדי שהדוח הבא יוכל להראות אם השינוי בוצע בפועל.'}];
 let TOURI=-1;
@@ -15964,7 +16141,7 @@ function renderCapTop(){
 function ropUpRow(r){return !!r.paramFix&&(r.sugROP||0)>(r.rop||0)}
 /* ============ TERMS שלב 2 · סינון לפי סיבה ברשימת הפרמטרים (אושר 21.11) ============
    הדלתות «ROP קצרה מזמן האספקה», «ROP נמוכה מהמומלץ» ו«פרמטר מעל מכירות
-   3 שנים» הפכו לכפתורים מעל הרשימה האחת — שהיא קובץ SAP. פריט יכול לענות
+   3 שנים» הפכו לכפתורים מעל הרשימה האחת (sapMassUsable). פריט יכול לענות
    על כמה סיבות; כפתור אחד פעיל בכל פעם. הסינון אינו נשמר, כמו UX4. */
 const MREASONS=[
  ['ropGap','ROP קצרה מזמן האספקה',r=>ropDry(r)>0],
@@ -16193,7 +16370,7 @@ applyLayout();
    וכל מספר נקראים מהשדות ש-build() ו-classify() כבר חישבו, ומהבוררים
    שהמסכים הקיימים משתמשים בהם:
 
-     טיוב נתוני תכנון   decisionList('fix') — אותן שורות שבקובץ ל-SAP
+     טיוב נתוני תכנון   decisionList('fix') — כל שורה בה נכנסת לקובץ ל-SAP
      חריגת צריכה        trendRows() · riseRows() · «ייתכן שאזל ולא נרשם»
      לקוח ללא כיסוי     isT1() · custGap · burn — כפי ש-classify הכריע
      מלאי 0 / צפי ל-0   decisionList('short') · decisionList('m1')
@@ -16251,7 +16428,7 @@ const TP_FILT=[['supplier','ספק','כל הספקים'],['brand','מותג','כ
 const tpFilt=r=>TP_FILT.every(([k])=>!TP.f[k]||String(r[k]==null?'':r[k])===TP.f[k]);
 /* TP_HOME (29.11): בלי נושא בכתובת — הכלי נוחת ב«סקירה» */
 try{const h=location.hash.slice(1);if(['fix','trend','cust','short','all'].includes(h))TP.tab=h;else TP.view='home'}catch(_){TP.view='home'}
-const TP_SRC={stat:'סטטיסטי',sap:'מינימום מ-SAP',policy:'מינימום לפי מחיר',none:'—',od:'לפי דרישה',nostock:'לא לחידוש'};
+const TP_SRC={stat:'סטטיסטי',freq:'תדירות',man:'נרשם ידנית',sap:'מינימום מ-SAP',policy:'מינימום לפי מחיר',none:'—',od:'לפי דרישה',nostock:'לא לחידוש'};
 const tpN=v=>v==null||v===''||isNaN(v)?'—':(+v).toLocaleString('he-IL',{maximumFractionDigits:1});
 const tpPair=(a,b)=>a===b?tpN(b):`<span class="old">${tpN(a)}</span> ← <b>${tpN(b)}</b>`;
 const tpP=(c,t)=>`<span class="p ${c}">${esc(t)}</span>`;
@@ -16329,6 +16506,8 @@ function tpSrvMissing(r){return !!r&&!!r.srvMissing&&!r.isOD&&!r.noStock&&(r.rat
 /* Set ולא includes: על דוח אמיתי זה אלפי שורות כפול אלפי פריטים בכל ציור */
 let TP_FIXSET={a:null,s:null};
 const tpInFix=r=>{const a=decisionList('fix')||[];if(TP_FIXSET.a!==a)TP_FIXSET={a,s:new Set(a)};return TP_FIXSET.s.has(r)};
+/* SS_FREQ: ההמלצה נכנסת לקובץ SAP — פריט שברשימה, או פריט מטריצה שנוסף לקובץ מרשימה אחרת */
+const tpInSap=r=>tpInFix(r)||sapMxExtra(r);
 /* סדר הקטגוריה «זמן אספקה חסר»: הזמנת לקוח פתוחה · חוסר עכשיו או צפוי · כל השאר */
 function tpLtPrio(r){return (r.cust||0)>0?0:(((r.unsQty||0)>0||(r.miss||0)>0||isM1(r)||(shelfQty(r)<=0&&(r.rate||0)>0))?1:2)}
 /* TOPICS_UX #9: אותו פריט בנושא נוסף — תג שקט לפני התיאור. TP.inSets נבנה בכל ציור
@@ -16416,7 +16595,7 @@ function tpTopicAct(t,r,s){
  if(t==='trend'&&tpFirst(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0))return 'לבדוק אם להגדיר תכנון לפריט';
  /* PEAKNOW — פיק בלבד: אין מספר מייעץ, רק בדיקה */
  if(t==='trend'&&peakNow(r)&&!(riseGap(r)>0)&&!(trendGap(r)>0))return s?'לבדוק מלאי ורכש':'לבדוק אם המלאי והרכש יחזיקו אם הקצב ימשיך';
- if(t==='trend'){const q=tpRec(r),inF=!q.na&&tpInFix(r),up=riseGap(r)>0,adv=up?r.sugROPU:trendGap(r)>0?r.sugROPT:null;
+ if(t==='trend'){const q=tpRec(r),inF=!q.na&&tpInSap(r),up=riseGap(r)>0,adv=up?r.sugROPU:trendGap(r)>0?r.sugROPT:null;
   if(adv==null)return tpAct(r);
   /* TREND_SAP (אושר 12.12, גם ב-CSV): הכיוון נמדד מול הערך ב-SAP, לא מול ההמלצה. קודם «העלאת … ל-5»
      הופיע כשב-SAP 12 — בפועל הורדה (בדוח האמיתי 13 פריטים). הערך ב-SAP תמיד במשפט */
@@ -16522,7 +16701,7 @@ const TOPICS={
    {k:'imp',l:'נק׳ הזמנה: המלצה ← אם המגמה תימשך',n:1,v:r=>Math.max(riseGap(r),trendGap(r))*(riseGap(r)>0?1:-1),
     h:r=>{const q=tpRec(r),adv=riseGap(r)>0?r.sugROPU:trendGap(r)>0?r.sugROPT:null;
      if(q.na==='lt')return `<b class="lt" title="${LT_NA}">LT חסר</b>`;   /* FIX4 §4: נתון חסר — כתום */
-     const first=tpInFix(r)?`המלצה ${tpN(q.rop)} — נכנסת לקובץ העדכון ל-SAP.`:`חישוב המנוע ${tpN(q.rop)} — לא בקובץ העדכון ל-SAP (${r.cat}). ב-SAP היום: ${tpN(r.rop)}.`;
+     const first=tpInSap(r)?`המלצה ${tpN(q.rop)} — נכנסת לקובץ העדכון ל-SAP.`:`חישוב המנוע ${tpN(q.rop)} — לא בקובץ העדכון ל-SAP (${r.cat}). ב-SAP היום: ${tpN(r.rop)}.`;
      return q.na||adv==null?'—':`<span title="${esc(first)} ${tpN(adv)} — אם ה${riseGap(r)>0?'עלייה':'ירידה'} תימשך: מייעץ בלבד, לא בקובץ"><span class="old">${tpN(q.rop)}</span> ← <b>${tpN(adv)}</b></span>`},
     x:[['נק׳ הזמנה מוצעת',r=>tpRecX(r,'rop')],['לפי המגמה (מייעץ)',r=>riseGap(r)>0?r.sugROPU:trendGap(r)>0?r.sugROPT:'']]},
    /* 2.11: המגמה מחושבת על הסדרה המנוקה, והסכום בדוח מוצג לצדה כשהוא שונה */
@@ -16811,7 +16990,7 @@ function tpdImpact(t,r){const out=[],N=tpN,add=(v,l,s)=>out.push(`<div><b>${v}</
  if(t==='trend'){const p=r.tRatio==null?null:Math.round((r.tRatio-1)*100);
   if(p!=null)add(tpPct(p),'3 ח׳ מול 3 קודמים','calc');
   const q=tpRec(r);if(!q.na&&(riseGap(r)>0||trendGap(r)>0)){
-   if(tpInFix(r))add(N(q.rop),'נק׳ הזמנה — המלצה (נכנסת לקובץ SAP)','rec');
+   if(tpInSap(r))add(N(q.rop),'נק׳ הזמנה — המלצה (נכנסת לקובץ SAP)','rec');
    else{add(N(q.rop),`נק׳ הזמנה — חישוב המנוע, לא בקובץ העדכון ל-SAP (${esc(r.cat)})`,'calc');add(N(r.rop),'נק׳ הזמנה ב-SAP היום','sap')}}
   if(riseGap(r)>0)add(N(r.sugROPU),'נק׳ הזמנה אם העלייה תימשך — מייעץ, לא בקובץ SAP','calc');
   else if(trendGap(r)>0)add(N(r.sugROPT),'נק׳ הזמנה אם הירידה תימשך — מייעץ, לא בקובץ SAP','calc')}
@@ -16824,7 +17003,7 @@ function tpdParams(r){const N=tpN,q=tpRec(r);
    :`<td class="v rec${sap!==v?' diff':''}"><b>${N(v)}</b>${sap===v?' <span class="note">זהה</span>':''}${q.src==='sim'?' <span class="note">אחרי ZM-C</span>':''}</td>`;
  const row=(l,sap,recTd)=>`<tr><th scope="row">${l}</th><td class="v">${sap}</td>${recTd}</tr>`;
  const na='<td class="v note">—</td>';
- const ssMinNote=(!q.na&&q.src==='engine'&&r.ssMinEff!==r.ssMin)?` <span class="note">${r.ssStatOnly?'(לא קובע — פריט עם צריכה, מלאי ביטחון סטטיסטי)':r.staleFloor?'(לא קובע — רצפה מיושנת: נמכר בעבר וכמעט לא היום)':'(לא חל)'}</span>`:'';
+ const ssMinNote=(!q.na&&q.src==='engine'&&r.ssMinEff!==r.ssMin)?` <span class="note">${r.ssStatOnly?`(לא קובע — פריט עם צריכה${r.mxA!=null?'':', מלאי ביטחון סטטיסטי'})`:r.staleFloor?'(לא קובע — רצפה מיושנת: נמכר בעבר וכמעט לא היום)':'(לא חל)'}</span>`:'';
  /* SS_STAT: כשה-SS המוצע נמוך מ-ssMin, הקובץ ל-SAP מציע גם את המינימום — אותו ערך כאן */
  const minRec=(!q.na&&q.src==='engine'&&r.ssMin>0&&sapSsMin(r)<r.ssMin)?`<td class="v rec diff"><b>${N(sapSsMin(r))}</b> <span class="note">בקובץ SAP</span></td>`:null;
  const ltSap=r.ltBad?`<b style="color:var(--high)">${r.ltRaw===''?'ריק':'0'}</b>`:N(ltRawOf(r))+' ימים';
@@ -16838,6 +17017,7 @@ function tpdParams(r){const N=tpN,q=tpRec(r);
   ${(!q.na&&q.src==='sim'&&q.ss<r.ss)?`<p class="note">מלאי הביטחון אחרי ZM-C (${N(q.ss)}) נמוך מהערך היום ב-SAP (${N(r.ss)}): ב-ZM-C הוא נקבע מחדש מהצריכה, והרצפה היא «מלאי ביטחון מינימלי» (${N(r.ssMin)}) — לא הערך הנוכחי.</p>`:''}
   <table style="margin-top:8px"><thead><tr><th>חישוב המנוע ${TPD_SRC.calc}</th><th></th></tr></thead><tbody>
   ${row('קצב צריכה לחודש',N(r.rate)+(r.rateFrom3y?' <span class="note">(חלון 3 שנים)</span>':''),'')}
+  ${!q.na&&q.src==='engine'&&r.mxA!=null&&Math.abs(r.mxA-r.rate)>=.05?row('ממוצע לנקודת ההזמנה',N(r.mxA)+' <span class="note">(הגבוה מבין 6 ו-3 חודשים)</span>',''):''}
   ${r.net12!=null?row('צריכה נטו ב-12 חודשים',N(r.net12),''):''}
   ${q.na?'':row('ביקוש בזמן האספקה',N(q.dLT),'')}
   ${q.na?'':row('מלאי ביטחון סטטיסטי',N(q.ssStat),'')}
@@ -16912,7 +17092,7 @@ function tpdBody(t,r){
    <div class="qa act"><h3>מה לעשות ${TPD_SRC.rec}</h3>${act.length?`<ol>${act.map(a=>`<li>${esc(a)}</li>`).join('')}</ol>`:'<p class="note">המנוע לא נתן פעולה לפריט הזה.</p>'}
     <p class="note">${t==='short'?'פעולת אספקה אחת, בלי כמות — את הכמות קובעים מול הספק והמלאי. דבר לא משתנה ב-SAP מכאן.':'המלצת המנוע של הכלי המלא — לשיקול המתכנן. דבר לא משתנה ב-SAP מכאן.'}</p></div></section>
   ${tpdIssues(r)}
-  <section><h3>SAP מול המלצה <button type="button" data-tpd="explain">🔍 מאחורי החישוב</button></h3>${tpdParams(r)}</section>
+  <section><h3>SAP מול המלצה <button type="button" data-tpd="explain">🔍 מאחורי החישוב</button></h3>${mxLine(r)}${tpdParams(r)}</section>
   ${charts}${supply}
   ${(m=>m?`<section class="tpmove">${m}</section>`:'')(movePanel(r))}
   <section><h3>מה אין בדוח</h3>${tpdMissing(r)}</section>`}

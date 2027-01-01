@@ -2073,3 +2073,50 @@ BZ is the single financial source of truth.
     not change.
   - No change to calculations, counts, lists, their order, classification,
     Excel or the SAP file. `index.html` is not changed.
+
+- **2027-01-01 · Safety stock by consumption frequency (SS_FREQ) and manual
+  months (SS_MAN), approved by the planner: «יאללה בוא נצא לדרך».** The
+  planner asked for it in their own words: «כל פריט מתנהג שונה […] פילטרים,
+  פלאגים וכו' שנצרכים באופן תדיר ובכמויות גדולות. המלאי ביטחון שלהם צריך
+  להיות לפחות חודשיים, לפחות אפילו 3 חודשים. מחיר לא אמור להיות פה שיקול»,
+  and «פריטים נדירים להשאיר כמו היום». Availability before money; the worry
+  they raised is excess stock, less so for items consumed every month.
+  - **The five rules, as approved:** (1) an item consumed in all 11 months
+    holds 3 months of safety stock; each month without consumption takes off a
+    quarter of a month (11 → 3, 10 → 2.75, 9 → 2.5, 8 → 2.25, 7 → 2, 6 → 1.75);
+    5 months or fewer stay as before. (2) The average is the higher of the last
+    6 and the last 3 months, without trimming high months. (3) No item gets less
+    than the regular calculation gives. (4) A new item is measured from its
+    first sale. (5) Months entered by hand for an item override everything.
+    ROP = average × lead time + safety stock. Both tools, one engine.
+  - **Item card:** one new line, «נצרך ב-11 מתוך 11 חודשים · חודשי ביטחון
+    [3]», with the number open to change. No new screen and no new column.
+  - **SAP file:** same button and same structure. It now also includes matrix
+    items that are already in other treatment (waiting for a delivery, running
+    out this month), when their order point has to go up by a month of
+    consumption or more. The list of «פרמטרי תכנון» keeps the rule of 21.11
+    (no follow-up items), so the file has more rows than the list, and the
+    preview says how many came «מרשימות אחרות».
+  - **Measured on the real report (31.12, against main):** 390 items in the
+    matrix; safety stock up in 304 and the order point up in 356, none down,
+    and no other item changed. File 82 → 292 rows: 100 joined the list and 110
+    come from other lists; 16 more stay out because the gap is smaller than one
+    month. Backtest at three dates, items that ran out within the lead time:
+    90 → 46, 101 → 48, 127 → 59; the price is stock above one year in 52 items
+    instead of 33 on average.
+  - **Accepted by the planner on 2027-01-01, after a summary of the result on
+    the real report, with approval to change the site:** «השינוי של המטריצה
+    מבחינתי מקובל, ואפשר לעבוד עם זה מעכשיו». Details decided while building
+    that were in that summary: manual months from 0 to 12, kept for the next
+    report and overriding everything; items whose gap is under a month of
+    consumption stay out of the file; the suggested purchase quantity completes
+    to the new order point (7 items, 41 units); the SAP button on screens that
+    had almost no file now gives a file with the matrix items shown there.
+  - **Details not raised one by one with the planner:** manual months go in
+    quarters, are kept by part number and also apply to rare items; «לא מעלים
+    כשהמלאי מכסה שנה» still applies to automatic items; «N לעדכון ב-SAP» in the
+    tooltip is still the number of rows in the file, so it is now higher than
+    the count of the list.
+  - **Together with it, display only:** the arrow in the big line of the item
+    card was reversed (the suggested value stood on the right); now today's
+    value is on the right and the suggested one on the left.

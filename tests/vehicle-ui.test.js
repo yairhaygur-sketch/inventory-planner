@@ -70,9 +70,19 @@ const num=s=>+String(s).replace(/[^\d]/g,'');
  await p.keyboard.press('Escape');const mv1=await T('.nvm > div').evaluate(e=>e.hidden);
  ok('«עוד» פותח את מעקב רכש, עודף ומת ובקרת יישום, ו-Esc סוגר',mv0==='line,cap,applied'&&mv1,mv0);
 
- /* קובץ ה-SAP מנושא 4 הוא אותה רשימה של «פרמטרי תכנון» */
- await T('.tnv [data-v=T4]').click();await W(400);const sn=num((await T('.xp [data-xl=sapXls]').innerText()).split(',').pop()),sm=await p.evaluate(()=>navCount('month').n);
- ok('קובץ ה-SAP בנושא 4 הוא הרשימה של «פרמטרי תכנון»',sn===sm&&sm>0,`${sn} = ${sm}`);
+ /* קובץ ה-SAP מנושא 4 הוא הרשימה של «פרמטרי תכנון», ומ-SS_FREQ (1.1.2027) גם פריטי המטריצה שכבר
+    בטיפול אחר (sapAddRows). המספר על הכפתור הוא מספר השורות בקובץ — כמו בתצוגה שלפני ההורדה. */
+ const shutP=()=>p.evaluate(()=>document.getElementById('modalwrap').classList.remove('open'));
+ await T('.tnv [data-v=T4]').click();await W(400);const sn=num((await T('.xp [data-xl=sapXls]').innerText()).split(',').pop()),[sm,sx]=await p.evaluate(()=>[navCount('month').n,sapAddRows('').length]);
+ ok('קובץ ה-SAP בנושא 4 הוא הרשימה של «פרמטרי תכנון», ופריטי המטריצה שבטיפול אחר',sn===sm+sx&&sm>0&&sx>0,`${sn} = ${sm} + ${sx}`);
+ await T('.xp [data-xl=sapXls]').click();await W(300);const sp=await p.evaluate(()=>document.getElementById('sapIn').textContent);await shutP();await W(200);
+ ok('והמספר שעל הכפתור הוא מספר השורות בקובץ',num(sp)===sn,`${sp} = ${sn}`);
+ /* טבלה מסוננת: הקובץ של מה שבסינון, והתוספת באותו סינון */
+ await T('.pls [data-m=month]').click();await W(300);await T('.hdr [data-tb]').click();await W(400);await T('#TB [data-cf=free]').click();await T('[data-cfb]').fill('0');await W(300);await p.keyboard.press('Enter');await W(300);
+ const fn=num((await T('.tbb [data-xs]').innerText()).split(',').pop()),fw=await p.evaluate(()=>decisionList('month').concat(sapAddRows('')).filter(r=>r.free<=0).length);
+ await T('.tbb [data-xs]').click();await W(400);const fp=await p.evaluate(()=>document.getElementById('sapIn').textContent);await shutP();await p.evaluate(()=>{SAPSEL.clear();sapBarSync()});await W(200);
+ ok('טבלה מסוננת: המספר על הכפתור והקובץ הם מה שבסינון, כולל הפריטים שבטיפול אחר',fn===fw&&num(fp)===fw&&fw>0&&fw<sn,`${fn} = ${fw} = ${fp}`);
+ await T('.cfc').first().click();await W(300);await T('.hdr [data-tb]').click();await W(300);await T('.pls [data-m=T4]').click();await W(300);
 
  /* «אחורה» בדפדפן: מסך אחורה, ולא יציאה מהכלי */
  await T('.tnv [data-v=T1]').click();await W(300);await T('.pls [data-m="T1:none"]').click();await W(300);
