@@ -4610,11 +4610,16 @@ const MX_MON={11:3,10:2.75,9:2.5,8:2.25,7:2,6:1.75},MX_STEP=.25,MX_MAX=12;
 /* צריכה שלפני 11 החודשים, מהעמודות השנתיות. null — אי אפשר לדעת */
 function mxPrior(has3y,cons3y,months,curMonth){
  return has3y?cons3y-months.reduce((a,v)=>a+(+v||0),0)-(+curMonth||0):null}
+/* פריט חדש — בלי צריכה לפני החלון: כמה חודשים עברו מהמכירה הראשונה. 0 — אינו חדש, או שעוד
+   אין על מה למדוד (פחות מ-3 חודשים מאז, או פחות מ-3 חודשים עם צריכה). q — חודשים בלי שליליים */
+function newMonths(q,prior){
+ if(prior==null||prior>=.5)return 0;
+ let k=q.length;while(k>0&&!q[k-1])k--;
+ return k>=3&&q.filter(v=>v>0).length>=3?k:0}
 /* c — חודשים עם צריכה · n — חודשים שנמדדו · t — המדרגה מתוך 11 · a — הממוצע */
 function mxBase(months,prior){
  const q=months.map(v=>Math.max(0,+v||0)),sum=a=>a.reduce((x,y)=>x+y,0),c=q.filter(v=>v>0).length;
- let n=q.length;
- if(prior!=null&&prior<.5){let k=n;while(k>0&&!q[k-1])k--;if(k>=3&&c>=3)n=k}
+ const n=newMonths(q,prior)||q.length;
  const w=Math.min(6,n);
  return {c,n,t:Math.min(11,Math.floor(11*c/n+.5)),a:Math.max(sum(q.slice(0,w))/w,sum(q.slice(0,3))/3)}}
 const mxOf=r=>mxBase(r.months,mxPrior(r.has3y,r.cons3y,r.months,r.curMonth));
@@ -4667,8 +4672,8 @@ function ssMonApply(){if(!ALL||!ALL.length)return;ALL.forEach(mxManual);PFSIM=nu
      שבחלון. נמדד: אין חודשים חסרים, ו-7,986 מתוך 7,990 פריטים מתיישבים.
      ב-4 הנותרים צריכת 2025 קטנה מנובמבר-דצמבר שבחלון, בלי החזרה שמסבירה
      זאת; אף אחד מהם אינו מועמד לדעיכה, והכלל לא היה חל עליהם ממילא.
-   כשהחלון אינו מכיל את כל השנה הנוכחית (עוגן בדצמבר) אי אפשר לבדוק את
-   השנה הנוכחית, ונבדקת רק השנה הקודמת. */
+   anchorM — כמה חודשים מלאים של השנה הנוכחית יש בדוח: 0 בדוח של ינואר, עד 11
+   (JAN_WINDOW). לו היו 12, החלון לא היה מכיל את כולם ורק השנה הקודמת נבדקת. */
 function decayDataOK(months,y3,curMonth,anchorM){
  const raw=months.map(v=>+v||0),pos=raw.map(v=>Math.max(0,v));
  const nCur=Math.min(anchorM,11),cr=+curMonth||0;
@@ -6037,7 +6042,13 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
     const cons3y=y3[0]+y3[1]+y3[2];
     const annualColsFound=[m.y0,m.y1,m.y2].filter(i=>i>=0).length;
     const has3y=annualColsFound===3;
-    const win3y=24+(ANCHOR.getMonth()+1);
+    /* ============ JAN_WINDOW — כמה חודשים מלאים של «צר.השנה» יש בדוח (אושר 1.1.2027) ============
+       העמודה שייכת לשנה של החודש הנוכחי, לא של חודש הבסיס. זה מספר החודש של חודש הבסיס,
+       ובדוח שמופק בינואר (בסיס דצמבר) — 0, כי השנה החדשה רק התחילה. היה 12: «3 השנים»
+       הן אז 24 חודשים וחולקו ב-36, ופריטים תקינים סומנו «מלאי איטי». אותו היסט תוקן
+       בדעיכה, בהזמנה חד-פעמית של PD ובשנים שבכרטיס. RATE_W נשאר כמו שהיה: מחוץ לחלון
+       נשאר בינואר חודש אחד, ומשקל של 20% על חודש בודד אינו יציב. */
+    const yrM=(ANCHOR.getMonth()+1)%12,win3y=24+yrM;
     const rate3y=has3y&&cons3y>0?cons3y/win3y:0;
     const A=analyze(months);
     /* ============ TRANSFER_OUT_FREE — «בהעברה» מופחת מ«מלאי פנוי» (המעתד, 29.11) ============
@@ -6131,9 +6142,9 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
        היחיד למספר. */
     const rate=d12<=3?((has3y&&rate3y>LOWDEM_MAX/11)?rate3y:0):clean.slice(0,6).reduce((a,b)=>a+b,0)/6;
     /* RATE_DECAY — ראה שם. רק בנתיב 3 השנים; ההחלפה עצמה ליד sugROP. */
-    const rateRecent=(d12<=3&&has3y&&rate3y>LOWDEM_MAX/11)?recentRate(clean,months,y3,ANCHOR.getMonth()+1):null;
+    const rateRecent=(d12<=3&&has3y&&rate3y>LOWDEM_MAX/11)?recentRate(clean,months,y3,yrM):null;
     const decayed=rateRecent!==null&&rateRecent<RATE_DECAY*rate3y
-      &&!(curMonth>0)&&decayDataOK(months,y3,curMonth,ANCHOR.getMonth()+1);
+      &&!(curMonth>0)&&decayDataOK(months,y3,curMonth,yrM);
     /* ============ RATE_3Y — איזה סרגל שופט קצב תלת-שנתי ============
        המדידה השנייה חשפה שהתיקון מגריל עוד משהו, ולא במתכוון.
        `cov` נגזר מ-`rate`, וענף «עודף מלאי» מחזיק 12 חודשי כיסוי.
@@ -6226,14 +6237,13 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
        בלי עמודות שנתיות אין ראיה לחזרה — נחשב חודש אחד. מחושב רק בפריט PD. נמדד לפני השינוי: דוח א׳ — 10 מתוך 36
        מועמדים בחודש אחד (7 «להעלות»); דוח ב׳ — 64 מתוך 88 (7 «להעלות»). השדה קיים רק כשהוא אמת. */
     const actMo=months.filter(v=>v>0).length+((curMonth||0)>0?1:0);
-    const An1=ANCHOR.getMonth()+1;
-    const rawLast1=months.slice(Math.min(An1,11),11).reduce((a,v)=>a+Math.max(0,v),0);
+    const rawLast1=months.slice(yrM).reduce((a,v)=>a+Math.max(0,v),0);
     const priorOut=has3y?Math.max(0,y3[1]-rawLast1)+y3[2]:0;
     const oneMonth=isPD(CLEAN(r[m.mrp]))&&actMo===1&&priorOut<=0;   /* רק בפריט PD — שם הוא משמש */
     let rateW=null;
     /* rate>0: פריט שקט ב-6 החודשים נשאר בלי קצב — השקלול אינו ממציא ביקוש מהשנים הקודמות */
     if(rate>0&&!noRec&&!sharpDrop&&!rateFrom3y&&d12>3&&has3y&&A&&RATE_W_PAT.includes(A.pattern)){
-     const An=ANCHOR.getMonth()+1,lastIn=Math.max(0,11-An);
+     const An=ANCHOR.getMonth()+1,lastIn=Math.max(0,11-An);   /* בכוונה לא yrM — ראה JAN_WINDOW */
      const rawLast=months.slice(Math.min(An,11),11).reduce((a,v)=>a+Math.max(0,v),0);
      const ry1=Math.max(0,y3[1]-rawLast)/(12-lastIn),ry2=y3[2]/12;
      const w=RATE_W[0]*rate+RATE_W[1]*ry1+RATE_W[2]*ry2;
@@ -6277,7 +6287,7 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
        «פוטנציאל הפחתה» (10.11) הראה רק פריטים בדעיכה, ואמר שהכלי אינו משנה את
        הרצפה; staleFloorNote מחליף אותו. */
     const ssStatOnly=!noRec&&rate>0&&!rateFrom3y;
-    const staleFloor=!noRec&&rateFrom3y&&!(curMonth>0)&&decayDataOK(months,y3,curMonth,ANCHOR.getMonth()+1);
+    const staleFloor=!noRec&&rateFrom3y&&!(curMonth>0)&&decayDataOK(months,y3,curMonth,yrM);
     const ssMinEff=noRec||ssStatOnly||staleFloor?0:ssMin;
     let sugSS=noRec?0:Math.max(ssStat,ssMinEff,lowFloor);
     /* RATE_DECAY: הקצב העדכני מחליף את קצב 3 השנים רק כשהוא משנה את
@@ -6452,10 +6462,18 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
     const young=noCons3y&&!dead3y;
     const covStock=free>0?free:Math.max(0,NUM(r[m.stock])||NUM(r[m.wh]));
     const cov3y=rate3y>0?covStock/rate3y:null;
-    const slow3y=!noCons3y&&cov3y!==null&&cov3y>SLOW_MONTHS;
+    /* ============ SLOW_NEW — «איטי» של פריט חדש נמדד מהמכירה הראשונה (אושר 1.1.2027) ============
+       קצב 3 השנים מחלק גם בחודשים שלפני שהפריט התחיל להימכר. פריט שנמכר 7 חודשים, עשרות
+       בחודש, עם מלאי לחודשים ספורים, יצא «כיסוי שנתיים» — ולכן «מלאי איטי», מחוץ לרשימת
+       «פרמטרי תכנון» ומחוץ לקובץ ה-SAP. הכלל הוא newMonths, כמו במטריצה. הקצב הגבוה מהשניים
+       קובע, כי החודש הנוכחי נספר רק ב-3 השנים. rate3y ו-cov3y נשארים כמו שהיו; השדות new*
+       קיימים רק בפריט ש-3 השנים היו מסמנות איטי והכלל חל עליו. */
+    const newN=cov3y!==null&&cov3y>SLOW_MONTHS?newMonths(months.map(v=>Math.max(0,v)),mxPrior(has3y,cons3y,months,curMonth)):0;
+    const slowNew=newN&&d12/newN>rate3y?{newN,newRate:d12/newN,newCov:covStock*newN/d12}:null;
+    const slow3y=!noCons3y&&cov3y!==null&&(slowNew?slowNew.newCov:cov3y)>SLOW_MONTHS;
     const ageTier=noCons3y?(dead3y?'dead':'young'):(slow3y?'slow':'active');
     out.push({pn,desc:CLEAN(r[m.desc]),desc2:m.desc2>=0?CLEAN(r[m.desc2]):'',st:CLEAN(r[m.status]),stTxt:CLEAN(r[m.statusTxt]),mrp,
-      cons3y,has3y,rate3y,cov3y,entAge,saleAge,entFuture,saleFuture,noCons3y,dead3y,young,slow3y,ageTier,
+      cons3y,has3y,rate3y,cov3y,entAge,saleAge,entFuture,saleFuture,noCons3y,dead3y,young,slow3y,ageTier,...slowNew,
       abc:CLEAN(r[m.abc]),brand:odBrand,planner:odPlanner,supplier:CLEAN(r[m.supplier])||'ללא ספק',
       unsQty,unsVal,unsGross,
       mkt1:mkt1||'ללא',mkt2:mkt2||'ללא',hier3:hier3||'ללא',grp:CLEAN(r[m.grpTxt])||'ללא',
@@ -6720,7 +6738,7 @@ function twoClocks(it){
  if(!((it.sugROP||0)>=(it.rop||0)&&(it.sugSS||0)>=(it.ss||0)))return null;
  const up=(it.sugROP||0)>(it.rop||0);
  /* SS_FREQ/SS_MAN: הממוצע שממנו יצא ה-ROP המוצע, ולא הקצב שממנו נמדד הכיסוי */
- const mx=it.mxA!=null,a=mx?it.mxA:it.rate,cov=it.cov!=null?it.cov:mx?it.cov3y:null;
+ const mx=it.mxA!=null,a=mx?it.mxA:it.rate,cov3=it.newCov??it.cov3y,cov=it.cov!=null?it.cov:mx?cov3:null;
  if(a>0&&cov!=null)
   return ['info',`שני שעונים: ROP מוצע ${it.sugROP} = ביקוש בזמן אספקה `
    +`${(a*it.ltM).toFixed(1)} יח׳ (${mx?'ממוצע':'קצב'} ${a.toFixed(2)} לחודש`
@@ -6732,7 +6750,7 @@ function twoClocks(it){
    +`הפרמטר נכון, הכמות אינה. הידית כאן אינה ROP`];
  return ['info',`שני שעונים: אין קצב מדיד, ולכן הביקוש בזמן האספקה הוא 0 `
   +`ו-ROP המוצע ${it.sugROP} הוא רצפת מלאי הביטחון בלבד`
-  +(it.cov3y!=null&&it.cov3y>0?` · ${it.cov3y.toFixed(0)} ${mon(+it.cov3y.toFixed(0))} כיסוי בקצב 3 השנים`:'')
+  +(cov3!=null&&cov3>0?` · ${cov3.toFixed(0)} ${mon(+cov3.toFixed(0))} כיסוי בקצב ${it.newN?'שמהמכירה הראשונה':'3 השנים'}`:'')
   +`. אין מספר להקטין לפיו — שווי העודף אינו משתחרר בפרמטר`]}
 /* ============ HOLD_EXCESS — לא מעלים פרמטר על מלאי שמכסה שנה (אושר 22.11) ============
    פריט «עודף מלאי» או «מלאי איטי» שהמלאי שלו (פנוי + רכש פתוח) מכסה יותר מ-12
@@ -7104,9 +7122,10 @@ function classify(items){const Q={waiting:[],immediate:[],follow:[],prevent:[],e
        רצפה מאושרת היא חסם תחתון על מה שנשאר על המדף. */
     /* sugSSCalc — אותו ערך כמו קודם. כשזמן האספקה חסר הוא רצפות בלבד,
        והתוצאה מסומנת «אומדן בלבד» (slowEst, ראה LT_PASS). */
-    const keep=Math.max(Math.ceil(it.rate3y*SLOW_MONTHS),ssCalc(it)||0), over=Math.max(0,it.stock-keep);
+    const keep=Math.max(Math.ceil((it.newRate||it.rate3y)*SLOW_MONTHS),ssCalc(it)||0), over=Math.max(0,it.stock-keep);
     it.excessQty=over;it.expCap=over*it.price;it.sev=1;it.cat='מלאי איטי';
-    it.why=[['warn',`צריכה ${it.cons3y} יח׳ בלבד ב-3 שנים · כיסוי ${it.cov3y.toFixed(0)} חודשים בקצב הזה`],
+    it.why=[['warn',it.newN?`צריכה ${it.d12} יח׳ בלבד ב-${it.newN} החודשים מהמכירה הראשונה · כיסוי ${it.newCov.toFixed(0)} חודשים בקצב הזה`
+       :`צריכה ${it.cons3y} יח׳ בלבד ב-3 שנים · כיסוי ${it.cov3y.toFixed(0)} חודשים בקצב הזה`],
       ['info',`מעל ${SLOW_MONTHS} חודשי כיסוי יושבות ${over} יח׳ בשווי ${money(it.expCap,it.currency)}`],
       it.saleAge!=null?['info',`מכירה אחרונה לפני ${yrs(it.saleAge)}`]:null].filter(Boolean);
     /* ============ SLOW_PO — הענף האיטי לא קרא את הרכש הפתוח ============
@@ -7142,7 +7161,7 @@ function classify(items){const Q={waiting:[],immediate:[],follow:[],prevent:[],e
       :`רכש פתוח של ${it.po} יח׳ ימשיך להיכנס למלאי שכבר איטי`]);
     it.act=(it.po>0?[`לבדוק ביטול רכש פתוח (${it.po} יח׳)`]:[]).concat([
       over>0?`לבחון הקטנת מלאי ב-${over} יח׳ — ${money(it.expCap,it.currency)}`:'לעקוב',
-      it.rop>it.stock?`נקודת הזמנה ${it.rop} גבוהה מהמלאי כולו — לבדוק`:'לבדוק ROP/SS מול קצב אמיתי של 3 שנים',
+      it.rop>it.stock?`נקודת הזמנה ${it.rop} גבוהה מהמלאי כולו — לבדוק`:it.newN?'לבדוק ROP/SS מול הקצב מהמכירה הראשונה':'לבדוק ROP/SS מול קצב אמיתי של 3 שנים',
       'לא להזמין עד שהמלאי יירד']);
     Q.excess.push(it);continue}
   if(A.trend.pct<=-50&&A.trend.pct>-900&&it.d12>=12){it.sev=1;it.cat='ירידה בביקוש';
@@ -16575,7 +16594,8 @@ function tpYears(r){if(!r||!r.has3y||typeof ALL_RAW==='undefined'||!ALL_RAW)retu
   if(m.pn>=0&&[m.y0,m.y1,m.y2].every(i=>i>=0))for(const row of ALL_RAW.rows){const pn=CLEAN(row[m.pn]);if(!mp.has(pn))mp.set(pn,[m.y0,m.y1,m.y2].map(i=>Math.max(0,NUM(row[i]))))}
   TP_YRAW={raw:ALL_RAW,mp}}
  return TP_YRAW.mp.get(r.pn)||null}
-function tpYearsTxt(r){const y=tpYears(r),Y=ANCHOR.getFullYear();
+/* JAN_WINDOW: «צר.השנה» היא השנה של החודש שאחרי חודש הבסיס */
+function tpYearsTxt(r){const y=tpYears(r),Y=new Date(ANCHOR.getFullYear(),ANCHOR.getMonth()+1,1).getFullYear();
  if(!y)return `צריכה ב-3 שנים ${tpN(r.cons3y)}`;
  return `צריכה לפי שנה: ${Y} — ${tpN(y[0])} · ${Y-1} — ${tpN(y[1])} · ${Y-2} — ${tpN(y[2])} (סה״כ ${tpN(r.cons3y)})`}
 function tpShortAct(r){
