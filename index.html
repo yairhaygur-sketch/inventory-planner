@@ -4359,7 +4359,8 @@ const CLEAN=s=>String(s==null?'':s).replace(/[\u200e\u200f\u202a-\u202e]/g,'').t
 const NUM=v=>{const n=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isNaN(n)?0:n};
 /* המחיר מגיע מ-BZ (מחיר FOB) והמטבע שלו מ-BE (מטבע FOB) — USD, EUR או ILS.
    ₪ מקובע היה מציג מחיר דולרי כשקלי ומחבר מטבעות שונים לסכום אחד.
-   אין המרות שער (החלטה עסקית) — רק תווית נכונה ופיצול לפי מטבע. */
+   אין המרות שער (החלטה עסקית) — רק תווית נכונה ופיצול לפי מטבע. היוצא מן הכלל
+   היחיד הוא עלות חודש מלאי במטריצה (MX_COST), והיא אינה נכנסת לשום סכום. */
 const CURSYM={USD:'$',EUR:'€',ILS:'₪',NIS:'₪',GBP:'£',JPY:'¥'};
 const curSym=c=>{const k=String(c||'').trim().toUpperCase();return CURSYM[k]||(k?k+' ':'₪')};
 const money=(n,c)=>curSym(c)+Math.round(n).toLocaleString('he-IL');
@@ -4591,7 +4592,8 @@ function sdSample(a){const n=a.length;if(n<2)return 0;const m=a.reduce((x,y)=>x+
  return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(n-1))}
 /* ============ SS_FREQ — מלאי ביטחון לפי תדירות (אושר 1.1.2027) ============
    החלטת המעתד: פריט שנצרך כל חודש מחזיק 3 חודשי צריכה כמלאי ביטחון, וככל שהוא
-   נצרך בפחות חודשים — פחות. זמינות לפני כסף: המחיר אינו שיקול. חמשת הכללים:
+   נצרך בפחות חודשים — פחות. זמינות לפני כסף: המחיר אינו מוריד אף פריט, ומ-2.1.2027
+   הוא רק מוסיף חודשים לפריט שזול להחזיק (MX_COST, כאן למטה). חמשת הכללים:
    1 · כמה חודשים מתוך 11 הפריט נצרך קובע את חודשי הביטחון (MX_MON). 5 ומטה — כמו קודם.
    2 · הממוצע: הגבוה מבין 6 החודשים האחרונים ו-3 האחרונים, מהצריכה כפי שהיא —
        בלי לחתוך חודש גבוה. החזרות (מינוס) הן 0, וחודש כזה אינו חודש צריכה.
@@ -4625,6 +4627,27 @@ function mxBase(months,prior){
 const mxOf=r=>mxBase(r.months,mxPrior(r.has3y,r.cons3y,r.months,r.curMonth));
 /* עיגול כלפי מעלה בלי שארית של נקודה צפה (2.75 × 4 = 11, לא 12) */
 const mxUp=v=>Math.ceil(+v.toFixed(6));
+/* ============ MX_COST — ועוד חודשים לפי מה שעולה להחזיק (אושר 2.1.2027) ============
+   ליד התדירות, עמודה שנייה למטריצה: כמה עולה בשקלים חודש מלאי אחד של הפריט — מחיר FOB ×
+   שער × אותו ממוצע. פחות מ-200 ₪ — עוד 3 חודשים · 200 עד 1,000 — עוד חודש · מ-1,000 — כמו
+   קודם. אף פריט לא יורד. המחיר ליחידה אינו המדד: יחידה זולה שנצרכות ממנה מאות בחודש יקרה להחזקה.
+   השער נגזר מהדוח ואינו כתוב בקוד: מחיר מכירה (בשקלים) ÷ כפלן ÷ מחיר FOB, החציון של כל
+   מטבע — מ-3 פריטים לפחות, וכשלפחות חצי מהם מסכימים איתו (בדוח האמיתי: כמעט כולם). זה
+   השימוש היחיד במחיר המכירה, וזו ההמרה היחידה בכלי: כל סכום אחר נשאר לפי מטבע. בלי שער
+   או בלי מחיר — התדירות בלבד, ועל מטבע בלי שער יש אזהרה. */
+const MX_ADD=[[200,3],[1000,1]],FX_MIN=3;
+const mxAdd=c=>(MX_ADD.find(([t])=>c<t)||[0,0])[1];
+/* מטבע → כמה שקלים שווה יחידה אחת שלו, לפי הדוח */
+function fxOf(rows,m){const by={},o={},cur=(r,i)=>curKey({currency:CLEAN(r[i])});
+ if([m.sale,m.mult,m.saleCur,m.price,m.currency].some(i=>i<0))return o;
+ for(const r of rows){if(CURSYM[cur(r,m.saleCur)]!=='₪')continue;
+  const v=NUM(r[m.sale])/NUM(r[m.mult])/NUM(r[m.price]),c=cur(r,m.currency);
+  if(v>0&&isFinite(v))(by[c]=by[c]||[]).push(v)}
+ for(const c in by){const v=by[c].sort((a,b)=>a-b),x=v[v.length>>1];
+  if(v.length>=FX_MIN&&v.filter(y=>Math.abs(y/x-1)<.05).length*2>=v.length)o[c]=x}
+ return o}
+/* השער של כל הדוח שנטען (ALL_RAW.fx), גם כשמחשבים רק חלק מהשורות. 0 — אין שער */
+const fxRate=c=>{const k=curKey({currency:c});return CURSYM[k]==='₪'?1:((ALL_RAW&&ALL_RAW.fx)||{})[k]||0};
 /* ============ SS_MAN — חודשי ביטחון שנרשמו ידנית (אושר 1.1.2027) ============
    המעתד רושם בכרטיס הפריט כמה חודשי ביטחון להחזיק: SS = חודשים × ממוצע,
    ROP = ממוצע × זמן אספקה + SS. הרישום גובר על הכול — גם כלפי מטה, וגם על הרצפות,
@@ -4998,6 +5021,8 @@ const NAMES={pn:['מק"ט מוביל','מק״ט מוביל'],desc:['תיאור �
  /* שני שדות שהדוח נושא ואיש לא קרא עד שנדרש קובץ עדכון ל-SAP.
     שניהם מועתקים כמות שהם ואינם נכנסים לשום חישוב. */
  site:['אתר'],pGroup:['קבוצת רכש'],
+ /* MX_COST: שלוש עמודות שמשמשות רק לגזירת השער של המטריצה (fxOf). אינן נכנסות לשום סכום, תצוגה או ייצוא */
+ sale:['מחיר מכירה'],mult:['כפלן'],saleCur:['מטבע'],
  brand:['קב.חו.חיצו','מותג'],planner:['טקסט ארוך'],warranty:['תב.אח.הש.','אחריות'],
  blockedCust:['הזמנות לקוח חסומות','כמות בהז.פ חסומה','כמות הזמנה חסומה','חסום למשלוח'],
  grpTxt:['תיאור קבוצת חומרים','תיא.קבוצ.חומרים','תיאור קבוצת חומר 2'],origin:['שם'],created:['נוצר'],lastSale:["תאר' מכירה"],
@@ -6400,8 +6425,9 @@ function build(rows,hdr){const m=mapCols(hdr),out=[];
     let mxF=null;
     if(!noRec&&!ltBad&&!rateFrom3y&&!sharpDrop&&d12>3&&rate>0){
       const x=mxBase(months,mxPrior(has3y,cons3y,months,curMonth)),mm=MX_MON[x.t];
-      if(mm){mxF={mxT:x.t,mxM:mm,mxA:x.a,mxOldSS:sugSS,mxOldROP:sugROP};
-        const s=mxUp(mm*x.a);if(s>sugSS){sugSS=s;ssSrc='freq'}
+      if(mm){const c=price>0?price*fxRate(currency)*x.a||null:null,mo=mm+(c==null?0:mxAdd(c));   /* MX_COST */
+        mxF={mxT:x.t,mxM:mo,mxA:x.a,mxC:c,mxOldSS:sugSS,mxOldROP:sugROP};
+        const s=mxUp(mo*x.a);if(s>sugSS){sugSS=s;ssSrc='freq'}
         rateROP=x.a;dLT=x.a*ltM;sugROP=Math.max(sugROP,mxUp(dLT+sugSS))}}
     /* ============ LT_PLANNED — אין המלצת SS/ROP בלי זמן אספקה ============
        בלי זמן אספקה מתוכנן אין ביקוש בזמן אספקה ואין מרכיב סטטיסטי —
@@ -13282,13 +13308,16 @@ function paramStrip(r){
      :'הפריט אינו נכנס לקובץ העדכון — ההחלטה עליו היא אחרת'}">`
   +`${inFile?'⇪ בקובץ העדכון':'אינו בקובץ העדכון'}</span></div>`}
 /* ============ השורה של SS_FREQ ו-SS_MAN בכרטיס, בשני הכלים ============
-   כמה חודשים הפריט נצרך, וחודשי הביטחון — שדה שאפשר לשנות: Enter או יציאה מהשדה
-   רושמים, שדה ריק מחזיר לאוטומטי. בפריט שאינו במטריצה השדה ריק והחישוב הרגיל קובע. */
+   כמה חודשים הפריט נצרך, כמה עולה חודש מלאי אחד (MX_COST), וחודשי הביטחון — שדה שאפשר
+   לשנות: Enter או יציאה מהשדה רושמים, שדה ריק מחזיר לאוטומטי. בפריט שאינו במטריצה השדה
+   ריק והחישוב הרגיל קובע. */
 const mxN=v=>String(+(+v).toFixed(2));
+const mxIls=c=>'₪'+(c<10?fmt1(c):Math.round(c).toLocaleString('he-IL'));
 function mxLine(r){if(!ssMonCan(r))return '';
  const x=mxOf(r),man=r.mxMan!=null,ss=r.holdRaw?r.holdRaw.ss:r.sugSS;
  const note=man?'נרשם ידנית':r.mxM==null?'לפי החישוב הרגיל':ss>mxUp(r.mxM*r.mxA)?`בפועל ${fmt1(ss/r.mxA)}: החישוב הרגיל גבוה יותר`:'';
  return `<div class="mxl"><span>נצרך ב-<b>${x.c} מתוך ${x.n}</b> חודשים${x.n<11?' (פריט חדש)':''}</span> `
+  +(r.mxC!=null?`<span>חודש מלאי עולה <b>${mxIls(r.mxC)}</b></span> `:'')
   +`<label>חודשי ביטחון <input type="text" inputmode="decimal" autocomplete="off" data-mxin value="${man?mxN(r.mxMan):r.mxM!=null?mxN(r.mxM):''}" placeholder="—" title="כמה חודשי צריכה להחזיק כמלאי ביטחון. אפשר לשנות; שדה ריק — אוטומטי"></label>`
   +(note?` <span class="mxn">${note}</span>`:'')
   +(man?` <button type="button" data-mxauto>חזרה לאוטומטי${r.mxM!=null?` (${mxN(r.mxM)})`:''}</button>`:'')+'</div>'}
@@ -13608,6 +13637,9 @@ function explain(r){const A=r.A;
  const mx=r.mxA!=null&&!noSS,man=mx&&r.mxMan!=null,mxC=mx?mxOf(r):null,mxM=man?r.mxMan:r.mxM,mxSS=mx?mxUp(mxM*r.mxA):0,avg=mx?+r.mxA.toFixed(2):0;
  const mxCnt=mx?`נצרך ב-${mxC.c} מתוך ${mxC.n} חודשים${mxC.n<11?' (פריט חדש)':''}`:'';
  const mxEq=mx?(Math.abs(mxM*r.mxA-mxSS)<1e-6?`${mxN(mxM)} × ${avg} = ${mxSS}`:`⌈${mxN(mxM)} × ${avg}⌉ = ${mxSS}`):'';
+ /* MX_COST: איך יצאה העלות של חודש מלאי, וכמה חודשים היא הוסיפה על מדרגת התדירות */
+ const mxPlus=mx&&!man?r.mxM-MX_MON[r.mxT]:0,mxFx=mx&&r.mxC!=null?fxRate(r.currency):0;
+ const mxCostRow=mxFx?`<tr><td>חודש מלאי אחד = ממוצע × מחיר FOB${CURSYM[curKey(r)]==='₪'?'':' × שער'}</td><td>${avg} × ${curSym(r.currency)}${(+r.price.toFixed(2)).toLocaleString('he-IL')}${CURSYM[curKey(r)]==='₪'?'':` × ${+mxFx.toFixed(3)}`} = ${mxIls(r.mxC)}</td></tr>`:'';
  const mxAvgL=mx?(mxC.a>0?`ממוצע לחודש · הגבוה מבין ${Math.min(6,mxC.n)} החודשים האחרונים ו-3 האחרונים`:'קצב חודשי · אין צריכה ב-6 החודשים האחרונים'):'';
  /* HOLD_EXCESS: השורות מראות את מה שחושב, ושורה אחרונה אומרת שלא מעלים לעת עתה */
  const hr=r.holdRaw,ssV=hr?hr.ss:r.sugSS,ropV=hr?hr.rop:r.sugROP;
@@ -13672,8 +13704,8 @@ function explain(r){const A=r.A;
      :r.staleFloor?`${r.ssMin} ב-SAP → 0 · רצפה מיושנת`
      :ssMinEffV}</td></tr>
     <tr class="step"><td>③ רצפת מדיניות נוספת</td><td>${tierNote}</td></tr>
-    ${mx?`<tr><td>${mxAvgL}</td><td>${avg}</td></tr>
-    <tr class="step"><td>④ חודשי ביטחון לפי תדירות · ${mxCnt}</td><td>${mxEq}</td></tr>`:''}
+    ${mx?`<tr><td>${mxAvgL}</td><td>${avg}</td></tr>${mxCostRow}
+    <tr class="step"><td>④ חודשי ביטחון לפי תדירות · ${mxCnt}${mxPlus?`: ${mxN(MX_MON[r.mxT])}, ועוד ${mxN(mxPlus)} לפי העלות`:''}</td><td>${mxEq}</td></tr>`:''}
     <tr class="total"><td>SS סופי = max( ① , ② , ③ ${mx?', ④ ':''})</td><td>max(${ssStatV}, ${ssMinEffV}, ${lowFloorV}${mx?`, ${mxSS}`:''}) = ${ssMax}${r.ssSrc!=='none'?` · קבע: ${SS_SRC[r.ssSrc]}`:''}</td></tr>
     ${ssV!==ssMax?`<tr class="total"><td>נוכחות מינימלית — SS ב-SAP = ${ROP_MIN_ACT}, לא מורידים</td><td>SS מוצע = ${ssV}</td></tr>`:''}${held(ssV,r.sugSS,'SS')}`;
  /* ROP נגזר מה-SS הסופי, ולכן הטבלה מראה את אותו מספר שהשורה מעל
@@ -15163,7 +15195,7 @@ function zCommit(r,job){const t0=job.t0,opt=job.opt,best=r.best;try{
      כי חתימת התוכן נגזרת מהפריטים. */
   let bm=bmResolve(best.rows,best.hdr,best.pre,new Date());
   bmSet(bm);
-  ALL_RAW={rows:best.rows,hdr:best.hdr,pre:best.pre};
+  ALL_RAW={rows:best.rows,hdr:best.hdr,pre:best.pre,fx:fxOf(best.rows,mapCols(best.hdr))};   /* MX_COST */
   ALL=build(best.rows,best.hdr);
   /* ============ החתימה נלקחת כאן, ולא מאוחר יותר ============
      מיד אחרי build ולפני etaApply, לפני הסימונים ולפני classify —
@@ -15198,6 +15230,8 @@ function zCommit(r,job){const t0=job.t0,opt=job.opt,best=r.best;try{
   const missingPrices=ALL.filter(x=>x.priceMissing).length;
   if(futureDates)DIAG.warn.push(`${futureDates} פריטים כוללים תאריך תנועה עתידי — התאריך הוחרג מחישובי גיל מלאי.`);
   if(missingPrices)DIAG.warn.push(`${missingPrices} פריטים ללא מחיר FOB — שווי העודף והחוסר אינם מכומתים עבורם.`);
+  {const no=ALL.filter(x=>x.mxM!=null&&x.mxC==null&&!x.priceMissing);   /* MX_COST */
+   if(no.length)DIAG.warn.push(`אין בדוח שער לשקל עבור ${[...new Set(no.map(curKey))].join(', ')} — חודשי הביטחון של ${no.length===1?'פריט אחד':`${no.length.toLocaleString('he-IL')} פריטים`} לפי התדירות בלבד.`)}
   /* מק״ט כפול בדוח: כל שורה הופכת לפריט נפרד, אבל הסימונים והלולאה
      של הפרמטרים ממופתחים לפי מק״ט — כך שסימון על אחד משפיע על שניהם.
      בדוח שנבדק זה קרה לפריט אחד. זה לא נתפס לבד; צריך לומר אותו. */
@@ -15265,7 +15299,8 @@ function demoRows(){
   'מחיר FOB','מטבע FOB','סה"כ מלאי','מלאי פנוי','מלאי מרלוג','הז. רכש','בהעברה','אספקות פת.','כמות בהז.פ','סוג חומר',
   'תיא.קבוצ.חומרים','קב.חו.חיצו','טקסט ארוך','תב.אח.הש.','ת.היר.1 מח','ת.היר.2 מח',
   'היררכייה1','היררכייה1','היררכייה2','היררכייה2','היררכייה3','היררכייה3',
-  'צר.השנה','צר.שנה-1','צר.שנה-2','צר.החודש',...MONH,"תאר' מכירה","תאר' כניסה"];
+  'צר.השנה','צר.שנה-1','צר.שנה-2','צר.החודש',...MONH,"תאר' מכירה","תאר' כניסה",'מטבע','מחיר מכירה','כפלן'];
+ const FXD={USD:4,EUR:5,ILS:1};   /* MX_COST: שערים מומצאים, להדגמה בלבד */
  /* מחולל זרוע — אותה דוגמה בכל פתיחה, כדי שמה שהסברת יישאר נכון */
  let sd=7;const rnd=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff};
  const I=(a,b)=>a+Math.round(rnd()*(b-a));
@@ -15292,14 +15327,14 @@ function demoRows(){
   const c=gen(i);const mon=Array.from({length:11},c.m);
   const y=mon.reduce((a,b)=>a+b,0),y0=mon.slice(0,bmK).reduce((a,b)=>a+b,0);
   const gp=GRP[n%GRP.length],md=MDL[n%MDL.length];
-  const pn=`DEMO-${String(1000+n)}`;n++;
+  const pn=`DEMO-${String(1000+n)}`;n++;const cu=['USD','USD','EUR','ILS'][n%4];
   rows.push([pn,`${gp} ${md} — ${lbl}`,`Demo ${gp} ${n}`,SUP[n%SUP.length],'01','פעיל',
    c.pd?'PD':'ND',['A','B','C'][n%3],c.pd?50:(n%2?80:95),
-   c.ss,c.rop,c.lt,2,c.ss,c.pr,['USD','USD','EUR','ILS'][n%4],
+   c.ss,c.rop,c.lt,2,c.ss,c.pr,cu,
    c.free,c.free,0,c.po,0,0,c.cust,n%3?'Z001':'Z004',
    gp,'ZT','מתכנן הדגמה','12 חודשים',md,gp,
    '100','ZT','200',md,'300',gp,
-   y0,Math.round(y*1.1),Math.round(y*0.9),0,...mon,D(c.sale),D(c.ent)]);}
+   y0,Math.round(y*1.1),Math.round(y*0.9),0,...mon,D(c.sale),D(c.ent),'ILS',c.pr*FXD[cu]*2,2]);}
  /* ההדגמה נבנית היום, ולכן תאריך המצב שלה הוא היום — במפורש, מעל הכותרת */
  return {hdr,rows,state:D(0)}}
 /* ============ DEMO_ISOLATION ============

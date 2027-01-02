@@ -66,6 +66,11 @@ Current usage:
 - No exchange-rate calculations
 - No currency conversions
 
+**One exception, approved 2027-01-02 (MX_COST):** the cost of one month of
+stock in shekels, which decides how many months of safety stock to add in the
+matrix. It is never added up, sorted by or exported. See the log entry of that
+date.
+
 Future versions may use BE for reporting purposes.
 
 ---
@@ -86,6 +91,10 @@ BX must not influence:
 - Working-capital calculations
 
 BX may remain available for future commercial reporting but is excluded from inventory decision making.
+
+**One exception, approved 2027-01-02 (MX_COST):** BX is read only to work out
+the exchange rate to the shekel. In the report BX is BZ × rate × multiplier (BY),
+so BX ÷ BY ÷ BZ is the rate. The selling price itself decides nothing.
 
 ---
 
@@ -1170,7 +1179,8 @@ Financial calculations are based on:
 - BZ (FOB Price)
 - Quantity
 
-The system does not use selling price (BX) as part of inventory planning decisions.
+The system does not use selling price (BX) as part of inventory planning decisions
+(it is read only to work out the exchange rate of the matrix, MX_COST, 2027-01-02).
 
 BZ is the single financial source of truth.
 
@@ -2145,3 +2155,42 @@ BZ is the single financial source of truth.
     rates decides, because the current month is counted only in the 3 years;
     for a new item that stays slow, the excess and the reason use the same
     rate; the weighted rate (RATE_W, 70/20/10) was left as it is in January.
+
+- **2027-01-02 · Price in the safety-stock matrix (MX_COST), table approved by
+  the planner: «נראה טוב. לא הייתי משנה. אבחן תוך כדי תנועה».** The planner
+  asked for it: «השלב הבא שאני בונה בראשי הוא לשלב מחירים במטריצה», then asked
+  for something better than a quick rule («יש לבנות משהו חכם ומתוחכם בנושא
+  המחירים») and decided on the currency: «חייבת להיות המרה לש"ח. אין ברירה
+  אחרת».
+  - **The rule, as approved:** the measure is what one month of stock of the
+    item costs in shekels (monthly average × FOB price × rate). Under 200: 3
+    more months on top of the frequency step. 200 to 1,000: 1 more month. From
+    1,000: as before. So an item consumed in all 11 months holds 6, 4 or 3
+    months. No item goes down. Rare items and months entered by hand do not
+    change.
+  - **Why the month and not the unit price:** a cheap unit that sells by the
+    hundreds is expensive to hold. The first version, one more month for cheap
+    units, reached 136 in the same backtest, against 101 for this rule.
+  - **The rate comes from the report itself,** not from the code: selling price
+    in shekels ÷ multiplier ÷ FOB price, the median of each currency. The
+    planner confirmed («כן») that the rates it gives are the company's rates.
+    They are not written in this public repo.
+  - **This replaces two standing rules, only here:** «no currency conversions»
+    and «BX is not used». Every other amount stays in its own currency.
+  - **Item card:** one more figure in the existing line, «חודש מלאי עולה ₪80»,
+    and one row in «מאחורי החישוב». No new column, screen or counter.
+  - **Measured on the real report (31.12, against main):** 223 items change,
+    about 2,400 more units of safety stock, worth about 4% of the safety stock
+    of the matrix. None goes down and no item outside the matrix changes. SAP
+    update file 317 → 331 rows. Backtest at three dates, items that ran out
+    within the lead time: 153 → 101. The numbers were chosen on that same
+    backtest, so the real gain may be smaller; the planner was told.
+  - **Measured and not chosen:** 2 months instead of 3 for the lightest group
+    (117); 3 and 2 months (92, for about 70% more money); half a month more for
+    1,000 to 5,000 (23 → 17, for more money than the whole rule); half a month
+    less above 5,000, which would free money but takes items down.
+  - **Details not raised one by one with the planner:** at least 3 items per
+    currency, and at least half of them must agree with the median, or there is
+    no rate; a currency without a rate stays on the frequency steps, with a
+    warning in the file menu; there is no field for typing a rate, so the krona
+    will also come from the report once it has such items.

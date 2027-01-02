@@ -22,13 +22,17 @@ This document is the single source of truth for ZMRP field mapping.
 |---------|---------|---------|
 | BE | מטבע FOB | Currency |
 | BZ | מחיר FOB | Financial Source of Truth |
-| BX | מחיר מכירה | Not Used |
+| BX | מחיר מכירה | Exchange rate of the matrix only (MX_COST, 2027-01-02) |
+| BY | כפלן | Exchange rate of the matrix only (MX_COST, 2027-01-02) |
+| BD | מטבע | Currency of BX; exchange rate of the matrix only (MX_COST, 2027-01-02) |
 
 ## Approved Rules
 
 - BZ is the only financial source of truth.
 - BE is used as the currency field.
-- BX is not used in inventory planning decisions.
+- BX is not used in inventory planning decisions. It is read only to work out the
+  exchange rate to the shekel: BX ÷ BY ÷ BZ, for rows whose BD is ILS, the median of each
+  BE currency (`fxOf`).
 
 # Inventory Fields
 
